@@ -1,3 +1,4 @@
+import {renderNumberHistory} from "./history.mjs";
 import {fetchArchive,edition,count,byYear} from "./data.mjs";
 const $=id=>document.getElementById(id);
 let rows=[],filtered=[],page=0,loading=false,lastSuccess=null;
@@ -46,13 +47,8 @@ function barChart(data,field,label){
   return s+'</svg>';
 }
 const sumLabel=x=>x.known?fmt(x.value)+(x.missing?"*":""):"—";
-function renderHistory(){
-  const d=byYear(rows),tier=$("tier").value;
-  $("contest-chart").innerHTML=barChart(d,"contests","Quantidade de concursos por ano");
-  $("winner-chart").innerHTML=barChart(d,tier,"Quantidade de apostas premiadas na faixa "+tier+" por ano");
-  $("annual-table").innerHTML=d.length?'<table><thead><tr><th>Ano</th><th class="num">Concursos</th><th class="num">Sena</th><th class="num">Quina</th><th class="num">Quadra</th></tr></thead><tbody>'+d.slice().reverse().map(x=>'<tr><td>'+x.year+'</td><td class="num">'+fmt(x.contests)+'</td><td class="num">'+sumLabel(x.sena)+'</td><td class="num">'+sumLabel(x.quina)+'</td><td class="num">'+sumLabel(x.quadra)+'</td></tr>').join("")+'</tbody></table>':'<p class="empty">Aguardando dados.</p>';
-  $("export-annual").disabled=!d.length;
-}
+function renderHistory(){renderNumberHistory(rows,$("number-history"),$("heat-detail"),$("heat-max"));}
+
 function render(){
   const old=$("year").value,years=[...new Set(rows.map(r=>r[1].slice(0,4)))].reverse();
   $("year").innerHTML='<option value="all">Todos os anos</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
@@ -104,8 +100,8 @@ $("prev").addEventListener("click",()=>{page--;pageTable()});
 $("next").addEventListener("click",()=>{page++;pageTable()});
 $("export-results").addEventListener("click",()=>csv(filtered,"resultados_historicos.csv"));
 $("export-virada").addEventListener("click",()=>csv(viradaRows(),"mega_da_virada.csv"));
-$("tier").addEventListener("change",renderHistory);
-$("export-annual").addEventListener("click",()=>{const d=byYear(rows);if(d.length)saveCsv("ano,concursos,sena,quina,quadra\n"+d.map(a=>[a.year,a.contests,a.sena.known?a.sena.value:"",a.quina.known?a.quina.value:"",a.quadra.known?a.quadra.value:""].join(",")).join("\n"),"totais_anuais.csv")});
+
+
 render();refresh();
 const period=15*60*1000;
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);

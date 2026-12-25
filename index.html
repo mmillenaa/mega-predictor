@@ -22,12 +22,12 @@
 <button type="button" data-tab="results" role="tab" aria-selected="true">Resultados</button>
 <button type="button" data-tab="virada" role="tab" aria-selected="false">Mega da Virada</button>
 <button type="button" data-tab="history" role="tab" aria-selected="false">Série histórica</button>
-<button type="button" data-tab="source" role="tab" aria-selected="false">Fontes e metodologia</button>
+
 </nav>
 </header>
 <main class="wrap">
 <section class="pane" id="results" role="tabpanel">
-<div class="page-heading"><div><h2>Resultados históricos</h2><p>Consulte as dezenas sorteadas e o número de apostas premiadas por faixa.</p></div></div>
+<div class="page-heading"><div><h2>Resultados históricos</h2><p>Consulte as dezenas sorteadas e o número de apostas premiadas por faixa de todos os concursos registrados da Mega-Sena, incluindo os concursos regulares e a Mega da Virada.</p></div></div>
 <div class="filters"><div class="field search"><label for="query">Concurso ou data</label><input type="search" id="query" placeholder="Ex.: 3099 ou 15/12/2026" autocomplete="off"></div><div class="field"><label for="year">Ano</label><select id="year"><option value="all">Todos os anos</option></select></div><div class="field"><label for="kind">Tipo</label><select id="kind"><option value="all">Todos</option><option value="regular">Regular</option><option value="virada">Mega da Virada</option></select></div><button type="button" id="reset">Limpar filtros</button></div>
 <div class="metrics" id="result-metrics"></div>
 <div class="card table-card"><div class="card-head"><h3>Concursos</h3><div class="controls"><label for="page-size">Por página</label><select id="page-size"><option>20</option><option>50</option><option>100</option></select><button type="button" id="export-results">Exportar CSV</button></div></div><div class="table-scroll" id="result-table"><p class="empty">Aguardando dados.</p></div><div class="pagination"><span id="page-status"></span><div class="controls"><button type="button" id="prev" disabled>Anterior</button><button type="button" id="next" disabled>Próxima</button></div></div></div>
@@ -38,17 +38,21 @@
 <div class="metrics" id="virada-metrics"></div><div class="card table-card"><div class="table-scroll" id="virada-table"></div></div><p class="note">A edição de 2025 foi realizada em 1º de janeiro de 2026; o ano da edição pode diferir do ano civil do sorteio.</p>
 </section>
 <section class="pane" id="history" role="tabpanel" hidden>
-<div class="page-heading"><div><h2>Série histórica</h2><p>Documentação da quantidade de concursos e de apostas premiadas, por ano civil. Não são indicadores de resultados futuros.</p></div></div>
-<div class="chart-grid">
-<div class="card"><h3>Concursos registrados por ano</h3><p class="note">Número de extrações registradas no acervo.</p><div class="chart-scroll" id="contest-chart"></div></div>
-<div class="card"><div class="chart-head"><h3>Apostas premiadas por ano</h3><div class="field"><label class="visually-hidden" for="tier">Faixa</label><select id="tier"><option value="sena">Sena</option><option value="quina">Quina</option><option value="quadra">Quadra</option></select></div></div><p class="note">Quantidades registradas na faixa selecionada, sem identificação pessoal.</p><div class="chart-scroll" id="winner-chart"></div></div>
+<div class="page-heading"><div>
+<h2>Série histórica</h2>
+<p>Evolução anual da aparição de cada dezena, de 01 a 60, em todos os concursos registrados.</p>
+</div></div>
+<div class="card">
+<h3>Evolução da aparição das 60 dezenas</h3>
+<p class="note">Cada célula mostra o número de aparições. A cor representa a proporção dos concursos do ano em que a dezena apareceu.</p>
+<div class="heat-legend">
+<span>0%</span><span class="heat-gradient"></span><span id="heat-max">20%</span>
 </div>
-<div class="card table-card"><div class="card-head"><h3>Resumo anual</h3><button type="button" id="export-annual">Exportar CSV</button></div><div class="table-scroll" id="annual-table"></div></div><p class="note">O ano mais recente pode estar incompleto; comparar totais anuais sem considerar a cobertura temporal pode induzir a erro.</p>
-</section>
-<section class="pane" id="source" role="tabpanel" hidden>
-<div class="page-heading"><div><h2>Fontes e metodologia</h2><p>Proveniência e atualização do acervo.</p></div></div>
-<div class="card document"><h3>Fonte dos resultados</h3><p>O acervo utiliza o arquivo público <a href="https://github.com/mneves75/megasena-analyser-webapp/blob/main/data/draws.jsonl" target="_blank" rel="noopener noreferrer">data/draws.jsonl</a> do repositório <a href="https://github.com/mneves75/megasena-analyser-webapp" target="_blank" rel="noopener noreferrer">Mega-Sena Analyzer</a>, que atribui os dados à CAIXA. O repositório tem sua própria licença e regras de uso.</p><h3>Atualização automática</h3><p>A aplicação consulta a fonte na abertura, a cada 15 minutos enquanto a página está visível e sob solicitação pelo botão Atualizar resultados. Nenhum arquivo de resultados é incluído no projeto. Se a fonte estiver temporariamente fora do ar, preservamos os dados da última consulta bem-sucedida na sessão. A interface apresenta o último concurso e o horário da última consulta; isso não significa atualização instantânea junto à CAIXA.</p><h3>Escopo e verificação</h3><p>Os registros são validados quanto à sequência de concursos, datas, seis dezenas distintas entre 1 e 60 e contagens não negativas. Não há verificação individual independente de cada resultado. As regras dos sorteios estão publicadas no <a href="https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx" target="_blank" rel="noopener noreferrer">portal oficial</a>.</p><h3>Limites</h3><p>O arquivo descreve resultados passados. Não produz previsões, orçamentos de jogos ou recomendações. O mascote exibe seis números aleatórios exclusivamente como brincadeira.</p></div>
-</section>
+<p id="heat-detail" class="note">Passe o cursor ou toque em uma célula para consultar os detalhes.</p>
+<div id="number-history" class="heat-scroll" tabindex="0" role="region" aria-label="Aparições por dezena e ano"></div>
+<p class="note">O ano mais recente pode estar incompleto. As frequências observadas não preveem novos sorteios.</p>
+</div></section>
+
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -58,6 +62,10 @@
 <details id="termos"><summary>Termos de uso</summary><p>Os dados são apresentados para consulta histórica, sem garantia de exatidão ou disponibilidade permanente. Consulte fontes oficiais para verificação. As marcas de terceiros pertencem aos respectivos titulares; a referência à Mega-Sena identifica apenas o tema do acervo.</p></details>
 <details id="privacidade"><summary>Política de privacidade</summary><p>Não há cadastro, publicidade, analytics ou cookies próprios na aplicação. A hospedagem no GitHub Pages e a consulta à fonte no GitHub podem envolver registros técnicos e endereços IP, conforme as políticas desses provedores. Não são coletadas identidades de ganhadores; a aplicação consulta apenas informações públicas agregadas. Links externos possuem políticas próprias.</p></details>
 <details id="lgpd"><summary>Direitos LGPD</summary><p>Antes da publicação pública, preencha a identificação do responsável e o canal de contato para exercício dos direitos previstos na Lei Geral de Proteção de Dados. Esta redação é preliminar e não substitui revisão jurídica.</p><p><strong>Responsável e contato:</strong> a definir pelo titular do projeto.</p></details>
+<details id="proveniencia">
+<summary>Proveniência dos dados</summary>
+<p>Fonte: <a href="https://github.com/mneves75/megasena-analyser-webapp">Mega-Sena Analyzer</a>, que atribui os resultados à CAIXA. Consulta automática na abertura e a cada 15 minutos enquanto a página está visível, além da atualização manual.</p>
+</details>
 <p class="copyright">Mega Predictor <span>v1.1 · projeto independente</span></p>
 </div>
 </footer>
