@@ -26,9 +26,10 @@ Mega Predictor é um projeto independente, documental e recreativo dedicado à s
 | :--- | :--- |
 | Resultados históricos | Dezenas sorteadas e quantidades de apostas premiadas na sena, quina e quadra; filtros por concurso, data, ano e tipo. |
 | Mega da Virada | Consulta das edições especiais, identificadas separadamente. |
-| Série histórica | Gráfico de linhas das 60 dezenas com contagens anuais ou frequência proporcional. Passe o cursor para destacar a série, consulte os valores e fixe uma dezena pelo seletor. |
+| Série histórica | Gráfico de linhas e ranking completo das 60 dezenas. Escolha todos os concursos ou somente a Mega da Virada, consulte contagens e frequências observadas e destaque linhas com o cursor. |
 | Nosso jacaré | Jacaré animado com números vermelhos e uma pequena explosão ao clicar. Seis números são escolhidos ao acaso, apenas como brincadeira — sem relacioná-los a previsões. |
 | Teoria da conspiração | Laboratório de coincidências históricas: sequências, paridade, grupos, repetições, primos, algarismos finais e fases lunares aproximadas. Não são recomendações de apostas. |
+| Bolão Organizer | Simulação de orçamento em tempo real para 6 a 20 dezenas, estimativa de volantes, preço e sobra; composição manual com controle de saldo. Não registra apostas. |
 | Exportação | Dados das consultas de resultados e da Mega da Virada em CSV. |
 
 > **O nome é uma brincadeira.** Observar a história não é prever o próximo sorteio. Sob um modelo justo e uniforme, existem 50.063.860 combinações possíveis de seis dezenas, todas igualmente prováveis.
@@ -46,6 +47,8 @@ Fonte pública remota → Validação → Consolidação → Visualização
 - O horário da consulta e o último concurso disponível são mostrados separadamente. **A atualização não é instantânea junto à CAIXA.**
 - A fonte pode estar atrasada, indisponível ou bloquear solicitações entre origens (CORS). Em caso de falha, a aplicação informa o problema e preserva, quando disponível, a última consulta bem-sucedida na sessão.
 
+O Bolão Organizer usa como referência a aposta simples de R$ 6,00, conferida no portal da CAIXA em 25/12/2026. O preço pode ser editado e a tentativa de consulta direta pode falhar por CORS; o cálculo local continua disponível. Cada cenário é independente, não inclui tarifas e não valida o registro de bolões oficiais.
+
 A aba Teoria da conspiração usa comparações combinatórias com um modelo uniforme de seis dezenas sem reposição; fases lunares são estimadas para o meio-dia UTC−03 da data civil do sorteio, em oito setores. Trata-se de uma aproximação astronômica, não de uma demonstração causal. Datas próximas dos limites entre fases podem divergir de efemérides oficiais.
 
 Os totais de premiação se referem a apostas premiadas, não a pessoas identificadas. Para conferência oficial, consulte o [portal das Loterias CAIXA](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx).
@@ -61,6 +64,9 @@ mega-predictor/
 │   ├── app.mjs           # Interface, filtros e atualização
 │   ├── data.mjs          # Consulta e validação da fonte
 │   ├── history.mjs       # Consolidação e linhas das 60 dezenas
+│   ├── rankings.mjs      # Rankings de frequência e recortes
+│   ├── bolao.mjs         # Cálculo de orçamento em centavos
+│   ├── organizer.css     # Estilo dos rankings e do orçamento
 │   ├── conspiracao.mjs   # Distribuições e classificação lunar aproximada
 │   ├── visualizacoes.css # Estilo dos gráficos e do laboratório
 │   ├── mascote.mjs       # Interação recreativa
@@ -112,5 +118,6 @@ Feito com curiosidade, dados e um pouco de irreverência.
 **Mega Predictor · projeto independente**
 
 </div>
+
 
 

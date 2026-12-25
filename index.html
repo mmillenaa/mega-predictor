@@ -9,6 +9,7 @@
 <script type="module" src="./src/app.mjs"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css">
+<link rel="stylesheet" href="./src/organizer.css">
 <script type="module" src="./src/mascote.mjs"></script>
 </head>
 <body>
@@ -24,6 +25,7 @@
 <button type="button" data-tab="virada" role="tab" aria-selected="false">Mega da Virada</button>
 <button type="button" data-tab="history" role="tab" aria-selected="false">Série histórica</button>
 <button type="button" data-tab="conspiracao" role="tab" aria-selected="false">Teoria da conspiração</button>
+<button type="button" data-tab="bolao" role="tab" aria-selected="false">Bolão Organizer</button>
 
 </nav>
 </header>
@@ -41,9 +43,14 @@
 </section>
 <section class="pane" id="history" role="tabpanel" hidden>
 <div class="page-heading">
-<div><h2>Série histórica</h2><p>Evolução anual das aparições das 60 dezenas em todos os concursos registrados.</p></div>
+<div><h2>Série histórica</h2><p>Explore a evolução anual e a frequência registrada das 60 dezenas, em todos os concursos ou somente na Mega da Virada.</p></div>
 </div>
-<div class="card history-card">
+<div class="history-view-controls">
+<div class="field"><label for="history-scope">Base histórica</label><select id="history-scope"><option value="all">Todos os concursos</option><option value="virada">Somente Mega da Virada</option></select></div>
+<div class="field history-view-switch"><span class="control-label">Visualização</span><div role="group" aria-label="Visualização histórica"><button type="button" data-history-view="lines" aria-pressed="true">Gráfico de linhas</button><button type="button" data-history-view="ranking" aria-pressed="false">Ranking de dezenas</button></div></div>
+<p class="note history-scope-note" id="history-scope-note" aria-live="polite"></p>
+</div>
+<div class="card history-card" id="history-line-pane">
 <div class="chart-head history-head">
 <h3>Evolução das 60 dezenas</h3>
 <div class="controls history-controls">
@@ -54,7 +61,12 @@
 <div id="history-detail" class="history-detail" aria-live="off">Aguardando dados.</div>
 <div id="number-history" class="line-scroll" tabindex="0" role="region" aria-label="Gráfico interativo das ocorrências das 60 dezenas por ano"></div>
 <p class="note">Os totais de concursos variam por ano; use a medida proporcional para comparações. Os anos inicial e mais recente podem estar incompletos. As frequências observadas não preveem novos sorteios.</p>
-</div></section>
+</div><div class="card table-card" id="history-rank-pane" hidden>
+<div class="card-head"><div><h3>Ranking histórico das 60 dezenas</h3><p class="note rank-head-note" id="ranking-description">Aguardando dados.</p></div></div>
+<div class="table-scroll" id="ranking-table"></div>
+<p class="note ranking-note">As dezenas estão ordenadas por frequência observada, da maior à menor; empates recebem a mesma posição. As barras são relativas à maior contagem neste recorte. A frequência no passado não altera a probabilidade de sorteios futuros.</p>
+</div>
+</section>
 <section class="pane" id="conspiracao" role="tabpanel" hidden>
 <div class="page-heading"><div><h2>Teoria da conspiração</h2><p>O laboratório das coincidências: padrões aparentes, distribuições e fases da Lua, sob o olhar da matemática.</p></div></div>
 <div class="conspiracy-notice"><strong>Coincidências não são pistas para apostar.</strong> Esta aba é uma brincadeira de investigação retrospectiva. O acaso também produz sequências, repetições e agrupamentos. Não há evidência aqui de influência lunar nem de vantagem em sorteios futuros.</div>
@@ -83,6 +95,38 @@
 </details></div>
 </section>
 
+<section class="pane" id="bolao" role="tabpanel" hidden>
+<div class="page-heading"><div><h2>Bolão Organizer</h2><p>Planeje um orçamento coletivo e confira custos, quantidades, cartelas estimadas e saldos, sem realizar apostas.</p></div></div>
+<div class="card organizer-form">
+<div class="organizer-inputs">
+<div class="field organizer-budget"><label for="bolao-budget">Valor total em caixa (R$)</label><input id="bolao-budget" type="text" inputmode="decimal" placeholder="Ex.: 500,00" autocomplete="off"></div>
+<div class="field"><label for="bolao-price">Preço de 6 dezenas (R$)</label><input id="bolao-price" type="text" inputmode="decimal" value="6,00" autocomplete="off"></div>
+<div class="field"><label for="bolao-fields">Quadros por volante físico</label><select id="bolao-fields"><option value="1">1 quadro</option><option value="2" selected>2 quadros</option><option value="3">3 quadros</option></select></div>
+<button type="button" id="bolao-check-price">Verificar preço na CAIXA</button>
+</div>
+<p id="bolao-price-status" class="note">Preço de referência: R$ 6,00, conferido em 25/12/2026. Edite se houver alteração.</p>
+<p class="note"><a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer">Tabela oficial CAIXA</a> · O número de quadros do volante físico é ajustável conforme o formulário que você utiliza.</p>
+<p class="note organizer-advice">A simulação considera apenas o custo das apostas, sem taxas, e não é uma recomendação de gasto. O saldo não precisa ser consumido.</p>
+</div>
+<div id="bolao-simple" class="metrics" aria-live="polite"></div>
+<div class="card table-card">
+<div class="card-head"><div><h3>Possibilidades por quantidade de dezenas</h3><p class="note rank-head-note">Cada linha é um cenário independente com o mesmo valor em caixa — começando por jogos simples de seis dezenas.</p></div></div>
+<div id="bolao-options" class="table-scroll"></div>
+<p class="note ranking-note">Cada aposta com n dezenas corresponde a C(n,6) combinações de seis dezenas. Equivalências somadas não significam combinações únicas entre apostas diferentes. O número de volantes é estimado pela divisão da quantidade de apostas pelos quadros por folha, arredondando para cima. Não significa quantidade de recibos oficiais.</p>
+</div>
+<div class="card organizer-plan">
+<div class="card-head organizer-plan-head"><div><h3>Composição manual do orçamento</h3><p class="note rank-head-note">Registre as quantidades escolhidas pelo grupo; os totais são atualizados imediatamente.</p></div></div>
+<div class="organizer-plan-inputs">
+<div class="field"><label for="plan-size">Dezenas por aposta</label><select id="plan-size"></select></div>
+<div class="field"><label for="plan-quantity">Quantidade</label><input id="plan-quantity" type="number" min="1" step="1" placeholder="0" inputmode="numeric"></div>
+<button type="button" id="plan-add">Adicionar à composição</button>
+<button type="button" id="plan-clear">Limpar composição</button>
+</div>
+<p id="plan-message" class="note" aria-live="polite"></p>
+<div id="plan-table" class="table-scroll"></div>
+<p class="note organizer-plan-notice"><strong>Organização, não registro oficial.</strong> Bolões CAIXA obedecem a regras próprias, inclusive quantidade de cotas, valores mínimos e máximos e limite de apostas no recibo; apostas agrupadas no mesmo bolão oficial devem ter o mesmo número de dezenas. Para a composição manual, a estimativa de volantes soma os grupos de cada tamanho de aposta. Esta ferramenta não emite recibos nem valida a composição para registro. Confirme as regras atuais na fonte oficial.</p>
+</div>
+</section>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -96,10 +140,11 @@
 <summary>Proveniência dos dados</summary>
 <p>Fonte: <a href="https://github.com/mneves75/megasena-analyser-webapp">Mega-Sena Analyzer</a>, que atribui os resultados à CAIXA. Consulta automática na abertura e a cada 15 minutos enquanto a página está visível, além da atualização manual.</p>
 </details>
-<p class="copyright">Mega Predictor <span>v1.2 · projeto independente</span></p>
+<p class="copyright">Mega Predictor <span>v1.3 · projeto independente</span></p>
 </div>
 </footer>
 <noscript><p class="wrap">Este arquivo precisa de JavaScript para consultar a fonte pública de resultados.</p></noscript>
 </body>
 </html>
+
 

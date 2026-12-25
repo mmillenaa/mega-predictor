@@ -1,5 +1,6 @@
 import {renderConspiracy} from "./conspiracao.mjs";
-import {renderNumberHistory} from "./history.mjs";
+import {renderHistoryViews} from "./rankings.mjs";
+import {setupBolao} from "./bolao.mjs";
 import {fetchArchive,edition,count,byYear} from "./data.mjs";
 const $=id=>document.getElementById(id);
 let rows=[],filtered=[],page=0,loading=false,lastSuccess=null;
@@ -48,7 +49,7 @@ function barChart(data,field,label){
   return s+'</svg>';
 }
 const sumLabel=x=>x.known?fmt(x.value)+(x.missing?"*":""):"—";
-function renderHistory(){renderNumberHistory(rows);}
+function renderHistory(){renderHistoryViews(rows);}
 
 function render(){
   const old=$("year").value,years=[...new Set(rows.map(r=>r[1].slice(0,4)))].reverse();
@@ -103,8 +104,10 @@ $("export-results").addEventListener("click",()=>csv(filtered,"resultados_histor
 $("export-virada").addEventListener("click",()=>csv(viradaRows(),"mega_da_virada.csv"));
 
 
+setupBolao();
 render();refresh();
 const period=15*60*1000;
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(!lastSuccess||Date.now()-lastSuccess.getTime()>=period))refresh()});
+
 
