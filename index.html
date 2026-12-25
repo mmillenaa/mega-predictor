@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="./src/style.css">
 <script type="module" src="./src/app.mjs"></script>
 <link rel="stylesheet" href="./src/mascote.css">
+<link rel="stylesheet" href="./src/visualizacoes.css">
 <script type="module" src="./src/mascote.mjs"></script>
 </head>
 <body>
 <div class="top-notice"><div class="wrap"><span><strong>Arquivo independente.</strong> Consulta histórica, sem previsões ou apostas.</span><a href="#responsavel">Jogo responsável</a></div></div>
 <header class="wrap masthead">
 <div class="brand">
-<div class="identity"><div><h1>Mega Predictor</h1><p>Estatística, acaso e um jacaré.</p></div><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/jacare.png"><img src="./assets/jacare.gif" alt="Jacaré verde em pixel art de óculos escuros, voltado para a esquerda, acompanhado de trevo geométrico" width="144" height="90"></picture></div>
+<div class="identity"><div><h1>Mega Predictor</h1><p>Estatística, acaso e um jacaré.</p></div><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/jacare-dados.png"><img src="./assets/readme/jacare-dados.gif" alt="Jacaré verde de óculos escuros brincando com números, trevo e baú" width="704" height="304"></picture></div>
 <div class="source-status"><div id="last-contest">Carregando acervo…</div><small id="last-check"></small><button id="refresh" type="button">Atualizar resultados</button></div>
 </div>
 <div class="status" id="status" aria-live="polite">Consultando a fonte de resultados…</div>
@@ -22,6 +23,7 @@
 <button type="button" data-tab="results" role="tab" aria-selected="true">Resultados</button>
 <button type="button" data-tab="virada" role="tab" aria-selected="false">Mega da Virada</button>
 <button type="button" data-tab="history" role="tab" aria-selected="false">Série histórica</button>
+<button type="button" data-tab="conspiracao" role="tab" aria-selected="false">Teoria da conspiração</button>
 
 </nav>
 </header>
@@ -38,20 +40,48 @@
 <div class="metrics" id="virada-metrics"></div><div class="card table-card"><div class="table-scroll" id="virada-table"></div></div><p class="note">A edição de 2025 foi realizada em 1º de janeiro de 2026; o ano da edição pode diferir do ano civil do sorteio.</p>
 </section>
 <section class="pane" id="history" role="tabpanel" hidden>
-<div class="page-heading"><div>
-<h2>Série histórica</h2>
-<p>Evolução anual da aparição de cada dezena, de 01 a 60, em todos os concursos registrados.</p>
-</div></div>
-<div class="card">
-<h3>Evolução da aparição das 60 dezenas</h3>
-<p class="note">Cada célula mostra o número de aparições. A cor representa a proporção dos concursos do ano em que a dezena apareceu.</p>
-<div class="heat-legend">
-<span>0%</span><span class="heat-gradient"></span><span id="heat-max">20%</span>
+<div class="page-heading">
+<div><h2>Série histórica</h2><p>Evolução anual das aparições das 60 dezenas em todos os concursos registrados.</p></div>
 </div>
-<p id="heat-detail" class="note">Passe o cursor ou toque em uma célula para consultar os detalhes.</p>
-<div id="number-history" class="heat-scroll" tabindex="0" role="region" aria-label="Aparições por dezena e ano"></div>
-<p class="note">O ano mais recente pode estar incompleto. As frequências observadas não preveem novos sorteios.</p>
+<div class="card history-card">
+<div class="chart-head history-head">
+<h3>Evolução das 60 dezenas</h3>
+<div class="controls history-controls">
+<div class="field"><label for="history-mode">Medida</label><select id="history-mode"><option value="count">Ocorrências</option><option value="rate">% dos concursos do ano</option></select></div>
+<div class="field"><label for="history-number">Destacar dezena</label><select id="history-number"><option value="">Todas as dezenas</option></select></div>
+</div></div>
+<p class="note">Passe o cursor sobre uma linha para destacá-la e consultar a dezena e o ano. Clique para fixar o destaque ou use o seletor. Em telas menores, deslize horizontalmente e toque no gráfico.</p>
+<div id="history-detail" class="history-detail" aria-live="off">Aguardando dados.</div>
+<div id="number-history" class="line-scroll" tabindex="0" role="region" aria-label="Gráfico interativo das ocorrências das 60 dezenas por ano"></div>
+<p class="note">Os totais de concursos variam por ano; use a medida proporcional para comparações. Os anos inicial e mais recente podem estar incompletos. As frequências observadas não preveem novos sorteios.</p>
 </div></section>
+<section class="pane" id="conspiracao" role="tabpanel" hidden>
+<div class="page-heading"><div><h2>Teoria da conspiração</h2><p>O laboratório das coincidências: padrões aparentes, distribuições e fases da Lua, sob o olhar da matemática.</p></div></div>
+<div class="conspiracy-notice"><strong>Coincidências não são pistas para apostar.</strong> Esta aba é uma brincadeira de investigação retrospectiva. O acaso também produz sequências, repetições e agrupamentos. Não há evidência aqui de influência lunar nem de vantagem em sorteios futuros.</div>
+<div id="conspiracy-summary" class="metrics"></div>
+<div class="lab-grid">
+<div class="card"><h3>Dezenas consecutivas</h3><p class="note">Quantidade de pares vizinhos dentro de um mesmo concurso (por exemplo, 19 e 20). Uma sequência de três tem dois pares.</p><div id="lab-adjacent"></div></div>
+<div class="card"><h3>Pares e ímpares</h3><p class="note">Número de dezenas pares em cada concurso. O valor teórico pressupõe seis extrações uniformes, sem reposição.</p><div id="lab-parity"></div></div>
+<div class="card"><h3>Faixas de 10 dezenas</h3><p class="note">Total de aparições em grupos numéricos de 01–10 até 51–60. A referência uniforme é uma dezena por faixa em cada concurso.</p><div id="lab-ranges"></div></div>
+<div class="card"><h3>Repetição entre concursos</h3><p class="note">Quantas dezenas reapareceram no concurso imediatamente posterior, em toda a série. A referência assume independência entre os sorteios.</p><div id="lab-repeat"></div></div>
+<div class="card"><h3>Números primos</h3><p class="note">Quantidade de primos em cada concurso; 1 não é primo. A referência é combinatória.</p><div id="lab-prime"></div></div>
+<div class="card"><h3>Último algarismo</h3><p class="note">Aparições agrupadas pelo último dígito, de 0 a 9, em ordem numérica. A comparação é descritiva.</p><div id="lab-finals"></div></div>
+</div>
+<div class="card lunar-card">
+<div class="lunar-heading"><div><h3>Mapa lunar dos resultados</h3><p class="note">Distribuição histórica dos concursos em oito fases aproximadas. Selecione uma fase para consultar os resultados correspondentes.</p></div></div>
+<div class="moon-cycle" id="moon-cycle" role="group" aria-label="Selecione a fase lunar"></div>
+<div class="lunar-selection"><div class="field"><label for="moon-phase">Fase aproximada</label><select id="moon-phase"></select></div><div class="field"><label for="moon-year">Ano do resultado</label><select id="moon-year"><option value="">Todos os anos</option></select></div></div>
+<p class="note" id="moon-count" aria-live="polite"></p>
+<div id="moon-numbers" class="table-scroll"></div>
+<h4 class="lab-subheading">Concursos que pertencem a esta seleção</h4>
+<div id="moon-results" class="table-scroll"></div>
+<div class="pagination"><span id="moon-page"></span><div class="controls"><button id="moon-prev" type="button" disabled>Anterior</button><button id="moon-next" type="button" disabled>Próxima</button></div></div>
+<details class="lab-method"><summary>Como a fase lunar é estimada?</summary>
+<p>A fonte contém a data civil, mas não o horário do sorteio. Estimamos o ângulo de fase lunar geocêntrico para o meio-dia no horário de Brasília (UTC−03 fixo), a partir de termos astronômicos simplificados, e o dividimos em oito setores de 45°. Datas perto dos limites entre fases podem ser classificadas de forma diferente das efemérides oficiais. Os símbolos são esquemáticos e não indicam a orientação observada no céu.</p>
+<p>Leitura: <a href="https://science.nasa.gov/moon/daily-moon-guide/" target="_blank" rel="noopener noreferrer">NASA – fases da Lua</a> e <a href="https://astronomy.stackexchange.com/questions/51505/calculate-moon-illumination-given-moon-age/53324" target="_blank" rel="noopener noreferrer">aproximação do ângulo de fase (Meeus, cap. 48)</a>.</p>
+<p>O número de concursos por fase também depende do calendário de sorteios. Proporções históricas não demonstram causalidade nem tornam determinadas dezenas mais prováveis em outra data.</p>
+</details></div>
+</section>
 
 </main>
 <footer class="site-footer">
@@ -66,9 +96,10 @@
 <summary>Proveniência dos dados</summary>
 <p>Fonte: <a href="https://github.com/mneves75/megasena-analyser-webapp">Mega-Sena Analyzer</a>, que atribui os resultados à CAIXA. Consulta automática na abertura e a cada 15 minutos enquanto a página está visível, além da atualização manual.</p>
 </details>
-<p class="copyright">Mega Predictor <span>v1.1 · projeto independente</span></p>
+<p class="copyright">Mega Predictor <span>v1.2 · projeto independente</span></p>
 </div>
 </footer>
 <noscript><p class="wrap">Este arquivo precisa de JavaScript para consultar a fonte pública de resultados.</p></noscript>
 </body>
 </html>
+

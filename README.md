@@ -26,8 +26,9 @@ Mega Predictor é um projeto independente, documental e recreativo dedicado à s
 | :--- | :--- |
 | Resultados históricos | Dezenas sorteadas e quantidades de apostas premiadas na sena, quina e quadra; filtros por concurso, data, ano e tipo. |
 | Mega da Virada | Consulta das edições especiais, identificadas separadamente. |
-| Série histórica | Mapa de calor das 60 dezenas, com os anos no eixo horizontal. Cada célula mostra aparições e a cor representa a frequência proporcional aos concursos do ano. |
-| Nosso jacaré | Mascote animado com números vermelhos. Ao clicar, seis números são escolhidos ao acaso, apenas como brincadeira — sem usar frequências históricas para produzir previsões. |
+| Série histórica | Gráfico de linhas das 60 dezenas com contagens anuais ou frequência proporcional. Passe o cursor para destacar a série, consulte os valores e fixe uma dezena pelo seletor. |
+| Nosso jacaré | Jacaré animado com números vermelhos e uma pequena explosão ao clicar. Seis números são escolhidos ao acaso, apenas como brincadeira — sem relacioná-los a previsões. |
+| Teoria da conspiração | Laboratório de coincidências históricas: sequências, paridade, grupos, repetições, primos, algarismos finais e fases lunares aproximadas. Não são recomendações de apostas. |
 | Exportação | Dados das consultas de resultados e da Mega da Virada em CSV. |
 
 > **O nome é uma brincadeira.** Observar a história não é prever o próximo sorteio. Sob um modelo justo e uniforme, existem 50.063.860 combinações possíveis de seis dezenas, todas igualmente prováveis.
@@ -45,6 +46,8 @@ Fonte pública remota → Validação → Consolidação → Visualização
 - O horário da consulta e o último concurso disponível são mostrados separadamente. **A atualização não é instantânea junto à CAIXA.**
 - A fonte pode estar atrasada, indisponível ou bloquear solicitações entre origens (CORS). Em caso de falha, a aplicação informa o problema e preserva, quando disponível, a última consulta bem-sucedida na sessão.
 
+A aba Teoria da conspiração usa comparações combinatórias com um modelo uniforme de seis dezenas sem reposição; fases lunares são estimadas para o meio-dia UTC−03 da data civil do sorteio, em oito setores. Trata-se de uma aproximação astronômica, não de uma demonstração causal. Datas próximas dos limites entre fases podem divergir de efemérides oficiais.
+
 Os totais de premiação se referem a apostas premiadas, não a pessoas identificadas. Para conferência oficial, consulte o [portal das Loterias CAIXA](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx).
 
 ## Por dentro do projeto
@@ -57,16 +60,18 @@ mega-predictor/
 ├── src/
 │   ├── app.mjs           # Interface, filtros e atualização
 │   ├── data.mjs          # Consulta e validação da fonte
-│   ├── history.mjs       # Consolidação e mapa das 60 dezenas
+│   ├── history.mjs       # Consolidação e linhas das 60 dezenas
+│   ├── conspiracao.mjs   # Distribuições e classificação lunar aproximada
+│   ├── visualizacoes.css # Estilo dos gráficos e do laboratório
 │   ├── mascote.mjs       # Interação recreativa
 │   ├── mascote.css       # Animação do mascote e pop-up
 │   └── style.css         # Identidade visual responsiva
 ├── assets/
-│   ├── jacare.gif        # Mascote do site
+│   ├── jacare.gif        # Mascote original preservado
 │   ├── jacare.png        # Versão estática
-│   ├── readme/           # Ilustração exclusiva do README
+│   ├── readme/           # GIF e PNG do mascote no site e no README
 │   └── *.woff            # Fontes locais e respectivas licenças OFL
-├── tests/data.test.mjs   # Testes do processamento de dados
+├── tests/                # Testes de dados, gráficos, fases e amostragem
 └── CLAUDE.md             # Orientações para manutenção
 ```
 
@@ -75,7 +80,7 @@ mega-predictor/
 Com Node.js 20 ou posterior, execute na raiz:
 
 ```bash
-node --test tests/data.test.mjs
+node --test tests/*.test.mjs
 ```
 
 O projeto não integra uma API de inteligência artificial. As orientações em [`CLAUDE.md`](./CLAUDE.md) servem à manutenção com agentes de edição de código. Não adicione segredos ou chaves de API ao frontend público.
@@ -107,4 +112,5 @@ Feito com curiosidade, dados e um pouco de irreverência.
 **Mega Predictor · projeto independente**
 
 </div>
+
 

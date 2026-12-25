@@ -1,3 +1,4 @@
+import {renderConspiracy} from "./conspiracao.mjs";
 import {renderNumberHistory} from "./history.mjs";
 import {fetchArchive,edition,count,byYear} from "./data.mjs";
 const $=id=>document.getElementById(id);
@@ -47,13 +48,13 @@ function barChart(data,field,label){
   return s+'</svg>';
 }
 const sumLabel=x=>x.known?fmt(x.value)+(x.missing?"*":""):"—";
-function renderHistory(){renderNumberHistory(rows,$("number-history"),$("heat-detail"),$("heat-max"));}
+function renderHistory(){renderNumberHistory(rows);}
 
 function render(){
   const old=$("year").value,years=[...new Set(rows.map(r=>r[1].slice(0,4)))].reverse();
   $("year").innerHTML='<option value="all">Todos os anos</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
   $("year").value=years.includes(old)?old:"all";
-  renderResults();renderVirada();renderHistory();
+  renderResults();renderVirada();renderHistory();renderConspiracy(rows);
 }
 async function refresh(){
   if(loading)return;
@@ -106,3 +107,4 @@ render();refresh();
 const period=15*60*1000;
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(!lastSuccess||Date.now()-lastSuccess.getTime()>=period))refresh()});
+
