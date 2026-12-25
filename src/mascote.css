@@ -53,3 +53,13 @@
     .mascote-impact picture,.mascote-dialog[open],.mascote-dialog[open] .mascote-dezenas span{animation:none}
     .mascote-burst{display:none}
 }
+/* Celular: título e jacaré maiores, centralizados */
+@media(max-width:600px){
+    .brand .identity{flex-direction:column;align-items:center;text-align:center;gap:8px;width:100%}
+    .brand .identity h1{font-size:clamp(46px,14vw,68px);white-space:normal;line-height:1}
+    .brand .identity p{font-size:13px}
+    .brand .identity .mascote-trigger{width:min(92vw,360px)}
+    .brand .identity .mascote-hint{font-size:13px;margin-top:4px}
+    .brand .identity .mascote-tag{font-size:10px}
+    .brand .source-status{text-align:center}
+}
