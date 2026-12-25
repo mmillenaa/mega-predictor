@@ -55,3 +55,4 @@
  .organizer-plan-inputs button{flex:1}
  .rank-table th,.rank-table td{padding:9px 7px}
 }
+.combo-group{border-top:1px solid var(--line);padding:9px 0}.combo-group summary{cursor:pointer;color:var(--green);font-weight:700}

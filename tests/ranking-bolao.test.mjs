@@ -77,7 +77,7 @@ test("interface do organizer reage ao orçamento, adiciona valor manual e rejeit
    el("bolao-budget").value="100,00";
    el("bolao-budget").handlers.input();
    assert.ok(!el("plan-add").disabled);
-   assert.equal((el("bolao-options").innerHTML.match(/scope="row"/g)||[]).length,15);
+   assert.match(el("bolao-options").innerHTML,/1 jogo de 7/);
    el("plan-size").value="7";el("plan-quantity").value="2";el("plan-add").handlers.click();
    assert.match(el("plan-table").innerHTML,/84,00/);
    el("plan-size").value="7";el("plan-quantity").value="1";el("plan-add").handlers.click();

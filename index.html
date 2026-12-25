@@ -98,21 +98,14 @@
 <section class="pane" id="bolao" role="tabpanel" hidden>
 <div class="page-heading"><div><h2>Bolão Organizer</h2><p>Planeje um orçamento coletivo e confira custos, quantidades, cartelas estimadas e saldos, sem realizar apostas.</p></div></div>
 <div class="card organizer-form">
-<div class="organizer-inputs">
-<div class="field organizer-budget"><label for="bolao-budget">Valor total em caixa (R$)</label><input id="bolao-budget" type="text" inputmode="decimal" placeholder="Ex.: 500,00" autocomplete="off"></div>
-<div class="field"><label for="bolao-price">Preço de 6 dezenas (R$)</label><input id="bolao-price" type="text" inputmode="decimal" value="6,00" autocomplete="off"></div>
-<div class="field"><label for="bolao-fields">Quadros por volante físico</label><select id="bolao-fields"><option value="1">1 quadro</option><option value="2" selected>2 quadros</option><option value="3">3 quadros</option></select></div>
-<button type="button" id="bolao-check-price">Verificar preço na CAIXA</button>
-</div>
-<p id="bolao-price-status" class="note">Preço de referência: R$ 6,00, conferido em 25/12/2026. Edite se houver alteração.</p>
-<p class="note"><a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer">Tabela oficial CAIXA</a> · O número de quadros do volante físico é ajustável conforme o formulário que você utiliza.</p>
-<p class="note organizer-advice">A simulação considera apenas o custo das apostas, sem taxas, e não é uma recomendação de gasto. O saldo não precisa ser consumido.</p>
+<div class="organizer-inputs"><div class="field organizer-budget"><label for="bolao-budget">Quanto o bolão quer gastar? (R$)</label><input id="bolao-budget" type="text" inputmode="decimal" placeholder="Ex.: 500,00" autocomplete="off"></div></div>
+<p class="note">Aposta simples a R$ 6,00 (conferido em 25/12/2026) · 3 quadros por volante. <a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer">Tabela oficial CAIXA</a></p>
 </div>
 <div id="bolao-simple" class="metrics" aria-live="polite"></div>
-<div class="card table-card">
-<div class="card-head"><div><h3>Possibilidades por quantidade de dezenas</h3><p class="note rank-head-note">Cada linha é um cenário independente com o mesmo valor em caixa — começando por jogos simples de seis dezenas.</p></div></div>
-<div id="bolao-options" class="table-scroll"></div>
-<p class="note ranking-note">Cada aposta com n dezenas corresponde a C(n,6) combinações de seis dezenas. Equivalências somadas não significam combinações únicas entre apostas diferentes. O número de volantes é estimado pela divisão da quantidade de apostas pelos quadros por folha, arredondando para cima. Não significa quantidade de recibos oficiais.</p>
+<div class="card">
+<h3>Combinações de jogos para esse valor</h3>
+<p class="note">Agrupadas pelo maior jogo. O que não fecha em jogos maiores vira jogo simples. No Bolão CAIXA oficial, cada bolão só aceita apostas com a mesma quantidade de dezenas: misturas precisam de bolões separados.</p>
+<div id="bolao-options"></div>
 </div>
 <div class="card organizer-plan">
 <div class="card-head organizer-plan-head"><div><h3>Composição manual do orçamento</h3><p class="note rank-head-note">Registre as quantidades escolhidas pelo grupo; os totais são atualizados imediatamente.</p></div></div>

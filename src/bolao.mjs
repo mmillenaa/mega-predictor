@@ -28,6 +28,29 @@ export function extractOfficialPrice(text){
 }
 const validPrice=p=>validCents(p)&&p>0&&Number.isSafeInteger(p*combinations(20,6));
 const validFields=f=>Number.isInteger(f)&&f>=1&&f<=3;
+export const FIELDS=3; // quadros por volante
+// Quantas combinações de jogos até "max" dezenas cabem em "units" apostas simples.
+export function countCombos(units,max){
+  const ways=new Array(units+1).fill(1); // só jogos simples
+  for(let n=7;n<=max;n++){
+    const w=combinations(n,6);
+    for(let u=w;u<=units;u++)ways[u]+=ways[u-w];
+  }
+  return ways[units];
+}
+// Combinações cujo maior jogo tem "max" dezenas; a sobra vira jogos simples.
+export function* mixes(units,max){
+  function* walk(rest,n){
+    if(n<7){yield rest?[[6,rest]]:[];return;}
+    const w=combinations(n,6);
+    for(let q=0;q*w<=rest;q++)
+      for(const tail of walk(rest-q*w,n-1))yield q?[[n,q],...tail]:tail;
+  }
+  if(max===6){yield [[6,units]];return;}
+  const w=combinations(max,6);
+  for(let q=1;q*w<=units;q++)
+    for(const tail of walk(units-q*w,max-1))yield [[max,q],...tail];
+}
 export function budgetOptions(budget,basePrice,fields){
   if(!validCents(budget)||!validPrice(basePrice)||!validFields(fields))return [];
   return sizeList.map(n=>{
@@ -58,31 +81,41 @@ export function setupBolao(){
   const budgetInput=$("bolao-budget");
   if(!budgetInput||budgetInput.dataset.bound)return;
   budgetInput.dataset.bound="true";
-  const priceInput=$("bolao-price"),fieldsInput=$("bolao-fields");
   const plan={};
   const sizePick=$("plan-size"),qtyInput=$("plan-quantity"),msg=$("plan-message");
   sizePick.innerHTML=sizeList.map(n=>`<option value="${n}">${n} dezenas</option>`).join("");
   function settings(){
-    const budget=parseBRL(budgetInput.value),price=parseBRL(priceInput.value),fields=Number(fieldsInput.value);
+    const budget=parseBRL(budgetInput.value),price=REFERENCE_PRICE,fields=FIELDS;
     budgetInput.setAttribute("aria-invalid",String(budgetInput.value.trim()!==""&&budget===null));
-    priceInput.setAttribute("aria-invalid",String(!validPrice(price)));
-    return {budget,price,fields,valid:validCents(budget)&&validPrice(price)&&validFields(fields)};
+    return {budget,price,fields,valid:validCents(budget)};
   }
-  function summary(budget,price,fields,valid){
+  const LIMIT=30;
+  function summary(budget,price,valid){
     const q=valid?Math.floor(budget/price):null;
-    const spent=q===null?null:q*price;
-    const metric=(label,value,note)=>`<div class="metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><small>${note}</small></div>`;
-    $("bolao-simple").innerHTML=metric("Jogos simples de 6 dezenas",q===null?"—":fmt(q),"Quantidade calculada no orçamento")+
-      metric("Volantes físicos estimados",q===null?"—":fmt(Math.ceil(q/fields)),fields+" quadro(s) por folha")+
-      metric("Sobra de dinheiro",spent===null?"—":money(budget-spent),"Saldo na alternativa de 6 dezenas")+
-      metric("Total da alternativa simples",spent===null?"—":money(spent),validPrice(price)?money(price)+" por aposta":"Informe o preço correto");
+    const metric=(label,value)=>`<div class="metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div></div>`;
+    $("bolao-simple").innerHTML=metric("Jogos simples possíveis",q===null?"—":fmt(q))+
+      metric("Total gasto",q===null?"—":money(q*price))+metric("Sobra",q===null?"—":money(budget-q*price));
   }
   function options(budget,price,fields,valid){
-    const scenarios=valid?budgetOptions(budget,price,fields):[];
-    const baseRows=validPrice(price)?budgetOptions(0,price,fields):sizeList.map(n=>({n,equivalentsPerBet:combinations(n,6),unit:null}));
-    const rows=valid?scenarios:baseRows;
-    $("bolao-options").innerHTML='<table class="bolao-table"><thead><tr><th scope="col">Dezenas</th><th scope="col" class="num">Jogos possíveis</th><th scope="col" class="num">Equiv. simples por aposta</th><th scope="col" class="num">Preço unitário</th><th scope="col" class="num">Jogos simples equiv. no total</th><th scope="col" class="num">Volantes estimados</th><th scope="col" class="num">Sobra</th><th scope="col" class="num">Total gasto</th></tr></thead><tbody>'+
-      rows.map(d=>`<tr class="${d.n===6?"simple-row":""}${valid&&d.quantity===0?" unavailable-row":""}"><th scope="row">${d.n}${d.n===6?' <span class="simple-label">simples</span>':""}</th><td class="num">${valid?fmt(d.quantity):"—"}</td><td class="num">${fmt(d.equivalentsPerBet)}</td><td class="num">${d.unit===null?"—":money(d.unit)}</td><td class="num">${valid?fmt(d.equivalents):"—"}</td><td class="num">${valid?fmt(d.forms):"—"}</td><td class="num">${valid?money(d.remaining):"—"}</td><td class="num bolao-total">${valid?money(d.spent):"—"}</td></tr>`).join("")+"</tbody></table>";
+    const units=valid?Math.floor(budget/price):0;
+    if(!units){$("bolao-options").innerHTML='<p class="empty">Digite a partir de R$ 6,00 para ver as combinações.</p>';return;}
+    if(units>100000){$("bolao-options").innerHTML='<p class="empty">Digite um valor de até R$ 600.000,00.</p>';return;}
+    let html="";
+    for(const max of sizeList){
+      if(combinations(max,6)>units)break;
+      const total=max===6?1:countCombos(units,max)-countCombos(units,max-1);
+      if(!total)continue;
+      const rows=[];
+      for(const mix of mixes(units,max)){
+        const bets=mix.reduce((t,[,q])=>t+q,0),forms=mix.reduce((t,[,q])=>t+Math.ceil(q/fields),0);
+        rows.push(`<tr><td>${mix.map(([n,q])=>`${fmt(q)} ${q===1?"jogo":"jogos"} de ${n}`).join(" + ")}</td><td class="num">${fmt(bets)}</td><td class="num">${fmt(forms)}</td></tr>`);
+        if(rows.length===LIMIT)break;
+      }
+      const title=max===6?"Só jogos simples":`Com jogo de ${max} dezenas como maior`;
+      const more=total>rows.length?`<p class="note">Mostrando ${rows.length} de ${fmt(total)}. Use a composição manual para montar outra.</p>`:"";
+      html+=`<details class="combo-group"${max<=8?" open":""}><summary>${title} (${fmt(total)})</summary><div class="table-scroll"><table><thead><tr><th>Combinação</th><th class="num">Apostas</th><th class="num">Volantes</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}</details>`;
+    }
+    $("bolao-options").innerHTML=html;
   }
   function renderPlan(budget,price,fields,valid){
     const p=summarizePlan(plan,price,fields);
@@ -105,14 +138,12 @@ export function setupBolao(){
   }
   function render(){
     const {budget,price,fields,valid}=settings();
-    summary(budget,price,fields,valid);options(budget,price,fields,valid);renderPlan(budget,price,fields,valid);
+    summary(budget,price,valid);options(budget,price,fields,valid);renderPlan(budget,price,fields,valid);
     $("plan-add").disabled=!valid;
-    if(!valid)msg.textContent="Informe um valor em caixa e um preço unitário válidos.";
+    if(!valid)msg.textContent="Informe o valor do bolão.";
     else if(!Object.values(plan).some(Boolean))msg.textContent="Adicione quantidades manualmente para conferir a soma do plano.";
   }
   budgetInput.addEventListener("input",render);
-  priceInput.addEventListener("input",()=>{$("bolao-price-status").textContent="Preço editado manualmente. Confirme na fonte oficial antes de usar.";render();});
-  fieldsInput.addEventListener("change",render);
   $("plan-table").addEventListener("click",e=>{
     const b=e.target.closest("[data-plan-remove]");if(!b)return;
     delete plan[Number(b.dataset.planRemove)];msg.textContent="Quantidade removida.";render();
@@ -128,23 +159,6 @@ export function setupBolao(){
   $("plan-clear").addEventListener("click",()=>{
     for(const key of Object.keys(plan))delete plan[key];
     qtyInput.value="";msg.textContent="Composição limpa.";render();
-  });
-  $("bolao-check-price").addEventListener("click",async()=>{
-    const button=$("bolao-check-price"),status=$("bolao-price-status");
-    button.disabled=true;status.textContent="Consultando a página pública da CAIXA…";
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-    try{
-      const response=await fetch(OFFICIAL_PAGE,{credentials:"omit",cache:"no-store",signal:controller.signal});
-      if(!response.ok)throw new Error("Fonte indisponível");
-      const doc=new DOMParser().parseFromString(await response.text(),"text/html");
-      doc.querySelectorAll("script,style,noscript").forEach(e=>e.remove());
-      const price=extractOfficialPrice(doc.body?.textContent||"");
-      if(!validPrice(price))throw new Error("Preço não localizado");
-      priceInput.value=(price/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-      status.textContent="Preço localizado na página oficial: "+money(price)+" · consulta em "+new Date().toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"});
-      render();
-    }catch{status.textContent="Não foi possível confirmar automaticamente o preço na fonte (a página pode bloquear consultas entre origens). O valor do campo foi preservado; confirme-o no portal oficial.";}
-    finally{clearTimeout(timer);button.disabled=false;}
   });
   render();
 }
