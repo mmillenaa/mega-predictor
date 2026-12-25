@@ -60,7 +60,7 @@ export function setupMascot(){
   trigger.title="Clique no jacaré — apenas uma brincadeira aleatória";
   picture.before(trigger);trigger.append(picture);
   const hint=document.createElement("span");hint.className="mascote-hint";hint.textContent="Clique no jacaré da sorte!";
-  const tag=document.createElement("small");tag.className="mascote-tag";tag.textContent="Só uma brincadeira";
+  const tag=document.createElement("small");tag.className="mascote-tag";tag.textContent="Obtenha números da sorte";
   trigger.append(hint,tag);
   const popup=document.createElement("dialog");
   popup.id="mascote-popup";
