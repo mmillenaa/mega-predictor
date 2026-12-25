@@ -1,4 +1,4 @@
-# Mega-Sena — Observatório histórico
+# Mega Predictor - análise histórica
 
 Projeto independente de consulta documental dos resultados da Mega-Sena, pronto para publicação como site estático no GitHub Pages. Não é uma ferramenta de previsão ou de apostas.
 
