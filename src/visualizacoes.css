@@ -60,3 +60,4 @@
 .lab-method p{margin:9px 0 0;max-width:1000px}
 @media(max-width:900px){.moon-cycle{grid-template-columns:repeat(4,minmax(0,1fr))}.lab-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.history-controls{width:100%}.history-controls .field{min-width:125px;flex:1}.moon-frequency-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.moon-cycle{gap:5px}.moon-button{padding:10px 4px;min-height:100px}.moon-button strong{font-size:11px}.moon-symbol{font-size:25px}.lab-dist-row{grid-template-columns:53px minmax(30px,1fr) 110px;gap:6px}.lab-dist-value strong{font-size:11px}}
+.moon-symbol img{display:block;width:48px;height:48px;image-rendering:pixelated}
