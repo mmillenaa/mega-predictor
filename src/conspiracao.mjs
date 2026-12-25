@@ -1,7 +1,7 @@
 // Estatística descritiva: compara distribuições observadas e modelos de acaso.
 export const PHASES=[
-  ["Lua nova","🌑"],["Crescente inicial","🌒"],["Quarto crescente","🌓"],["Crescente gibosa","🌔"],
-  ["Lua cheia","🌕"],["Minguante gibosa","🌖"],["Quarto minguante","🌗"],["Minguante final","🌘"]
+  ["Lua nova","./assets/moon/lua-nova.svg"],["Crescente inicial","./assets/moon/crescente-inicial.svg"],["Quarto crescente","./assets/moon/quarto-crescente.svg"],["Crescente gibosa","./assets/moon/crescente-gibosa.svg"],
+  ["Lua cheia","./assets/moon/lua-cheia.svg"],["Minguante gibosa","./assets/moon/minguante-gibosa.svg"],["Quarto minguante","./assets/moon/quarto-minguante.svg"],["Minguante final","./assets/moon/minguante-final.svg"]
 ];
 const primes=new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59]);
 export function combinations(n,k){
@@ -67,7 +67,7 @@ function renderMoon(){
   const all=moonRows.filter(d=>!year||d.row[1].startsWith(year));
   const phaseCounts=Array(8).fill(0);
   for(const d of all)phaseCounts[d.phase]++;
-  $("moon-cycle").innerHTML=PHASES.map(([label,symbol],i)=>`<button type="button" class="moon-button" data-phase="${i}" aria-pressed="${i===phase}"><span class="moon-symbol" aria-hidden="true">${symbol}</span><strong>${label}</strong><small>${fmt(phaseCounts[i])} concursos</small></button>`).join("");
+  $("moon-cycle").innerHTML=PHASES.map(([label,symbol],i)=>`<button type="button" class="moon-button" data-phase="${i}" aria-pressed="${i===phase}"><span class="moon-symbol" aria-hidden="true"><img src="${symbol}" alt="" width="48" height="48"></span><strong>${label}</strong><small>${fmt(phaseCounts[i])} concursos</small></button>`).join("");
   const selected=all.filter(d=>d.phase===phase).sort((a,b)=>b.row[0]-a.row[0]);
   $("moon-count").textContent=`${PHASES[phase][0]} · ${fmt(selected.length)} concursos na seleção. Todas as dezenas estão em ordem numérica, sem ranking ou recomendação.`;
   const counts=Array(61).fill(0);
