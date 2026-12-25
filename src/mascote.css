@@ -1,0 +1,93 @@
+/* Mega Predictor: mascote interativo */
+.identity .mascote-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 4px;
+    line-height: 0;
+    overflow: visible;
+    cursor: pointer;
+}
+.identity .mascote-trigger:hover,
+.identity .mascote-trigger:active {
+    background: transparent;
+}
+.identity .mascote-trigger:focus-visible {
+    outline: 2px solid var(--green, #246847);
+    outline-offset: 3px;
+}
+.mascote-feed {
+    position: absolute;
+    z-index: 1;
+    left: var(--boca-x, 10px);
+    top: var(--boca-y, 30px);
+    color: #b64745;
+    font: 700 11px/1 Lora, Georgia, serif;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    animation: mascote-engolir 1.85s linear infinite;
+}
+@keyframes mascote-engolir {
+    0%   { opacity: 0; transform: translate(calc(-50% - var(--trajeto, 16px)), -50%); }
+    14%  { opacity: .78; }
+    60%  { opacity: .78; transform: translate(-50%, -50%); }
+    72%  { opacity: 0; transform: translate(-25%, -50%) scale(.45); }
+    100% { opacity: 0; transform: translate(-25%, -50%) scale(.45); }
+}
+@media (max-width: 600px) {
+    .mascote-feed { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mascote-feed { display: none; animation: none; }
+}
+.mascote-dialog {
+    width: min(94vw, 440px);
+    max-width: 94vw;
+    padding: 26px 20px 22px;
+    margin: auto;
+    border: 1px solid var(--line, #d4dccf);
+    border-radius: 9px;
+    background: var(--white, #fffefa);
+    color: var(--ink, #243b2d);
+    font-family: Lora, Georgia, serif;
+    text-align: center;
+    box-shadow: 0 10px 35px #243b2d25;
+}
+.mascote-dialog::backdrop { background: #17392545; }
+.mascote-dialog h2 {
+    font-family: Cormorant, Georgia, serif;
+    font-size: clamp(26px, 6vw, 34px);
+    line-height: 1.05;
+    margin: 0 0 20px;
+}
+.mascote-dezenas {
+    display: flex;
+    justify-content: center;
+    gap: clamp(5px, 2vw, 9px);
+    margin: 0 0 16px;
+}
+.mascote-dezenas span {
+    flex: 0 1 46px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid #a8c39c;
+    border-radius: 50%;
+    background: #f0f4ea;
+    color: #a53236;
+    font: 700 clamp(14px, 4.4vw, 20px)/1 Lora, Georgia, serif;
+    font-variant-numeric: tabular-nums;
+}
+.mascote-dialog .mascote-aviso {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted, #5c6d60);
+    margin: 0 0 16px;
+}
