@@ -50,3 +50,22 @@ test("interface produz todos os nove blocos; base vazia não causa erro",()=>{
  assert.match(root.innerHTML,/pattern-ball/);assert.match(root.innerHTML,/Concurso 1/);
  renderPatternLab(root,[],"all");assert.match(root.innerHTML,/0 concursos/);assert.doesNotMatch(root.innerHTML,/NaN|undefined/);
 });
+
+test("gêmeos de quatro: categorias exclusivas e consulta pela barra",()=>{
+ const twins=[
+  r(1,"1996-03-11",[1,2,3,4,5,6]),
+  r(2,"1996-03-18",[1,2,3,4,7,8]),
+  r(3,"1996-03-25",[1,2,3,4,5,9]),
+  r(4,"1996-04-01",[1,2,3,4,5,6])
+ ];
+ const m=buildPatternLab(twins);
+ assert.deepEqual([4,5,6].map(k=>m.almost.filter(x=>x.size===k).length),[3,2,1]);
+ assert.equal(m.almost.length,6);
+ assert.deepEqual(m.almost.find(x=>x.a===0&&x.b===1).common,[1,2,3,4]);
+ const body={innerHTML:""},root={dataset:{patternLab:"true"},innerHTML:"",contains:()=>true,querySelector:()=>body};
+ renderPatternLab(root,twins,"all");
+ assert.match(root.innerHTML,/data-p-action="almost-size" data-p-value="4"/);
+ root.onclick({target:{closest:()=>({dataset:{pAction:"almost-size",pValue:"4"}})}});
+ assert.equal((body.innerHTML.match(/<h4>4 dezenas em comum/g)||[]).length,3);
+ assert.doesNotMatch(body.innerHTML,/<h4>[56] dezenas em comum/);
+});

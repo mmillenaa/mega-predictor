@@ -58,7 +58,7 @@ function allGroups(k,map,predicate=()=>true){
 function add(map,id,i){let v=map.get(id);if(!v)map.set(id,v=[]);v.push(i);}
 export function buildPatternLab(input,scope="all"){
   const rows=input.filter(r=>scope==="all"||(scope==="virada"?edition(r)!==null:edition(r)===null)).slice().sort((a,b)=>a[0]-b[0]);
-  const N=rows.length,frequencies=uniform(rows),byNumber=Array.from({length:61},()=>[]),pairMap=new Map(),tripleMap=new Map(),quints=new Map(),almostMap=new Map();
+  const N=rows.length,frequencies=uniform(rows),byNumber=Array.from({length:61},()=>[]),pairMap=new Map(),tripleMap=new Map(),quartets=new Map(),almostMap=new Map();
   const mirrorGroups=Array.from({length:4},()=>[]),sumGroups=Array.from({length:6},()=>[]),sums=[],mirrorMatches=[];
   let low=null,high=null,apDraws=0,apCount=0;
   for(let i=0;i<N;i++){
@@ -68,9 +68,9 @@ export function buildPatternLab(input,scope="all"){
     let ap=false;
     group(a,3,t=>{add(tripleMap,key(t),i);if(t[1]-t[0]===t[2]-t[1]){ap=true;apCount++;}});
     if(ap)apDraws++;
-    group(a,5,t=>{const id=key(t);for(const j of quints.get(id)||[]){
+    group(a,4,t=>{const id=key(t);for(const j of quartets.get(id)||[]){
       const pk=j+":"+i;if(!almostMap.has(pk)){const common=nums(rows[j]).filter(n=>set.has(n));almostMap.set(pk,{a:j,b:i,common,size:common.length});}
-    }add(quints,id,i);});
+    }add(quartets,id,i);});
     const mirror=a.filter(n=>n<=30&&set.has(61-n)).map(n=>[n,61-n]);mirrorMatches[i]=mirror;mirrorGroups[mirror.length].push(i);
     const s=sum(a);sums[i]=s;const bin=SUM_BINS.findIndex(([a,b])=>s>=a&&s<=b);sumGroups[bin].push(i);
     if(low===null||s<sums[low])low=i;if(high===null||s>sums[high])high=i;
@@ -131,9 +131,9 @@ function rankMarkup(kind){
   return '<div class="pattern-metrics">'+metric("Grupos possíveis",fmt(list.length))+metric("Espera por grupo",fmt(expected))+(kind==="progressions"?metric("Concursos com progressão",fmt(m.apDraws))+metric("Trios encontrados",fmt(m.apCount)):"")+'</div><div class="field pattern-field"><label for="p-search-'+kind+'">Buscar dezenas do grupo</label><input id="p-search-'+kind+'" autocomplete="off" placeholder="Ex.: 05 27" value="'+u.query.replace(/[^\d ,;-]/g,"")+'"></div><div id="p-rank-body-'+kind+'">'+graph+refs+(filtered.length?table:empty())+pagebar("rank-page-"+kind,u.page,filtered.length,12)+(selected?'<div class="pattern-detail"><h4>Concursos: '+balls(selected.numbers)+' · '+fmt(selected.count)+' ocorrências</h4>'+entryList(selected.hits.slice(page*8,page*8+8),()=>selected.numbers)+pagebar("match-page-"+kind,page,selected.count,8)+'</div>':note("Toque em uma barra ou em Consultar para ver as seis dezenas sorteadas."))+'</div>';
 }
 function almostMarkup(){
-  const m=state.model,u=state.ui,counts=[m.almost.filter(x=>x.size===5).length,m.almost.filter(x=>x.size===6).length],total=choose(m.N,2),values=[{id:5,label:"5 em comum",count:counts[0],expected:total*324/TOTAL_COMBINATIONS},{id:6,label:"6 em comum",count:counts[1],expected:total/TOTAL_COMBINATIONS}];
+  const m=state.model,u=state.ui,total=choose(m.N,2),values=[4,5,6].map(id=>({id,label:id+" em comum",count:m.almost.filter(x=>x.size===id).length,expected:total*choose(6,id)*choose(54,6-id)/TOTAL_COMBINATIONS}));
   const list=m.almost.filter(x=>x.size===u.almostSize);u.almostPage=clampPage(u.almostPage,list.length,5);
-  return barRows(values.map(v=>({...v,active:v.id===u.almostSize})),"almost-size")+refs+note("Compara todos os pares de concursos do recorte, não apenas os imediatamente consecutivos; cada par de concursos é contado uma vez.")+(list.length?list.slice(u.almostPage*5,u.almostPage*5+5).map(x=>'<div class="pattern-detail"><h4>'+x.size+' dezenas em comum '+balls(x.common)+'</h4>'+draw(m.rows[x.a],x.common)+draw(m.rows[x.b],x.common)+'</div>').join(""):empty())+pagebar("almost-page",u.almostPage,list.length,5);
+  return barRows(values.map(v=>({...v,active:v.id===u.almostSize})),"almost-size")+refs+note("Compara todos os pares de concursos do recorte, não apenas os imediatamente consecutivos; cada par de concursos é contado uma vez, na categoria exata de dezenas em comum.")+(list.length?list.slice(u.almostPage*5,u.almostPage*5+5).map(x=>'<div class="pattern-detail"><h4>'+x.size+' dezenas em comum '+balls(x.common)+'</h4>'+draw(m.rows[x.a],x.common)+draw(m.rows[x.b],x.common)+'</div>').join(""):empty())+pagebar("almost-page",u.almostPage,list.length,5);
 }
 function mirrorMarkup(){
   const m=state.model,u=state.ui,list=m.mirrorGroups[u.mirror];u.mirrorPage=clampPage(u.mirrorPage,list.length,8);
@@ -165,7 +165,7 @@ export function renderPatternLab(root,input,scope="all"){
     sec("p-pairs","Pares recorrentes — todas as distâncias","A associação entre duas dezenas é contada mesmo quando estão longe no volante.",sectionBody("p-pairs-body",rankMarkup("pairs")))+
     sec("p-triples","Trios recorrentes","Todos os grupos possíveis de três dezenas, inclusive aqueles que nunca apareceram.",sectionBody("p-triples-body",rankMarkup("triples")),true)+
     sec("p-arith","Progressões aritméticas","Três dezenas igualmente espaçadas: por exemplo, 09–25–41. Um concurso pode conter mais de uma progressão.",sectionBody("p-arith-body",rankMarkup("progressions")))+
-    sec("p-almost","Concursos quase idênticos","Quais sorteios de quaisquer datas compartilham cinco ou seis dezenas?",sectionBody("p-almost-body",almostMarkup()),true)+
+    sec("p-almost","Concursos quase idênticos","Quais sorteios de quaisquer datas compartilham quatro, cinco ou seis dezenas?",sectionBody("p-almost-body",almostMarkup()),true)+
     sec("p-mirror","Dezenas espelhadas","Dezenas complementares cuja soma é 61, como 03 e 58. Até três pares podem aparecer no mesmo sorteio.",sectionBody("p-mirror-body",mirrorMarkup()))+
     sec("p-sum","Soma das seis dezenas","Compare a curva histórica das somas com as probabilidades combinatórias exatas e descubra os concursos extremos.",sectionBody("p-sum-body",sumMarkup()),true)+
     sec("p-gap","Recordes de ausência","As maiores distâncias entre aparições da mesma dezena. A ausência passada não altera a chance futura.",sectionBody("p-gap-body",gapMarkup()))+
