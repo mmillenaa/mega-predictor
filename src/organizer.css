@@ -58,7 +58,7 @@
 .combo-group{border-top:1px solid var(--line);padding:9px 0}.combo-group summary{cursor:pointer;color:var(--green);font-weight:700}
 .combos th,.combos td{padding:7px 10px}
 @media print{
-body.bolao-active :is(.top-notice,header,footer),body.bolao-active #bolao>:not(.combos-card),body.bolao-active .nao-imprime{display:none!important}
+body.bolao-active :is(.top-notice,footer),body.bolao-active #bolao>:not(.combos-card),body.bolao-active .nao-imprime{display:none!important}
 .combos-card{border:0!important;padding:0!important}
 .combos th,.combos td{padding:3px 6px!important;font-size:11px!important}
 .combos-card .table-scroll{overflow:visible}
@@ -74,55 +74,3 @@ body.bolao-active :is(.top-notice,header,footer),body.bolao-active #bolao>:not(.
 .combos td,.combos th{white-space:nowrap;font-variant-numeric:tabular-nums}
 .combos tbody tr.simple-row td{background:#edf3e7}
 @media print{.combo-controls,.combo-page{display:none!important}}
-
-
-/* Cabeçalho exclusivo do PDF */
-#bolao .print-header {
-    display: none !important;
-}
-
-@media print {
-    body.bolao-active #bolao .print-header {
-        display: flex !important;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin: 0 0 16px;
-        padding: 0 0 12px;
-        border-bottom: 1px solid #385a40;
-        color: #222;
-        background: white;
-        break-inside: avoid;
-        break-after: avoid;
-    }
-
-    #bolao .print-title {
-        font-size: 23pt;
-        font-weight: 700;
-        line-height: 1.1;
-        color: #24452d;
-    }
-
-    #bolao .print-header p {
-        margin: 5px 0;
-        font-size: 10pt;
-    }
-
-    #bolao .print-header a {
-        font-size: 9pt;
-        color: #356344;
-        text-decoration: underline;
-    }
-
-    #bolao .print-header a::after {
-        content: none !important;
-    }
-
-    #bolao .print-header img {
-        display: block !important;
-        width: 150px;
-        max-width: 30%;
-        height: auto;
-        object-fit: contain;
-    }
-}

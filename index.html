@@ -9,18 +9,20 @@
 <script type="module" src="./src/app.mjs?v=pdf-header-v5"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
-<link rel="stylesheet" href="./src/organizer.css?v=pdf-header-v5">
+<link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
 <link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <script type="module" src="./src/mascote.mjs"></script>
+<link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
 </head>
 <body>
 <div class="top-notice"><div class="wrap"><span><strong>Arquivo independente.</strong> Consulta histórica, sem previsões ou apostas.</span><a href="#responsavel">Jogo responsável</a></div></div>
 <header class="wrap masthead">
 <div class="brand">
-<div class="identity"><div><h1>Mega Predictor</h1><p>Estatística, acaso e um jacaré da sorte.</p></div><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/jacare-dados.png"><img src="./assets/readme/jacare-dados.gif" alt="Jacaré verde de óculos escuros brincando com números, trevo e baú" width="704" height="304"></picture></div>
+<div class="identity"><div><h1>Mega Predictor</h1><p>Estatística, acaso e um jacaré da sorte.</p></div><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/jacare-dados.png"><img src="./assets/readme/jacare-dados.gif" alt="Jacaré verde de óculos escuros brincando com números, trevo e baú" width="704" height="304"></picture><img class="pdf-mascot pdf-only" src="./assets/readme/jacare-dados.png" alt="Jacaré da sorte" width="704" height="304"></div>
 <div class="source-status"><div id="last-contest">Carregando acervo…</div><small id="last-check"></small><button id="refresh" type="button">Atualizar resultados</button></div>
 </div>
 <div class="status" id="status" aria-live="polite">Consultando a fonte de resultados…</div>
+<a class="pdf-link pdf-only" href="https://mmillenaa.github.io/mega-predictor/">https://mmillenaa.github.io/mega-predictor/</a>
 <p class="fatos">6 números: 1 chance em 50.063.860 | Mega-Sena desde 11/03/1996</p>
 <nav aria-label="Navegação" role="tablist">
 <button type="button" data-tab="results" role="tab" aria-selected="true">Resultados</button>
@@ -89,18 +91,6 @@
 </div>
 <div id="bolao-simple" class="metrics" aria-live="polite"></div>
 <div class="card combos-card">
-<div class="print-header">
-  <div class="print-identity">
-    <div class="print-title">Mega Predictor</div>
-    <p>Estatística, acaso e um jacaré da sorte.</p>
-    <a href="https://mmillenaa.github.io/mega-predictor">https://mmillenaa.github.io/mega-predictor</a>
-  </div>
-  <img src="./assets/readme/jacare-dados.gif"
-       alt="Jacaré da sorte"
-       width="704" height="304"
-       loading="eager">
-</div>
-
 <h3>Combinações de jogos para esse valor</h3>
 <p class="note">Cada linha é uma opção. No Bolão CAIXA oficial, cada bolão só aceita apostas com a mesma quantidade de dezenas: misturas precisam de bolões separados.</p>
 <button type="button" class="nao-imprime" onclick="window.print()">Imprimir ou salvar em PDF</button>
@@ -197,7 +187,7 @@
 <summary>Proveniência dos dados</summary>
 <p>Fonte: <a href="https://github.com/mneves75/megasena-analyser-webapp">Mega-Sena Analyzer</a>, que atribui os resultados à CAIXA. Consulta automática na abertura e a cada 15 minutos enquanto a página está visível, além da atualização manual.</p>
 </details>
-<p class="copyright">Mega Predictor <span>v1.6 · projeto independente</span></p>
+<p class="copyright"><a href="https://github.com/mmillenaa/mega-predictor" target="_blank" rel="noopener noreferrer">Mega Predictor</a> <span>v1.6 · projeto independente</span></p>
 </div>
 </footer>
 <noscript><p class="wrap">Este arquivo precisa de JavaScript para consultar a fonte pública de resultados.</p></noscript>

@@ -1,0 +1,81 @@
+/* Cabeçalho compartilhado por todas as abas, também ao salvar em PDF. */
+.masthead .pdf-only { display: none !important; }
+
+@media print {
+  body { background: white !important; }
+  .top-notice, .nao-imprime, .mascote-dialog, .mascote-burst {
+    display: none !important;
+  }
+  body .masthead {
+    display: block !important;
+    width: auto;
+    max-width: none;
+    padding: 0 0 10pt;
+    margin: 0 0 12pt;
+    border-bottom: 1px solid #385a40;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  body .masthead :is(nav, button, .identity picture) {
+    display: none !important;
+  }
+  body .masthead .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8pt;
+  }
+  body .masthead .brand .identity {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 8pt;
+    width: auto;
+  }
+  body .masthead .brand .identity h1 {
+    font-size: 27pt;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  body .masthead .brand .identity p {
+    font-size: 9pt;
+    margin: 3pt 0 0;
+  }
+  body .masthead .pdf-mascot {
+    display: block !important;
+    width: 32mm;
+    height: auto;
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+  }
+  body .masthead .brand .source-status {
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 0 9pt;
+    border-left: 1px solid #d4dccf;
+    text-align: right;
+    font-size: 10pt;
+  }
+  body .masthead .source-status small { font-size: 8pt; }
+  body .masthead .status {
+    font-size: 8pt;
+    min-height: 0;
+    margin: 5pt 0 0;
+  }
+  body .masthead .pdf-link {
+    display: block !important;
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+  body .masthead .fatos {
+    font-size: 8pt;
+    margin: 3pt 0 0;
+  }
+  body main.wrap { padding: 0; }
+  #period-panel[hidden], .pane[hidden] {
+    display: none !important;
+  }
+}

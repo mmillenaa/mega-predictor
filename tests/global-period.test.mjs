@@ -20,10 +20,11 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
   ["2009-12-31",[5,6,7,19,39,49]],["2019-05-15",[12,15,19,29,39,49]],["2021-12-09",[1,3,19,29,39,49]],["2023-08-22",[43,44,45,56,58,60]]
  ].map(([drawDate,numbers],i)=>JSON.stringify({contestNumber:i+1,drawDate,numbers,sena:{winners:0},quina:{winners:0},quadra:{winners:0}})).join("\n");
  const old={document:globalThis.document,window:globalThis.window,fetch:globalThis.fetch,setInterval:globalThis.setInterval};
- globalThis.document={getElementById:el,createElement:()=>make("option"),visibilityState:"visible",addEventListener(){},
+ const bodyClasses=new Set(),windowEvents={};
+ globalThis.document={body:{classList:{toggle(name,on){if(on)bodyClasses.add(name);else bodyClasses.delete(name);}}},getElementById:el,createElement:()=>make("option"),visibilityState:"visible",addEventListener(){},
    querySelectorAll(selector){if(selector==="[data-tab]")return tabs;if(selector===".pane")return tabs.map(t=>el(t.id));if(selector==="[data-history-view]")return [line,rank];return [];}
  };
- globalThis.window={scrollTo(){}};
+ globalThis.window={scrollTo(){},addEventListener(name,fn){windowEvents[name]=fn;}};
  globalThis.fetch=async()=>({ok:true,text:async()=>source});
  globalThis.setInterval=()=>0;
  try{
@@ -52,8 +53,14 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    assert.match(el("coincidence-scope-note").textContent,/4 concursos/);
    tabs.find(t=>t.id==="bolao").handlers.click();
    assert.equal(el("period-panel").hidden,true);
+   assert.ok(bodyClasses.has("bolao-active"));
+   windowEvents.beforeprint();
+   assert.ok(bodyClasses.has("bolao-active"));
    tabs.find(t=>t.id==="conspiracao").handlers.click();
    assert.equal(el("period-panel").hidden,false);
+   assert.ok(!bodyClasses.has("bolao-active"));
+   windowEvents.beforeprint();
+   assert.ok(!bodyClasses.has("bolao-active"));
    assert.match(el("period-summary").textContent,/4 de 8 concursos/);
    assert.match(el("pattern-lab").innerHTML,/4 concursos no recorte atual/);
    el("period-reset").handlers.click();
