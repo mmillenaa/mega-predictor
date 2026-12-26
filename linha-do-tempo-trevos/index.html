@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Arquivo independente de resultados históricos da Mega-Sena, sem previsões nem apostas.">
+<title>Mega Predictor</title>
+<link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
+<link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
+<script type="module" src="./src/app.mjs?v=pdf-header-v5"></script>
+<link rel="stylesheet" href="./src/mascote.css">
+<link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
+<link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
+<link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
+<script type="module" src="./src/mascote.mjs"></script>
+<link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
+<link rel="stylesheet" href="./src/timeline.css">
+</head>
+<body>
+<div class="top-notice"><div class="wrap"><span><a href="https://github.com/mmillenaa/mega-predictor" target="_blank" rel="noopener noreferrer"><strong>Arquivo independente.</strong> Consulta histórica, sem previsões ou apostas.</a></span><a href="#responsavel">Jogo responsável</a></div></div>
+<header class="wrap masthead">
+<div class="brand">
+<div class="identity"><div><h1>Mega Predictor</h1><p>Estatística, acaso e um jacaré da sorte.</p></div><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/jacare-dados.png"><img src="./assets/readme/jacare-dados.gif" alt="Jacaré verde de óculos escuros brincando com números, trevo e baú" width="704" height="304"></picture><img class="pdf-mascot pdf-only" src="./assets/readme/jacare-dados.png" alt="Jacaré da sorte" width="704" height="304"></div>
+<div class="source-status"><div id="last-contest">Carregando acervo…</div><small id="last-check"></small><button id="refresh" type="button">Atualizar resultados</button></div>
+</div>
+<div class="status" id="status" aria-live="polite">Consultando a fonte de resultados…</div>
+<a class="pdf-link pdf-only" href="https://mmillenaa.github.io/mega-predictor/">https://mmillenaa.github.io/mega-predictor/</a>
+<p class="fatos">6 números: 1 chance em 50.063.860 | Mega-Sena desde 11/03/1996</p>
+<nav aria-label="Navegação" role="tablist">
+<button type="button" data-tab="results" role="tab" aria-selected="true">Resultados</button>
+<button type="button" data-tab="virada" role="tab" aria-selected="false">Mega da Virada</button>
+<button type="button" data-tab="history" role="tab" aria-selected="false">Série histórica</button>
+<button type="button" data-tab="bolao" role="tab" aria-selected="false">Bolão Organizer</button>
+<button type="button" data-tab="conspiracao" role="tab" aria-selected="false">Teorias da conspiração</button>
+
+</nav>
+</header>
+<main class="wrap">
+<section class="period-panel" id="period-panel" aria-label="Recorte histórico compartilhado">
+  <div class="period-heading"><h2>Recorte histórico</h2><button id="period-reset" type="button">Toda a série</button></div>
+  <div class="period-fields">
+    <div class="field period-era-field"><label for="period-era">Fase da linha do tempo</label><select id="period-era"><option value="all">Toda a série</option></select></div>
+    <div class="field period-mode-field"><label for="period-mode">Abrangência</label><select id="period-mode" disabled><option value="only">Somente a fase selecionada</option><option value="from">Do marco escolhido em diante</option></select></div>
+    <div class="field"><label for="period-start">Ano inicial</label><select id="period-start"><option value="">Primeiro ano</option></select></div>
+    <div class="field"><label for="period-end">Ano final</label><select id="period-end"><option value="">Último ano</option></select></div>
+  </div>
+  <p id="period-summary" class="note" aria-live="polite">Aguardando dados.</p>
+  <p class="archive-span" id="archive-span">Acervo histórico da Mega-Sena desde 11/03/1996.</p>
+  <p class="note period-note">A fase escolhida e os anos delimitam todas as consultas, gráficos, rankings, tabelas e exportações. Os anos correspondem à data civil do sorteio.</p>
+</section>
+<section class="pane" id="results" role="tabpanel">
+<div class="page-heading"><div><h2>Resultados históricos</h2><p>Consulte as dezenas sorteadas e o número de apostas premiadas por faixa dos concursos registrados da Mega-Sena desde 1996, incluindo os concursos regulares e a Mega da Virada. Use o recorte histórico acima para delimitar a consulta.</p></div></div>
+<div class="filters"><div class="field search"><label for="query">Concurso ou data</label><input type="search" id="query" placeholder="Ex.: 3099 ou 15/12/2026" autocomplete="off"></div><div class="field"><label for="year">Ano específico</label><select id="year"><option value="all">Todos os anos</option></select></div><div class="field"><label for="kind">Tipo</label><select id="kind"><option value="all">Todos</option><option value="regular">Regular</option><option value="virada">Mega da Virada</option></select></div><button type="button" id="reset">Limpar filtros</button></div>
+<div class="metrics" id="result-metrics"></div>
+<div class="card table-card"><div class="card-head"><h3>Concursos</h3><div class="controls"><label for="page-size">Por página</label><select id="page-size"><option>20</option><option>50</option><option>100</option></select><button type="button" id="export-results">Exportar CSV</button></div></div><div class="table-scroll" id="result-table"><p class="empty">Aguardando dados.</p></div><div class="pagination"><span id="page-status"></span><div class="controls"><button type="button" id="prev" disabled>Anterior</button><button type="button" id="next" disabled>Próxima</button></div></div></div>
+<p class="note">Os totais são quantidades de apostas premiadas, não de pessoas únicas. A identidade dos ganhadores não consta da base.</p>
+</section>
+<section class="pane" id="virada" role="tabpanel" hidden>
+<div class="page-heading"><div><h2>Mega da Virada</h2><p>Edições especiais desde 2009, conforme a identificação cronológica da fonte.</p></div><button id="export-virada" type="button">Exportar CSV</button></div>
+<div class="metrics" id="virada-metrics"></div><div class="card table-card"><div class="table-scroll" id="virada-table"></div></div><p class="note">A edição de 2025 foi realizada em 1º de janeiro de 2026; o ano da edição pode diferir do ano civil do sorteio.</p>
+</section>
+<section class="pane" id="history" role="tabpanel" hidden>
+<div class="page-heading">
+<div><h2>Série histórica</h2><p>Explore a evolução anual e a frequência registrada das 60 dezenas, em todos os concursos ou somente na Mega da Virada.</p></div>
+</div>
+<div class="history-view-controls">
+<div class="field"><label for="history-scope">Base histórica</label><select id="history-scope"><option value="all">Todos os concursos</option><option value="virada">Somente Mega da Virada</option></select></div>
+<div class="field history-view-switch"><span class="control-label">Visualização</span><div role="group" aria-label="Visualização histórica"><button type="button" data-history-view="lines" aria-pressed="true">Gráfico de linhas</button><button type="button" data-history-view="ranking" aria-pressed="false">Ranking de dezenas</button></div></div>
+<p class="note history-scope-note" id="history-scope-note" aria-live="polite"></p>
+</div>
+<div class="card history-card" id="history-line-pane">
+<div class="chart-head history-head">
+<h3>Evolução das 60 dezenas</h3>
+<div class="controls history-controls">
+<div class="field"><label for="history-mode">Medida</label><select id="history-mode"><option value="count">Ocorrências</option><option value="rate">% dos concursos do ano</option></select></div>
+<div class="field"><label for="history-number">Destacar dezena</label><select id="history-number"><option value="">Todas as dezenas</option></select></div>
+</div></div>
+<p class="note">Passe o cursor sobre uma linha para destacá-la e consultar a dezena e o ano. Clique para fixar o destaque ou use o seletor. Em telas menores, deslize horizontalmente e toque no gráfico.</p>
+<div id="history-detail" class="history-detail" aria-live="off">Aguardando dados.</div>
+<div id="number-history" class="line-scroll" tabindex="0" role="region" aria-label="Gráfico interativo das ocorrências das 60 dezenas por ano"></div>
+<p class="note">Os totais de concursos variam por ano; use a medida proporcional para comparações. Os anos inicial e mais recente podem estar incompletos. As frequências observadas não preveem novos sorteios.</p>
+</div><div class="card table-card" id="history-rank-pane" hidden>
+<div class="card-head"><div><h3>Ranking histórico das 60 dezenas</h3><p class="note rank-head-note" id="ranking-description">Aguardando dados.</p></div></div>
+<div class="table-scroll" id="ranking-table"></div>
+<p class="note ranking-note">As dezenas estão ordenadas por frequência observada, da maior à menor; empates recebem a mesma posição. As barras são relativas à maior contagem neste recorte. A frequência no passado não altera a probabilidade de sorteios futuros.</p>
+</div>
+</section>
+<section class="pane" id="bolao" role="tabpanel" hidden>
+<div class="page-heading"><div><h2>Bolão Organizer</h2><p>Planeje um orçamento coletivo e confira custos, quantidades, cartelas estimadas e saldos, sem realizar apostas.</p></div></div>
+<div class="card organizer-form">
+<div class="organizer-inputs"><div class="field organizer-budget"><label for="bolao-budget">Quanto o bolão quer gastar? (R$)</label><input id="bolao-budget" type="text" inputmode="decimal" placeholder="Ex.: 500,00 ou 500 mil" autocomplete="off"></div></div>
+<p class="note">Aposta simples a R$ 6,00 (conferido em 25/12/2026) · 3 quadros por volante. <a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer">Tabela oficial CAIXA</a></p>
+</div>
+<div id="bolao-simple" class="metrics" aria-live="polite"></div>
+<div class="card combos-card">
+<h3>Combinações de jogos para esse valor</h3>
+<p class="note">Cada linha é uma opção. No Bolão CAIXA oficial, cada bolão só aceita apostas com a mesma quantidade de dezenas: misturas precisam de bolões separados.</p>
+<button type="button" class="nao-imprime" onclick="window.print()">Imprimir ou salvar em PDF</button>
+<div id="bolao-options"></div>
+</div>
+<div class="card organizer-plan">
+<div class="card-head organizer-plan-head"><div><h3>Composição manual do orçamento</h3><p class="note rank-head-note">Registre as quantidades escolhidas pelo grupo; os totais são atualizados imediatamente.</p></div></div>
+<div class="organizer-plan-inputs">
+<div class="field"><label for="plan-size">Dezenas por aposta</label><select id="plan-size"></select></div>
+<div class="field"><label for="plan-quantity">Quantidade</label><input id="plan-quantity" type="number" min="1" step="1" placeholder="0" inputmode="numeric"></div>
+<button type="button" id="plan-add">Adicionar à composição</button>
+<button type="button" id="plan-clear">Limpar composição</button>
+</div>
+<p id="plan-message" class="note" aria-live="polite"></p>
+<div id="plan-table" class="table-scroll"></div>
+<p class="note organizer-plan-notice"><strong>Organização, não registro oficial.</strong> Bolões CAIXA obedecem a regras próprias, inclusive quantidade de cotas, valores mínimos e máximos e limite de apostas no recibo; apostas agrupadas no mesmo bolão oficial devem ter o mesmo número de dezenas. Para a composição manual, a estimativa de volantes soma os grupos de cada tamanho de aposta. Esta ferramenta não emite recibos nem valida a composição para registro. Confirme as regras atuais na fonte oficial.</p>
+</div>
+</section>
+
+<section class="pane" id="conspiracao" role="tabpanel" hidden>
+<div class="page-heading"><div><h2>Teorias da conspiração</h2><p>Explore coincidências reais entre concursos, investigue agrupamentos de dezenas e compare a série histórica com o acaso, incluindo a Mega-Sena comum e a Mega da Virada.</p></div></div>
+<div class="conspiracy-notice"><strong>Coincidências não são pistas para apostar.</strong> Esta aba é uma brincadeira de investigação retrospectiva. O acaso também produz sequências, repetições e agrupamentos. Não há evidência aqui de influência lunar nem de vantagem em sorteios futuros.</div>
+<nav class="pattern-jump" aria-label="Temas da investigação"><a href="#draw-history-title">História e física</a><a href="#p-near">Dezenas próximas</a><a href="#p-repeat">Repetições</a><a href="#p-uniform">Uniformidade</a><a href="#p-pairs">Pares</a><a href="#p-triples">Trios</a><a href="#p-arith">Progressões</a><a href="#p-almost">Quase idênticos</a><a href="#p-mirror">Espelhos</a><a href="#p-sum">Somas</a><a href="#p-gap">Ausências</a><a href="#p-sim">Monte Carlo</a><a href="#p-lunar">Lua</a></nav>
+<details class="card draw-history" aria-labelledby="draw-history-title">
+<summary><strong id="draw-history-title">Linha do tempo da Mega (física, fator humano e controle metrológico)</strong><span class="tl" role="list" aria-label="Marcos da Mega-Sena"><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">11/03</span>1996</span><span class="tl-no"></span><span class="tl-nome">Estreia</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">24/10</span>1999</span><span class="tl-no"></span><span class="tl-nome">2 globos</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">01/08</span>2001</span><span class="tl-no"></span><span class="tl-nome">2×/sem.</span></span><span class="tl-item tl-destaque" role="listitem"><span class="tl-data"><span class="tl-dm">31/12</span>2009</span><span class="tl-no"></span><span class="tl-nome">60 bolas</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">14/05</span>2019</span><span class="tl-no"></span><span class="tl-nome">Nota técnica</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">09/12</span>2021</span><span class="tl-no"></span><span class="tl-nome">Novo local</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">22/08</span>2023</span><span class="tl-no"></span><span class="tl-nome">3×/sem.</span></span></span></summary>
+<p>A Mega-Sena começou em 11 de março de 1996. A série permite investigar os resultados em diferentes contextos técnicos e institucionais. A linha do tempo abaixo tem sete faixas selecionáveis: clique em uma delas e todas as consultas do site passarão a usar o mesmo conjunto de concursos.</p>
+<div class="draw-history-intro">
+<h4>Como funciona fisicamente um sorteio?</h4>
+<p>O sorteio é um processo mecânico de mistura e extração. As bolas se movem sob a ação da gravidade, das pás e das forças de contato com outras bolas e as paredes do globo. Choques, atrito, rotação, propriedades dos materiais e condições iniciais alteram suas trajetórias. Mesmo sob leis físicas determinísticas, pequenas diferenças de posição ou velocidade podem produzir trajetórias muito distintas. A previsão exata exigiria medições e um modelo físico que a série de resultados não oferece.</p>
+<p>Segundo a descrição da CAIXA, o mecanismo contemporâneo utiliza um globo transparente de acrílico e pás que promovem a mistura. As bolas de borracha maciça são aferidas quanto à massa e ao diâmetro. A saída é mecanizada: cada dezena sorteada é retirada do conjunto, evitando repetições na mesma extração. O sistema informatizado realiza registros e apuração; não há evidência de que escolha as dezenas do sorteio físico.</p>
+<p><strong>Vácuo e características das bolas.</strong> Não localizamos comprovação da adoção de um sistema a vácuo em data determinada. A documentação contemporânea confirma 66 g e 50 mm, mas não permite atribuir essas medidas a todos os sorteios dos anos 1990.</p>
+<p>Fontes: <a href="https://caixanoticias.caixa.gov.br/Paginas/Not%C3%ADcias/2019/05-MAIO/nota-da-caixa-esclarecimentos-sobre-a-apuracao-da-mega-sena.aspx" target="_blank" rel="noopener noreferrer">CAIXA · mecanismo de mistura (2019)</a> · <a href="https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx" target="_blank" rel="noopener noreferrer">Regras dos sorteios</a>.</p>
+</div>
+<h4>As fases documentadas</h4>
+<p class="note">O marco de 2009 registra uma mudança mecânica. As outras datas identificam o início da modalidade, mudanças de calendário, observações de equipamento, publicações técnicas ou local documentado. Esses recortes analíticos não constituem sete máquinas diferentes.</p>
+<ol class="draw-timeline" id="historical-timeline"><li>Aguardando inicialização da linha do tempo.</li></ol>
+<h4>Comparação das fases no recorte selecionado</h4>
+<p class="note">Os indicadores abaixo acompanham a seleção global. Para comparar todas as fases, selecione Toda a série. Os percentuais usam os respectivos denominadores de cada fase e não as contagens brutas, que crescem quando há mais sorteios.</p>
+<div id="era-comparison" class="table-scroll"></div>
+<p class="note">A base contém resultados por concurso, não um inventário técnico de cada globo, lote de bolas ou condição ambiental. As datas das publicações são marcos do que está documentado, não prova de que o procedimento tenha começado nessas datas.</p>
+<details class="lab-method"><summary>Por que percentuais diferentes não comprovam um viés físico?</summary><p>No modelo ideal, com dois algarismos uniformes e independentes e rejeição das dezenas já sorteadas, um sistema de dois globos pode produzir a mesma distribuição de seis dezenas distintas que um globo com 60 bolas equiprováveis, sem reposição. Há 50.063.860 combinações possíveis; todas têm a mesma probabilidade nesse modelo. Diferenças retrospectivas podem resultar de flutuação aleatória, amostras de tamanhos diferentes ou outros fatores. Identificar viés físico exigiria identificar os equipamentos, formular hipóteses antes da análise e controlar comparações múltiplas. A linha do tempo permite explorar a série, não prever sorteios.</p></details>
+</details>
+<div class="filters coincidence-filters">
+<div class="field"><label for="coincidence-scope">Tipo de concurso a analisar</label><select id="coincidence-scope"><option value="regular">Mega-Sena comum</option><option value="virada">Mega da Virada</option><option value="all" selected>Todos os concursos</option></select></div>
+<p id="coincidence-scope-note" class="note" aria-live="polite"></p>
+</div>
+<div id="conspiracy-summary" class="metrics"></div>
+<div class="card coincidence-card pattern-green" id="p-near">
+<h3>Dezenas próximas no mesmo concurso</h3>
+<p>Quais pares de dezenas aparecem juntos quando a diferença entre eles é de 1, 2 ou 3 unidades? Por exemplo, 43–44 têm distância 1; 05–07, distância 2; 12–15, distância 3. A análise considera todos os pares possíveis dentro de um mesmo concurso. Assim, uma sequência como 05–06–07 contém dois pares de distância 1 e um par de distância 2. Cada par é contabilizado uma única vez por concurso, independentemente das demais dezenas sorteadas.</p>
+<div id="near-gap-summary" class="gap-summaries" aria-label="Concursos por distância"></div>
+<p class="note">Clique em uma distância para filtrar o ranking. Um concurso pode conter pares de mais de uma distância, por isso os percentuais não precisam somar 100%.</p>
+<div class="coincidence-block"><h4>Ranking dos pares observados</h4><p class="note">174 pares possíveis: 59 de distância 1, 58 de distância 2 e 57 de distância 3. A lista mostra a frequência histórica, inclusive pares sem ocorrência. A probabilidade teórica de um par específico aparecer em um sorteio uniforme é 5/590 (aprox. 0,85%); nenhum par ganha probabilidade por ter aparecido mais.</p><div class="field coincidence-group-filter"><label for="coincidence-gap">Distância entre as duas dezenas</label><select id="coincidence-gap"><option value="all">Todas (1, 2 ou 3)</option><option value="1">1 — consecutivas (ex. 43–44)</option><option value="2">2 — ex. 05–07</option><option value="3">3 — ex. 12–15</option></select></div><div id="coincidence-pairs"></div></div>
+<details class="coincidence-distribution"><summary>Sequências completas de três ou mais dezenas consecutivas</summary><p class="note">Somente blocos máximos, sem recortar sequências maiores. Clique para ver os concursos correspondentes.</p><div id="coincidence-runs"></div></details>
+<details class="coincidence-distribution"><summary>Distribuição de pares estritamente consecutivos (distância 1)</summary><div id="adj-record" class="coincidence-records"></div><div id="coincidence-adj-dist"></div></details>
+</div>
+<div class="card coincidence-card" id="p-repeat">
+<h3>Repetição entre concursos</h3>
+<p class="note" id="coincidence-repeat-rule"></p>
+<div id="repeat-record" class="coincidence-records"></div>
+<div class="coincidence-block"><h4>Dezenas que mais se repetiram</h4><p class="note">Uma repetição é contabilizada quando a mesma dezena aparece nos dois concursos da comparação.</p><div id="coincidence-repeat-numbers"></div></div>
+<div class="coincidence-block"><h4>Grupos exatos de dezenas repetidas</h4><p class="note">Mostra quais duas, três, quatro, cinco ou seis dezenas se repetiram juntas. O grupo é exato: não inclui os subconjuntos de uma repetição maior.</p><div class="field coincidence-group-filter"><label for="coincidence-repeat-size">Quantidade de dezenas repetidas</label><select id="coincidence-repeat-size"><option value="all">Todas: de 2 a 6</option><option value="2">2 dezenas</option><option value="3">3 dezenas</option><option value="4">4 dezenas</option><option value="5">5 dezenas</option><option value="6">6 dezenas</option></select></div><div id="coincidence-repeat-groups"></div></div>
+<details class="coincidence-distribution"><summary>Distribuição por quantidade de dezenas repetidas</summary><div id="coincidence-repeat-dist"></div></details>
+</div>
+<details class="card coincidence-distribution"><summary>Faixas de 10 dezenas</summary><p class="note">Aparições por grupos de 01–10 até 51–60. A referência é uma aparição por faixa, em média por concurso; não é obrigação de cada sorteio.</p><div id="lab-ranges"></div></details>
+<div id="pattern-lab" data-pattern-lab="true"></div>
+<div class="card lunar-card" id="p-lunar">
+<div class="lunar-heading"><div><h3>Resultados por fase lunar</h3><p class="note">Distribuição histórica dos concursos em oito fases aproximadas. Selecione uma fase para consultar os resultados correspondentes.</p></div></div>
+<div class="moon-cycle" id="moon-cycle" role="group" aria-label="Selecione a fase lunar"></div>
+<div class="lunar-selection"><div class="field"><label for="moon-phase">Fase aproximada</label><select id="moon-phase"></select></div><div class="field"><label for="moon-year">Ano do resultado</label><select id="moon-year"><option value="">Todos os anos</option></select></div></div>
+<p class="note" id="moon-count" aria-live="polite"></p>
+<div id="moon-numbers" class="table-scroll"></div>
+<h4 class="lab-subheading">Concursos que pertencem a esta seleção</h4>
+<div id="moon-results" class="table-scroll"></div>
+<div class="pagination"><span id="moon-page"></span><div class="controls"><button id="moon-prev" type="button" disabled>Anterior</button><button id="moon-next" type="button" disabled>Próxima</button></div></div>
+<details class="lab-method"><summary>Como a fase lunar é estimada?</summary>
+<p>A fonte contém a data civil, mas não o horário do sorteio. Estimamos o ângulo de fase lunar geocêntrico para o meio-dia no horário de Brasília (UTC−03 fixo), a partir de termos astronômicos simplificados, e o dividimos em oito setores de 45°. Datas perto dos limites entre fases podem ser classificadas de forma diferente das efemérides oficiais. Os símbolos são esquemáticos e não indicam a orientação observada no céu.</p>
+<p>Leitura: <a href="https://science.nasa.gov/moon/daily-moon-guide/" target="_blank" rel="noopener noreferrer">NASA – fases da Lua</a> e <a href="https://astronomy.stackexchange.com/questions/51505/calculate-moon-illumination-given-moon-age/53324" target="_blank" rel="noopener noreferrer">aproximação do ângulo de fase (Meeus, cap. 48)</a>.</p>
+<p>O número de concursos por fase também depende do calendário de sorteios. Proporções históricas não demonstram causalidade nem tornam determinadas dezenas mais prováveis em outra data.</p>
+</details></div>
+</section>
+
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-links"><button type="button" data-open="virada">Mega da Virada</button><a href="#termos">Termos de uso</a><a href="#privacidade">Política de privacidade</a><a href="#lgpd">Direitos LGPD</a><a href="#responsavel">Jogo responsável</a></div>
+<p id="responsavel"><strong>Jogo responsável.</strong> A venda de bilhetes lotéricos a menores de idade é proibida, conforme o <a href="https://www.planalto.gov.br/ccivil_03/leis/l8069.htm" target="_blank" rel="noopener noreferrer">ECA, art. 81, VI</a>. Se o jogo estiver causando sofrimento, dificuldades financeiras ou perda de controle, procure apoio profissional, <a href="https://www.jogadoresanonimos.com.br/" target="_blank" rel="noopener noreferrer">Jogadores Anônimos</a> ou o <a href="https://www.gov.br/fazenda/pt-br/composicao/orgaos/secretaria-de-premios-e-apostas/jogo-responsavel" target="_blank" rel="noopener noreferrer">guia de jogo responsável</a>.</p>
+<p><strong>Aviso.</strong> Este projeto tem finalidade exclusivamente documental e educacional. Não realiza apostas, não prevê sorteios e não aumenta a chance de ganhar. A Mega-Sena é uma modalidade lotérica e, no modelo de sorteio uniforme, todas as combinações de seis dezenas têm a mesma probabilidade. O Mega Predictor não é afiliado, patrocinado ou endossado pela Caixa Econômica Federal. O emblema é original e não representa a marca oficial.</p>
+<details id="termos"><summary>Termos de uso</summary><p>Os dados são apresentados para consulta histórica, sem garantia de exatidão ou disponibilidade permanente. Consulte fontes oficiais para verificação. As marcas de terceiros pertencem aos respectivos titulares; a referência à Mega-Sena identifica apenas o tema do acervo.</p></details>
+<details id="privacidade"><summary>Política de privacidade</summary><p>Não há cadastro, publicidade, analytics ou cookies próprios na aplicação. A última cópia dos resultados públicos pode ser armazenada no navegador, sem dados pessoais. A hospedagem no GitHub Pages e as consultas ao GitHub e ao jsDelivr podem envolver registros técnicos e endereços IP, conforme as políticas desses provedores. Não são coletadas identidades de ganhadores; a aplicação consulta apenas informações públicas agregadas. Links externos possuem políticas próprias.</p></details>
+<details id="lgpd"><summary>Direitos LGPD</summary><p>Antes da publicação pública, preencha a identificação do responsável e o canal de contato para exercício dos direitos previstos na Lei Geral de Proteção de Dados. Esta redação é preliminar e não substitui revisão jurídica.</p><p><strong>Responsável e contato:</strong> a definir pelo titular do projeto.</p></details>
+<details id="proveniencia">
+<summary>Proveniência dos dados</summary>
+<p>Fonte: <a href="https://github.com/mneves75/megasena-analyser-webapp">Mega-Sena Analyzer</a>, que atribui os resultados à CAIXA. Consulta automática na abertura e a cada 15 minutos enquanto a página está visível, além da atualização manual.</p>
+</details>
+<p class="copyright"><a href="https://github.com/mmillenaa/mega-predictor" target="_blank" rel="noopener noreferrer">Mega Predictor</a> <span><a href="https://github.com/mmillenaa/mega-predictor" target="_blank" rel="noopener noreferrer">v1.6 · projeto independente</a></span></p>
+</div>
+</footer>
+<noscript><p class="wrap">Este arquivo precisa de JavaScript para consultar a fonte pública de resultados.</p></noscript>
+</body>
+</html>
+
+
