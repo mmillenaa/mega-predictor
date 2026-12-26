@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
 import {yearMatrix,historyGeometry,buildHistorySvg,nearestSeries} from "../src/history.mjs";
-import {analyzePatterns,adjacentReference,hypergeometric,lunarPhase,combinations,renderConspiracy} from "../src/conspiracao.mjs";
+import {adjacentReference,hypergeometric,lunarPhase,combinations,renderConspiracy} from "../src/conspiracao.mjs";
+import {buildCoincidences} from "../src/coincidencias.mjs";
 import {randomNumbers} from "../src/mascote.mjs";
 const rows=[
   [1,"1996-03-11",1,2,3,10,40,60,0,1,2],
@@ -28,14 +29,14 @@ test("60 linhas e anos em ordem, com exatamente seis aparições por concurso",(
  assert.equal(buildHistorySvg([]),"");
 });
 test("distribuições observadas totalizam a amostra correta",()=>{
- const p=analyzePatterns(rows);
- for(const group of [p.adjacent,p.parity,p.prime]) assert.equal(sum(group),rows.length);
- assert.equal(p.adjacent[2],1);
- assert.equal(p.repeat[1],1);
- assert.equal(sum(p.repeat),2);
- assert.equal(sum(p.ranges),18);assert.equal(sum(p.finals),18);
- assert.equal(p.parity[0],1);
- assert.equal(p.prime[5],1);
+ const p=buildCoincidences(rows,"all");
+ assert.equal(p.adjacent.reduce((n,g)=>n+g.length,0),rows.length);
+ assert.equal(p.adjacent[2].length,1);
+ assert.equal(p.repeat[1].length,1);
+ assert.equal(p.repeat.reduce((n,g)=>n+g.length,0),2);
+ assert.equal(sum(p.ranges),18);
+ assert.equal(p.nearPairs.length,174);
+ assert.equal(p.nearPairs.find(e=>e.key==="01-03").count,2);
 });
 test("referências combinatórias são distribuições completas",()=>{
  assert.equal(combinations(60,6),50063860);
@@ -61,7 +62,7 @@ test("números recreativos: seis distintos, ordenados e dentro de 01–60",()=>{
 test("laboratório: resultados lunares, filtro anual e paginação renderizam sem erros",()=>{
  const elements=new Map();
  const node=id=>{
-  if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",value:id==="moon-phase"?"0":"",disabled:false});
+  if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",value:id==="moon-phase"?"0":"",disabled:false,addEventListener(){},querySelectorAll(){return []}});
   return elements.get(id);
  };
  globalThis.document={getElementById:node};
@@ -69,7 +70,7 @@ test("laboratório: resultados lunares, filtro anual e paginação renderizam se
    renderConspiracy(rows);
    assert.equal((node("moon-cycle").innerHTML.match(/data-phase=/g)||[]).length,8);
    assert.equal((node("moon-numbers").innerHTML.match(/class="moon-frequency"/g)||[]).length,60);
-   assert.ok(node("lab-adjacent").innerHTML.includes("Observado"));
+   assert.ok(node("coincidence-adj-dist").innerHTML.includes("Observado"));
    node("moon-year").value="1997";
    node("moon-year").onchange();
    assert.ok(node("moon-count").textContent.includes("concursos"));

@@ -1,9 +1,10 @@
-import {renderConspiracy} from "./conspiracao.mjs";
-import {renderHistoryViews} from "./rankings.mjs";
+import {renderConspiracy} from "./conspiracao.mjs?v=fases-20261225";
+import {renderHistoryViews} from "./rankings.mjs?v=fases-20261225";
 import {setupBolao} from "./bolao.mjs";
 import {fetchArchive,edition,count,byYear} from "./data.mjs";
+import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
-let rows=[],filtered=[],page=0,loading=false,lastSuccess=null;
+let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null;
 const fmt=n=>n===null?"—":Number(n).toLocaleString("pt-BR");
 const date=s=>s.split("-").reverse().join("/");
 const pad=n=>String(n).padStart(2,"0");
@@ -21,7 +22,7 @@ function resultTable(data,id,virada=false){
 }
 function filterRows(){
   const q=$("query").value.trim(),y=$("year").value,k=$("kind").value;
-  return rows.filter(r=>(y==="all"||r[1].startsWith(y))&&(k==="all"||(k==="virada"?edition(r)!==null:edition(r)===null))&&(!q||String(r[0]).includes(q)||r[1].includes(q)||date(r[1]).includes(q))).slice().reverse();
+  return activeRows.filter(r=>(y==="all"||r[1].startsWith(y))&&(k==="all"||(k==="virada"?edition(r)!==null:edition(r)===null))&&(!q||String(r[0]).includes(q)||r[1].includes(q)||date(r[1]).includes(q))).slice().reverse();
 }
 function pageTable(){
   const per=Number($("page-size").value)||20,max=Math.max(0,Math.ceil(filtered.length/per)-1);
@@ -32,7 +33,7 @@ function pageTable(){
   $("prev").disabled=page<=0;$("next").disabled=page>=max;$("export-results").disabled=!filtered.length;
 }
 function renderResults(){filtered=filterRows();summary(filtered,"result-metrics");pageTable()}
-function viradaRows(){return rows.filter(r=>edition(r)!==null).slice().reverse()}
+function viradaRows(){return activeRows.filter(r=>edition(r)!==null).slice().reverse()}
 function renderVirada(){const v=viradaRows();summary(v,"virada-metrics");resultTable(v,"virada-table",true);$("export-virada").disabled=!v.length}
 function barChart(data,field,label){
   if(!data.length)return '<p class="empty">Aguardando dados.</p>';
@@ -49,13 +50,68 @@ function barChart(data,field,label){
   return s+'</svg>';
 }
 const sumLabel=x=>x.known?fmt(x.value)+(x.missing?"*":""):"—";
-function renderHistory(){renderHistoryViews(rows);}
+function renderHistory(){renderHistoryViews(activeRows);}
 
+const periodSettings=()=>({start:$("period-start").value,end:$("period-end").value,era:$("period-era").value,mode:$("period-mode").value});
+const spanText=r=>r.length?date(r[0][1])+" – "+date(r.at(-1)[1]):"Nenhum concurso";
+function syncPeriodYears(){
+  const years=yearsInArchive(rows),{start,end}=periodSettings();
+  for(const [id,selected,label] of [["period-start",start,"Primeiro ano"],["period-end",end,"Último ano"]]){
+    const control=$(id);control.innerHTML='<option value="">'+label+(years.length?" ("+(id==="period-start"?years[0]:years.at(-1))+")":"")+'</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+    control.value=years.includes(selected)?selected:"";
+    control.disabled=!years.length;
+  }
+}
+function initHistoricalTimeline(){
+  $("period-era").innerHTML='<option value="all">Toda a série (desde 1996)</option>'+HISTORICAL_ERAS.map(e=>'<option value="'+e.id+'">'+e.title+' · '+eraRangeLabel(e.id)+'</option>').join("");
+  $("historical-timeline").innerHTML=timelineMarkup();
+  $("historical-timeline").addEventListener("click",event=>{
+    const button=event.target.closest("[data-era-apply]");
+    if(button){selectEra(button.dataset.eraApply);$("period-panel").scrollIntoView({block:"start",behavior:"smooth"});}
+  });
+  $("era-comparison").addEventListener("click",event=>{
+    const button=event.target.closest("[data-era-apply]");
+    if(button){selectEra(button.dataset.eraApply);$("period-panel").scrollIntoView({block:"start",behavior:"smooth"});}
+  });
+}
+function renderEraSelection(settings){
+  $("period-mode").disabled=settings.era==="all";
+  document.querySelectorAll("#historical-timeline [data-era-apply]").forEach(b=>{
+    const selected=b.dataset.eraApply===settings.era;
+    b.setAttribute("aria-pressed",String(selected));
+    b.textContent=selected?"Fase selecionada":"Analisar esta faixa";
+  });
+}
+function renderEraComparison(){
+  const root=$("era-comparison");
+  if(!activeRows.length){root.innerHTML='<p class="empty">'+(rows.length?"Nenhum concurso no recorte selecionado.":"Aguardando dados.")+'</p>';return;}
+  const pct=(n,d)=>d?(n/d*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%":"—";
+  const cell=(n,d)=>pct(n,d)+'<small class="era-count">'+fmt(n)+' de '+fmt(d)+'</small>';
+  root.innerHTML='<table class="era-comparison-table"><thead><tr><th scope="col">Fase histórica</th><th scope="col" class="num">Concursos</th><th scope="col" class="num">Distância 1</th><th scope="col" class="num">Distância 2</th><th scope="col" class="num">Distância 3</th><th scope="col" class="num">Com repetição</th></tr></thead><tbody>'+compareEras(activeRows).filter(e=>e.count).map(e=>'<tr><th scope="row"><button type="button" class="era-table-link" data-era-apply="'+e.era+'">'+PERIOD_LABELS[e.era]+'</button><small class="era-count">'+date(e.first[1])+" – "+date(e.last[1])+'</small></th><td class="num">'+fmt(e.count)+'</td><td class="num">'+cell(e.gapDraws[1],e.count)+'</td><td class="num">'+cell(e.gapDraws[2],e.count)+'</td><td class="num">'+cell(e.gapDraws[3],e.count)+'</td><td class="num">'+cell(e.repeated,e.comparisons)+'</td></tr>').join("")+'</tbody></table><p class="note">Distâncias 1, 2 e 3: concursos com pelo menos um par cuja diferença numérica é exatamente a indicada. Um concurso pode aparecer em mais de uma coluna. Com repetição: ao menos uma dezena comum a dois concursos imediatamente consecutivos dentro da mesma fase; não atravessa lacunas nem marcos históricos.</p>';
+}
 function render(){
-  const old=$("year").value,years=[...new Set(rows.map(r=>r[1].slice(0,4)))].reverse();
-  $("year").innerHTML='<option value="all">Todos os anos</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+  syncPeriodYears();
+  const settings=periodSettings();
+  activeRows=filterHistoricalPeriod(rows,settings);
+  renderEraSelection(settings);
+  $("archive-span").textContent=rows.length?"Acervo da Mega-Sena desde 11/03/1996 · Cobertura recebida: "+spanText(rows):"Acervo histórico da Mega-Sena desde 11/03/1996.";
+  $("period-summary").textContent=rows.length?periodLabel(settings)+" · "+fmt(activeRows.length)+" de "+fmt(rows.length)+" concursos"+(activeRows.length?" · "+spanText(activeRows):" · Nenhum concurso nesta seleção."):"Aguardando dados.";
+  const old=$("year").value,years=yearsInArchive(activeRows).reverse();
+  $("year").innerHTML='<option value="all">Todos os anos do recorte</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
   $("year").value=years.includes(old)?old:"all";
-  renderResults();renderVirada();renderHistory();renderConspiracy(rows);
+  renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();
+}
+function changePeriod(changed){
+  const start=$("period-start"),end=$("period-end");
+  if(start.value&&end.value&&start.value>end.value){
+    if(changed==="period-start")end.value=start.value;
+    else start.value=end.value;
+  }
+  page=0;render();
+}
+function selectEra(era){
+  $("period-start").value="";$("period-end").value="";$("period-era").value=era;$("period-mode").value="only";
+  $("year").value="all";page=0;render();
 }
 async function refresh(){
   if(loading)return;
@@ -80,6 +136,7 @@ async function refresh(){
 function show(id){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===id)));
   document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==id);
+  $("period-panel").hidden=id==="bolao";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function saveCsv(text,name){
@@ -94,6 +151,10 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.open)));
 document.querySelectorAll(".footer-links a").forEach(a=>a.addEventListener("click",()=>{const el=document.querySelector(a.getAttribute("href"));if(el?.tagName==="DETAILS")el.open=true}));
 $("refresh").addEventListener("click",refresh);
+for(const id of ["period-start","period-end","period-era","period-mode"])$(id).addEventListener("change",()=>changePeriod(id));
+$("period-reset").addEventListener("click",()=>selectEra("all"));
+initHistoricalTimeline();
+
 $("query").addEventListener("input",()=>{page=0;renderResults()});
 for(const id of ["year","kind"])$(id).addEventListener("change",()=>{page=0;renderResults()});
 $("reset").addEventListener("click",()=>{$("query").value="";$("year").value="all";$("kind").value="all";page=0;renderResults()});

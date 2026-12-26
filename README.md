@@ -28,7 +28,7 @@ Mega Predictor é um projeto independente, documental e recreativo dedicado à s
 | Mega da Virada | Consulta das edições especiais, identificadas separadamente. |
 | Série histórica | Gráfico de linhas e ranking completo das 60 dezenas. Escolha todos os concursos ou somente a Mega da Virada, consulte contagens e frequências observadas e destaque linhas com o cursor. |
 | Nosso jacaré | Jacaré animado com números vermelhos e uma pequena explosão ao clicar. Seis números são escolhidos ao acaso, apenas como brincadeira — sem relacioná-los a previsões. |
-| Teoria da conspiração | Laboratório de coincidências históricas: sequências, paridade, grupos, repetições, primos, algarismos finais e fases lunares aproximadas. Não são recomendações de apostas. |
+| Teorias da conspiração | Rankings de pares e sequências consecutivas, dezenas e grupos exatos repetidos, com consulta aos concursos correspondentes e recortes regular/Virada; fases lunares aproximadas. Não são recomendações de apostas. |
 | Bolão Organizer | Simulação de orçamento em tempo real para 6 a 20 dezenas, estimativa de volantes, preço e sobra; composição manual com controle de saldo. Não registra apostas. |
 | Exportação | Dados das consultas de resultados e da Mega da Virada em CSV. |
 
@@ -49,7 +49,9 @@ Fonte pública remota → Validação → Consolidação → Visualização
 
 O Bolão Organizer usa como referência a aposta simples de R$ 6,00, conferida no portal da CAIXA em 25/12/2026. O preço pode ser editado e a tentativa de consulta direta pode falhar por CORS; o cálculo local continua disponível. Cada cenário é independente, não inclui tarifas e não valida o registro de bolões oficiais.
 
-A aba Teoria da conspiração usa comparações combinatórias com um modelo uniforme de seis dezenas sem reposição; fases lunares são estimadas para o meio-dia UTC−03 da data civil do sorteio, em oito setores. Trata-se de uma aproximação astronômica, não de uma demonstração causal. Datas próximas dos limites entre fases podem divergir de efemérides oficiais.
+A aba Teorias da conspiração usa comparações combinatórias com um modelo uniforme de seis dezenas sem reposição; fases lunares são estimadas para o meio-dia UTC−03 da data civil do sorteio, em oito setores. Trata-se de uma aproximação astronômica, não de uma demonstração causal. Datas próximas dos limites entre fases podem divergir de efemérides oficiais.
+
+**Coincidências exploráveis:** selecione Mega-Sena comum, Mega da Virada ou todos os concursos. Os pares numéricos consecutivos são contados dentro de cada concurso; os blocos de três ou mais são máximos, sem duplicar subsequências. A repetição entre concursos comuns exige numeração imediatamente consecutiva e ambos regulares; na Virada, compara edições anuais consecutivas. Os grupos repetidos são exatos. Clique em uma sequência, dezena ou grupo para ver todos os concursos correspondentes e as dezenas realçadas. Faixas de dez e fases lunares continuam disponíveis; a contagem de primos, paridade e último algarismo foi removida da interface.
 
 Os totais de premiação se referem a apostas premiadas, não a pessoas identificadas. Para conferência oficial, consulte o [portal das Loterias CAIXA](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx).
 
@@ -121,3 +123,14 @@ Feito com curiosidade, dados e um pouco de irreverência.
 
 
 
+
+### Fases da história dos sorteios (v1.6)
+
+A linha do tempo apresenta sete períodos documentais, iniciados em 11/03/1996, 24/10/1999, 01/08/2001, 31/12/2009, 14/05/2019, 09/12/2021 e 22/08/2023. O concurso 1.140 é o marco mecânico documentado do globo individual; os demais cortes são início da modalidade, registros técnicos, mudanças de calendário e local documentado. As fontes e o tipo de evidência são exibidos na própria linha do tempo. Não foi encontrada comprovação de data de adoção de sistema a vácuo. As dimensões de 66 g e 50 mm já estão noticiadas em 2021 e reafirmadas em 2023/2025.
+
+Selecione uma faixa na linha do tempo ou no seletor global. É possível delimitar somente a faixa ou todo o período a partir de seu marco inicial, e combinar com ano inicial/final inclusivos. A seleção por datas civis é compartilhada pelos resultados, Mega da Virada, séries, rankings, tabelas de coincidência, mapa lunar e CSV; o Bolão Organizer não usa resultados históricos. Os intervalos são consecutivos e sem sobreposição, com início inclusivo e fim na véspera do próximo marco. A comparação entre as fases também recebe somente os concursos selecionados: selecione Toda a série para compará-las. Comparações de repetições não atravessam lacunas ou marcos de fase.
+
+As datas e fontes estão centralizadas em `src/periods.mjs`. O arquivo não incorpora resultados; o acervo continua vindo da fonte remota.
+
+### Pares próximos no mesmo concurso
+O ranking reúne todos os 174 pares não ordenados com diferença 1, 2 ou 3. Conta-se o par mesmo quando há outra dezena entre os seus elementos na lista sorteada. Cada par é contado uma vez por concurso e possui uma lista de concursos correspondentes, com ambas as dezenas destacadas. A distância pode ser filtrada ou pesquisada por dezenas. Os indicadores por fase e por distância contam concursos com pelo menos um par dessa diferença (categorias sobrepostas). A repetição entre concursos e os blocos de três ou mais consecutivas permanecem disponíveis; paridade, primos e último algarismo não são exibidos.

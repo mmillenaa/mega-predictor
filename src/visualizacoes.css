@@ -61,3 +61,120 @@
 @media(max-width:900px){.moon-cycle{grid-template-columns:repeat(4,minmax(0,1fr))}.lab-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.history-controls{width:100%}.history-controls .field{min-width:125px;flex:1}.moon-frequency-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.moon-cycle{gap:5px}.moon-button{padding:10px 4px;min-height:100px}.moon-button strong{font-size:11px}.moon-symbol{font-size:25px}.lab-dist-row{grid-template-columns:53px minmax(30px,1fr) 110px;gap:6px}.lab-dist-value strong{font-size:11px}}
 .moon-symbol img{display:block;width:48px;height:48px;image-rendering:pixelated}
+
+/* Coincidências: evidência concreta, com as dezenas em primeiro plano. */
+.coincidence-filters{align-items:end}
+.coincidence-filters .field{min-width:min(100%,240px)}
+.coincidence-filters .note{margin:0 0 8px auto}
+.coincidence-card{padding:20px;overflow:hidden}
+.coincidence-card>h3{font-size:31px;margin:0 0 8px}
+.coincidence-block{margin-top:21px;padding-top:15px;border-top:1px solid var(--line)}
+.coincidence-block h4,.coincidence-detail h4{font:600 22px/1.15 Cormorant,Georgia,serif;margin:0 0 6px;color:var(--ink)}
+.coincidence-block>.note{margin-bottom:10px}
+.coincidence-records{margin:16px 0}
+.coincidence-record{background:#eff4e9;border:1px solid #c8dbc4;border-left:3px solid var(--green);border-radius:4px;padding:15px 16px;display:grid;grid-template-columns:minmax(150px,.9fr) minmax(240px,1.1fr);gap:18px;align-items:center}
+.coincidence-record h4{font:600 27px/1.1 Cormorant,Georgia,serif;color:var(--green);margin:5px 0}
+.coincidence-kicker{font-size:11px;color:var(--muted)}
+.coincidence-record button{font-size:12px;padding:6px 10px}
+.coincidence-draw{margin:6px 0;min-width:0}
+.coincidence-draw strong{display:block;font-size:12px;color:var(--ink);margin:0 0 5px}
+.coincidence-balls{display:flex;gap:5px;flex-wrap:wrap}
+.coincidence-balls .ball{width:29px;height:29px;font-size:12px}
+.coincidence-balls .coincidence-hit{background:#286740;color:white;border:1px solid #286740}
+.coincidence-balls .coincidence-other{background:#f4f6ee;color:#5a6a5b;border:1px solid #cbd8c8}
+.coincidence-search,.coincidence-group-filter{width:min(100%,270px);margin:9px 0 12px}
+.coincidence-table{min-width:480px}
+.coincidence-table th,.coincidence-table td{padding:9px 10px;vertical-align:middle}
+.coincidence-table tbody th{background:transparent;color:var(--ink);font-weight:400}
+.coincidence-table tr.coincidence-selected,.coincidence-table tbody tr:hover{background:#eef4e9}
+.coincidence-number-button{border:0;background:none;color:var(--green);padding:0;font-weight:700;text-align:left}
+.coincidence-number-button:disabled{opacity:.7}
+.coincidence-number-button:hover{background:none;color:var(--ink)}
+.coincidence-pills{display:inline-flex;gap:4px;flex-wrap:nowrap;align-items:center}
+.coincidence-pills>span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 5px;border-radius:50%;background:#e4efde;border:1px solid #d0dfcb;font-size:13px}
+.coincidence-link{font-size:12px;padding:5px 8px;white-space:nowrap;color:var(--green)}
+.coincidence-pagination{padding:9px 0 0;margin:0;font-size:12px}
+.coincidence-pagination button{font-size:12px;padding:6px 9px}
+.coincidence-detail{background:#f4f7f0;border:1px solid #d4e0cf;border-radius:4px;margin-top:12px;padding:12px}
+.coincidence-detail[hidden]{display:none}
+.coincidence-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;margin-bottom:9px}
+.coincidence-detail-head button{font-size:12px;padding:5px 9px}
+.coincidence-detail-head .note{margin-bottom:0}
+.coincidence-match-table th,.coincidence-match-table td{padding:9px 10px;vertical-align:top}
+.coincidence-match-table td{background:var(--white)}
+.coincidence-match-table .coincidence-draw{margin:0}
+.coincidence-distribution{margin-top:15px}
+.coincidence-distribution>summary{cursor:pointer;color:var(--green);font-weight:bold;font-size:13px;padding:9px 0}
+.coincidence-distribution[open]>summary{margin-bottom:9px}
+@media(max-width:700px){
+  .coincidence-card{padding:14px}.coincidence-card>h3{font-size:27px}
+  .coincidence-record{grid-template-columns:1fr;gap:7px;padding:12px}
+  .coincidence-record h4{font-size:24px}.coincidence-balls .ball{width:26px;height:26px;font-size:11px}
+  .coincidence-table th,.coincidence-table td{padding:7px 6px}.coincidence-table{min-width:420px}
+  .coincidence-pills>span{min-width:25px;height:25px;font-size:12px;padding:0 3px}
+  .coincidence-pills{gap:2px}.coincidence-link{padding:4px 6px;font-size:11px}
+}
+
+/* Recorte compartilhado e cronologia documental */
+.archive-span{font-size:.88rem;color:#55715c;margin:.45rem 0 0}
+.period-panel{border:1px solid #c9d2c1;border-radius:8px;background:rgba(238,242,229,.55);padding:1rem 1.15rem;margin:1rem 0 1.5rem}
+.period-panel[hidden]{display:none}
+.period-heading{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.period-heading h2{margin:0;font-size:1.25rem}
+.period-fields{display:grid;grid-template-columns:1fr 1fr minmax(12rem,1.6fr);gap:.7rem}
+.period-fields .field{min-width:0}
+.period-fields select{width:100%;min-width:0}
+.period-panel .note{margin:.65rem 0 0}
+.period-panel .period-note{font-size:.83rem;margin-top:.25rem}
+.draw-history p{line-height:1.5}
+.draw-history-intro{padding:1rem 1.1rem;border-left:3px solid #759374;background:rgba(231,238,223,.6);margin:1rem 0 1.5rem}
+.draw-history-intro h4{margin:0 0 .5rem}
+.draw-history-intro p:last-child{margin-bottom:0}
+.draw-timeline{list-style:none;padding:0 0 0 1.1rem;margin:1.4rem 0 1.8rem;border-left:2px solid #b6c7b2}
+.draw-timeline li{position:relative;padding:.15rem 0 1.5rem 1rem;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.8rem}
+.draw-timeline li:last-child{padding-bottom:0}
+.draw-timeline li::before{content:"";position:absolute;left:-1.44rem;top:.48rem;width:.55rem;height:.55rem;background:#719170;border:2px solid #f5f6ef;border-radius:50%}
+.draw-timeline time{font-weight:bold;color:#42664a}
+.draw-timeline h4{margin:0 0 .3rem;font-size:1.14rem}
+.draw-timeline p{margin:.3rem 0 .45rem}
+.draw-timeline a{font-size:.85rem}
+.draw-timeline .draw-milestone h4{color:#376440}
+.draw-timeline .draw-milestone::before{background:#2e6940;box-shadow:0 0 0 3px #bcd2b6}
+.era-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.era-count{display:block;font-weight:normal;font-size:.8rem;margin-top:.25rem;color:#58705c}
+.era-comparison-table{min-width:540px}
+.draw-history .lab-method{margin-top:1rem}
+@media(max-width:640px){
+ .period-panel{padding:.85rem}
+ .period-fields{grid-template-columns:1fr 1fr}
+ .period-fields .field:last-child{grid-column:1/-1}
+ .draw-timeline li{display:block;padding-left:.65rem}
+ .draw-timeline time{display:block;margin-bottom:.25rem}
+ .draw-timeline h4{font-size:1.1rem}
+ .era-actions button{flex:1 1 12rem}
+}
+
+/* Em um único ano não há segmentos de linha: pontos exibem as ocorrências. */
+.history-single-point{fill:#66866c;stroke:none}
+.history-highlight{pointer-events:none}
+
+/* Filtro global das fases documentais e seleção na linha do tempo. */
+.period-fields{grid-template-columns:minmax(14rem,2.4fr) minmax(10rem,1.4fr) minmax(7rem,1fr) minmax(7rem,1fr)}
+.period-fields .field select{max-width:100%;text-overflow:ellipsis}
+.era-kicker{color:#576d58;font-size:.81rem;margin-bottom:.22rem}
+.era-sources{overflow-wrap:anywhere}
+.era-range{align-self:center;color:#526956;font-size:.83rem}
+.era-actions button[aria-pressed="true"]{background:#456b4b;color:#fff;border-color:#456b4b}
+.era-table-link{text-align:left;white-space:normal;background:none!important;border:0!important;padding:0!important;color:#386342;text-decoration:underline;font:inherit;cursor:pointer}
+@media(max-width:850px){
+ .period-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .period-fields .period-era-field,.period-fields .period-mode-field{grid-column:1/-1}
+ .period-fields .field:last-child{grid-column:auto}
+}
+
+.gap-summaries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.9rem 0}
+.gap-summary{display:flex;flex-direction:column;gap:.22rem;align-items:flex-start;text-align:left;padding:.75rem;border:1px solid #b8c8b4;border-radius:7px;background:#f7f8f1;color:#334f38;white-space:normal}
+.gap-summary small{font-size:.8rem}
+.gap-summary[aria-pressed="true"]{background:#456b4b;color:white;border-color:#456b4b}
+.era-comparison-table{min-width:760px}
+@media(max-width:520px){.gap-summaries{grid-template-columns:1fr}.gap-summary{padding:.6rem}}

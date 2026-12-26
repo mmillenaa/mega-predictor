@@ -41,7 +41,9 @@ export function buildHistorySvg(data,mode="count") {
     out+=`<line class="history-year-line" x1="${x}" x2="${x}" y1="${g.T}" y2="${g.h-g.B}"/><text class="history-axis history-year" x="${x}" y="${g.h-g.B+20}" text-anchor="middle">${data[i].year}</text>`;
   }
   out+=`<text class="history-axis history-axis-title" x="${g.L}" y="14">${mode==="rate"?"% dos concursos":"Aparições"}</text><text class="history-axis history-axis-title" x="${g.w-g.R}" y="${g.h-8}" text-anchor="end">Ano civil</text>`;
-  for(let n=1;n<=60;n++)out+=`<path class="history-line" data-series="${n}" d="${g.path(n)}"/>`;
+  for(let n=1;n<=60;n++)out+=data.length===1
+    ? `<circle class="history-line history-single-point" data-series="${n}" cx="${g.x(0)}" cy="${g.y(g.value(n,0))}" r="3.5"/>`
+    : `<path class="history-line" data-series="${n}" d="${g.path(n)}"/>`;
   out+=`<line class="history-crosshair" x1="0" x2="0" y1="${g.T}" y2="${g.h-g.B}" visibility="hidden"/><path class="history-highlight" d="" visibility="hidden"/><circle class="history-dot" cx="0" cy="0" r="4.5" visibility="hidden"/>`;
   return out+"</svg>";
 }

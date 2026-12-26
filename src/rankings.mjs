@@ -1,5 +1,5 @@
 import {edition} from "./data.mjs";
-import {renderNumberHistory} from "./history.mjs";
+import {renderNumberHistory} from "./history.mjs?v=fases-20261225";
 const fmt=n=>Number(n).toLocaleString("pt-BR");
 const pad=n=>String(n).padStart(2,"0");
 const pct=x=>(100*x).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
