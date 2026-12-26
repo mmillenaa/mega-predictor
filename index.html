@@ -6,7 +6,7 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=ranking-v4-icon"></script>
+<script type="module" src="./src/app.mjs?v=ranking-anual-v1"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./src/pattern-calculator.css?v=holistic-v1">
 <link rel="stylesheet" href="./src/celestial.css?v=trajetoria-v1">
 <link rel="stylesheet" href="./src/extraction-order.css?v=ranking-v4-icon">
-<link rel="stylesheet" href="./src/calendar-filter.css?v=calendar-v2">
+<link rel="stylesheet" href="./src/calendar-filter.css?v=ranking-anual-v1">
 </head>
 <body>
 <div class="top-notice"><div class="wrap"><span><a href="https://github.com/mmillenaa/mega-predictor" target="_blank" rel="noopener noreferrer"><strong>Arquivo independente.</strong> Consulta histórica, sem previsões ou apostas.</a></span><a href="#responsavel">Jogo responsável</a></div></div>
@@ -83,7 +83,30 @@
 <div id="number-history" class="line-scroll" tabindex="0" role="region" aria-label="Gráfico interativo das ocorrências das 60 dezenas por ano"></div>
 <p class="note">Os totais de concursos variam por ano; use a medida proporcional para comparações. Os anos inicial e mais recente podem estar incompletos. As frequências observadas não preveem novos sorteios.</p>
 </div><div class="card table-card" id="history-rank-pane" hidden>
-<div class="card-head"><div><h3>Ranking histórico das 60 dezenas</h3><p class="note rank-head-note" id="ranking-description">Aguardando dados.</p></div></div>
+<div class="card-head"><div><h3>Ranking histórico das 60 dezenas</h3><p class="note rank-head-note" id="ranking-description" aria-live="polite">Aguardando dados.</p></div></div>
+<div class="ranking-calendar calendar-filter" aria-label="Filtrar ranking por datas recorrentes">
+  <span class="control-label">Período do ano</span>
+  <div class="calendar-modes" role="group" aria-label="Recorte anual do ranking">
+    <button type="button" id="rank-mode-all" aria-pressed="true">Ano inteiro</button>
+    <button type="button" id="rank-mode-month" aria-pressed="false">Por mês</button>
+    <button type="button" id="rank-mode-range" aria-pressed="false">Intervalo de dias</button>
+    <button type="button" id="rank-preset-virada">31/12–01/01</button>
+  </div>
+  <div class="calendar-fields" id="rank-fields-month" hidden>
+    <div class="field"><label for="rank-calendar-month">Mês</label><select id="rank-calendar-month"></select></div>
+  </div>
+  <div class="calendar-fields" id="rank-fields-range" hidden>
+    <div class="field ranking-calendar-date">
+      <span class="control-label">De (dia/mês)</span>
+      <div class="ranking-calendar-pair"><select id="rank-start-day" aria-label="Dia inicial"></select><select id="rank-start-month" aria-label="Mês inicial"></select></div>
+    </div>
+    <div class="field ranking-calendar-date">
+      <span class="control-label">Até (dia/mês)</span>
+      <div class="ranking-calendar-pair"><select id="rank-end-day" aria-label="Dia final"></select><select id="rank-end-month" aria-label="Mês final"></select></div>
+    </div>
+  </div>
+  <span class="calendar-help">Datas inclusivas, repetidas em todos os anos do recorte global. O ranking é recalculado automaticamente.</span>
+</div>
 <div class="table-scroll" id="ranking-table"></div>
 <p class="note ranking-note">As dezenas estão ordenadas por frequência observada, da maior à menor; empates recebem a mesma posição. As barras são relativas à maior contagem neste recorte. A frequência no passado não altera a probabilidade de sorteios futuros.</p>
 </div>

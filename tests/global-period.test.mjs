@@ -40,6 +40,15 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    assert.match(el("history-scope-note").textContent,/1 concursos/);
    rank.handlers.click();
    assert.match(el("ranking-description").textContent,/1 concursos/);
+   el("rank-mode-month").handlers.click();
+   el("rank-calendar-month").value="01";el("rank-calendar-month").handlers.change();
+   assert.match(el("ranking-description").textContent,/Janeiro · 0 concursos/);
+   assert.match(el("ranking-table").innerHTML,/Nenhum concurso/);
+   el("rank-preset-virada").handlers.click();
+   assert.match(el("ranking-description").textContent,/31\/12 a 01\/01.*1 concursos/);
+   assert.match(el("ranking-table").innerHTML,/rank-number/);
+   // A seleção de datas é exclusiva do ranking e continua após mudança global.
+
    assert.match(el("coincidence-scope-note").textContent,/1 concursos/);
    assert.match(el("coincidence-pairs-table").innerHTML,/05-07/);
    assert.match(el("era-comparison").innerHTML,/globo-unico/);
@@ -50,6 +59,9 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    el("period-mode").value="from";el("period-mode").handlers.change();
    assert.match(el("period-summary").textContent,/4 de 8 concursos/);
    assert.match(el("history-scope-note").textContent,/4 concursos/);
+   assert.match(el("ranking-description").textContent,/31\/12 a 01\/01.*1 concursos/);
+   el("rank-mode-all").handlers.click();
+   assert.match(el("ranking-description").textContent,/Ano inteiro · 4 concursos/);
    assert.match(el("coincidence-scope-note").textContent,/4 concursos/);
    tabs.find(t=>t.id==="bolao").handlers.click();
    assert.equal(el("period-panel").hidden,true);

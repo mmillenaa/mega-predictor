@@ -1,4 +1,5 @@
 import {edition} from "./data.mjs";
+import {filterRankingCalendar,rankingCalendarLabel,initRankingCalendar} from "./ranking-calendar.mjs";
 import {renderNumberHistory} from "./history.mjs?v=fases-20261225";
 const fmt=n=>Number(n).toLocaleString("pt-BR");
 const pad=n=>String(n).padStart(2,"0");
@@ -22,7 +23,7 @@ export function rankingMarkup(rows){
   return '<table class="rank-table"><thead><tr><th scope="col">Pos.</th><th scope="col">Dezena</th><th scope="col">Aparições</th><th scope="col">Frequência observada</th></tr></thead><tbody>'+
     ranking.map(d=>`<tr><td class="rank-position">${d.rank}º</td><th scope="row"><span class="rank-number">${pad(d.number)}</span></th><td class="rank-count">${fmt(d.count)}</td><td><div class="rank-frequency"><div class="rank-bar" aria-hidden="true"><span style="width:${100*d.count/max}%"></span></div><span>${rows.length?pct(d.rate):"—"}</span></div></td></tr>`).join("")+"</tbody></table>";
 }
-let latestRows=[],view="lines",ready=false;
+let latestRows=[],view="lines",ready=false,rankingCalendar=null;
 export function renderHistoryViews(rows){
   const scope=document.getElementById("history-scope");
   if(!scope)return;
@@ -37,12 +38,16 @@ export function renderHistoryViews(rows){
     controls.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.historyView===view)));
     if(view==="lines")renderNumberHistory(filtered);
     else{
-      document.getElementById("ranking-description").textContent=`${label} · ${fmt(filtered.length)} concursos · 60 dezenas, inclusive as que ainda não apareceram neste recorte`;
-      document.getElementById("ranking-table").innerHTML=filtered.length?rankingMarkup(filtered):'<p class="empty">Nenhum concurso disponível neste recorte.</p>';
+      const selection=rankingCalendar?.selection()??{mode:"all"};
+      const rankingRows=filterRankingCalendar(filtered,selection);
+      const period=rankingCalendarLabel(selection);
+      document.getElementById("ranking-description").textContent=`${label} · ${period} · ${fmt(rankingRows.length)} concursos · 60 dezenas, inclusive as que ainda não apareceram neste recorte`;
+      document.getElementById("ranking-table").innerHTML=rankingRows.length?rankingMarkup(rankingRows):'<p class="empty">Nenhum concurso disponível neste recorte.</p>';
     }
   }
   if(!ready){
     ready=true;
+    rankingCalendar=initRankingCalendar(id=>document.getElementById(id),render);
     scope.addEventListener("change",render);
     controls.forEach(b=>b.addEventListener("click",()=>{view=b.dataset.historyView;render();}));
   }

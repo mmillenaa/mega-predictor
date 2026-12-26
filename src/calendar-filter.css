@@ -14,3 +14,12 @@
 .calendar-filter-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .calendar-filter-head button{font-size:12px;padding:6px 10px}
 #virada-calendar{border-top:0;padding-top:0}
+
+/* Recorte anual exclusivo do ranking histórico, sem interferir nas outras abas. */
+.ranking-calendar{padding:12px 18px;border-top:0;border-bottom:1px solid var(--line)}
+.ranking-calendar .calendar-help{align-self:flex-start}
+.ranking-calendar-date{min-width:0}
+.ranking-calendar-pair{display:flex;gap:6px;align-items:center}
+.ranking-calendar-pair select:first-child{flex:0 0 auto;width:70px}
+.ranking-calendar-pair select:last-child{flex:1;min-width:0}
+@media(max-width:600px){.ranking-calendar{padding:10px 12px}.ranking-calendar-date{flex:1 0 100%}}
