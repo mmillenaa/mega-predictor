@@ -5,7 +5,7 @@ import {edition,count,byYear} from "./data.mjs";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
 import {renderPatternLab} from "./pattern-lab.mjs?v=monte-carlo-v2";
 import {renderPatternCalculator} from "./pattern-calculator.mjs?v=forecaster-v2";
-import {renderPersonalHistory} from "./personal-lab.mjs?v=forecaster-v2";
+import {renderPersonalHistory} from "./personal-lab.mjs?v=personal-v3";
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
 let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null;

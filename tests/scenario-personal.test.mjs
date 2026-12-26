@@ -4,7 +4,7 @@ import {parseSelection,selectedHistory,filterMatches} from "../src/selected-numb
 import {SCENARIOS,scenarioProfile,sampleWithFixed,simulateScenario} from "../src/scenario-model.mjs";
 import {makeRng} from "../src/pattern-calculator-model.mjs";
 import {renderScenarioLab,setScenarioFixed} from "../src/scenario-lab.mjs?v=forecaster-v2";
-import {renderPersonalHistory} from "../src/personal-lab.mjs?v=forecaster-v2";
+import {renderPersonalHistory} from "../src/personal-lab.mjs?v=personal-v3";
 
 const row=(i,d,a)=>[i,d,...a,0,0,0];
 const dates=(start,n)=>Array.from({length:n},(_,i)=>new Date(Date.parse(start+"T00:00:00Z")+i*86400000).toISOString().slice(0,10));
@@ -122,4 +122,79 @@ test("interface simula apenas a classe selecionada e respeita seis números fixo
   assert.doesNotMatch(s.nodes.get("scenario-result").innerHTML,/Amostra sintética 2/);
   assert.match(s.nodes.get("scenario-result").innerHTML,/Nenhuma nova combinação foi criada/);
   assert.match(s.root.innerHTML,/não orientação de aposta/);
+});
+
+test("alertas mostram quartetos e quintetos com todas as ocorrências; consecutivo exige número oficial adjacente",()=>{
+  const sel=[11,13,31,40,50,55];
+  const rows=[
+    row(1225,"2010-10-23",[31,32,34,40,50,55]),
+    row(1226,"2010-10-27",[10,31,40,50,55,56]),
+    row(1228,"2010-11-03",[11,13,31,40,50,58])
+  ];
+  const m=selectedHistory(rows,sel);
+  const q=m.largeGroups.find(g=>g.values.join(",")==="31,40,50,55");
+  assert.equal(q.count,2);
+  assert.deepEqual(q.rows.map(r=>r[1]),["2010-10-23","2010-10-27"]);
+  assert.deepEqual(q.consecutive.map(([a,b])=>[a[0],b[0]]),[[1225,1226]]);
+  assert.equal(m.largeGroups.find(g=>g.values.length===5).count,1);
+  assert.equal(m.complete,0);
+  assert.equal(filterMatches(m,{group:[31,40,50,55]}).length,2);
+  const nonAdjacent=selectedHistory([
+    rows[0],row(1227,"2010-10-30",rows[1].slice(2,8))
+  ],sel);
+  assert.equal(nonAdjacent.largeGroups[0].consecutive.length,0);
+});
+test("DNA numérico distingue gêmeos estruturais de resultados idênticos e ordena por intervalos e soma",()=>{
+  const sel=[11,13,31,40,50,55];
+  const a=[
+    row(1,"1996-03-11",sel),
+    row(2,"1996-03-18",[12,14,32,41,51,56]),
+    row(3,"1996-03-25",[10,14,30,41,50,55]),
+    row(4,"1996-04-01",[7,9,27,38,49,52]),
+    row(5,"1996-04-08",[11,14,30,38,49,55])
+  ];
+  const m=selectedHistory(a,sel),s=m.structure;
+  assert.equal(m.complete,1);
+  assert.equal(s.total,200);
+  assert.deepEqual(s.gaps,[2,18,9,10,5]);
+  assert.deepEqual(s.twins.map(x=>x.row[0]),[2]);
+  assert.deepEqual(s.sameSum.map(x=>x.row[0]),[1,3]);
+  assert.equal(s.nearest[0].row[0],2);
+  assert.equal(s.nearest[0].gapDistance,0);
+  assert.equal(s.nearest[0].sumDistance,6);
+  assert.ok(!s.nearest.some(x=>x.count===6));
+  const x=s.comparisons.find(x=>x.row[0]===4);
+  assert.equal(x.gapDistance,5);assert.equal(x.sumDistance,18);
+  assert.equal(filterMatches(m,{structure:"twins"})[0].row[0],2);
+  assert.equal(filterMatches(m,{structure:"sameSum"}).length,2);
+  assert.equal(selectedHistory(a,[11,13]).structure,null);
+});
+test("interface sinaliza datas e quartetos repetidos, oferece consulta estrutural e recalcula sem alertas obsoletos",()=>{
+  const p=fakeRoot({"personal-numbers":"11-13-31-40-50-55"});
+  const a=[
+    row(1225,"2010-10-23",[31,32,34,40,50,55]),
+    row(1226,"2010-10-27",[10,31,40,50,55,56]),
+    row(3050,"2026-08-27",[11,14,30,38,49,55])
+  ];
+  renderPersonalHistory(p.root,a,"all");
+  const alert=p.nodes.get("personal-alerts").innerHTML;
+  assert.match(alert,/Nenhum resultado idêntico/);
+  assert.match(alert,/Repetição em concursos consecutivos/);
+  assert.match(alert,/23\/10\/2010/);
+  assert.match(alert,/27\/10\/2010/);
+  assert.match(alert,/data-personal-group="31,40,50,55"/);
+  assert.match(p.nodes.get("personal-structure").innerHTML,/2 · 18 · 9 · 10 · 5/);
+  p.root.onclick({target:{closest(sel){return sel==="[data-personal-group]"?{dataset:{personalGroup:"31,40,50,55"}}:null;}}});
+  assert.match(p.nodes.get("personal-matches").innerHTML,/2 registro\(s\)/);
+  assert.doesNotMatch(p.nodes.get("personal-matches").innerHTML,/3050/);
+  p.root.onclick({target:{closest(sel){return sel==="[data-personal-structure]"?{dataset:{personalStructure:"nearest"}}:null;}}});
+  assert.match(p.nodes.get("personal-matches").innerHTML,/Dif\. intervalos/);
+  assert.match(p.nodes.get("personal-matches").innerHTML,/Dif\. soma/);
+  renderPersonalHistory(p.root,a.slice(1),"all");
+  assert.doesNotMatch(p.nodes.get("personal-alerts").innerHTML,/Repetição em concursos consecutivos/);
+  assert.doesNotMatch(p.nodes.get("personal-alerts").innerHTML,/23\/10\/2010/);
+  p.nodes.get("personal-numbers").value="11-13";
+  p.root.oninput({target:{id:"personal-numbers"}});
+  assert.equal(p.nodes.get("personal-alerts").innerHTML,"");
+  assert.equal(p.nodes.get("personal-structure").innerHTML,"");
 });
