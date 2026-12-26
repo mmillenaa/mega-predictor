@@ -178,3 +178,30 @@
 .gap-summary[aria-pressed="true"]{background:#456b4b;color:white;border-color:#456b4b}
 .era-comparison-table{min-width:760px}
 @media(max-width:520px){.gap-summaries{grid-template-columns:1fr}.gap-summary{padding:.6rem}}
+
+/* Volante lunar */
+.moon-frequency-grid {
+    background: #fff9e4;
+    padding: 12px;
+    gap: 5px;
+    border-radius: 4px;
+}
+
+.moon-frequency {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+.moon-frequency strong {
+    color: #a53236;
+    font-size: 18px;
+}
+
+.moon-frequency strong::before {
+    content: "[";
+}
+
+.moon-frequency strong::after {
+    content: "]";
+}
