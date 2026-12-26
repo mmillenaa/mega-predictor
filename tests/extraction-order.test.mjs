@@ -147,3 +147,16 @@ test("interface sinaliza máximos nas duas matrizes e mantém as seis posições
   const filtered=parts.get(".extraction-analysis").innerHTML;
   assert.match(filtered,/class="num extraction-row-peak extraction-column-peak"[^>]*>2/);
 });
+
+test("ícone original ao lado do título, antes e depois de carregar dados",()=>{
+  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  const header=/<div class="extraction-heading"><h3>Ordem e dinâmica de extração<\/h3><img class="extraction-heading-icon" src="\.\/assets\/arco-iris-bau\.webp"[^>]*alt=""[^>]*><\/div>/;
+  assert.match(html,header);
+  const parts=new Map();
+  const root={innerHTML:"",querySelector(sel){if(!parts.has(sel))parts.set(sel,{textContent:"",innerHTML:""});return parts.get(sel);},addEventListener(){}};
+  renderDrawOrder(root,[row(x),row(y)],map);
+  assert.match(root.innerHTML,header);
+  const icon=readFileSync(new URL("../assets/arco-iris-bau.webp",import.meta.url));
+  assert.equal(icon.toString("ascii",0,4),"RIFF");
+  assert.equal(icon.toString("ascii",8,12),"WEBP");
+});

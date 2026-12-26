@@ -31,3 +31,8 @@
 .extraction-position-matrix td.extraction-row-peak,.extraction-peak-legend .extraction-row-peak{background:#dcebdd;color:#24573a;font-weight:700}
 .extraction-position-matrix td.extraction-column-peak,.extraction-peak-legend .extraction-column-peak{box-shadow:inset 0 0 0 2px #497e58;font-weight:700}
 @media print{.extraction-position-matrix td.extraction-row-peak,.extraction-position-matrix td.extraction-column-peak,.extraction-peak-legend i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Ícone decorativo do título, à direita, sem alterar a altura das análises. */
+.extraction-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+#conspiracao #p-order .extraction-heading h3{margin:0;min-width:0}
+.extraction-heading-icon{display:block;flex:0 0 auto;width:clamp(72px,11vw,112px);height:auto;object-fit:contain;image-rendering:pixelated}
