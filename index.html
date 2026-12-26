@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
-<link rel="stylesheet" href="./src/registry.css?v=registro-auditoria-v4">
+<link rel="stylesheet" href="./src/registry.css?v=registro-layout-v5">
 <link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <script type="module" src="./src/mascote.mjs"></script>
 <link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
@@ -140,6 +140,8 @@
 <section id="game-registry" class="card registry-card nao-imprime" data-game-registry="true" aria-labelledby="registry-title">
   <h3 id="registry-title">Registrar números</h3>
   <p class="note">Cole os jogos para verificar se já foram sorteados integralmente ou se são inéditos no acervo.</p>
+  <div class="registry-layout">
+    <div class="registry-entry">
   <details class="registry-formats">
     <summary>Ver formatos aceitos</summary>
     <p class="note">Use seis dezenas distintas de 01 a 60 por jogo. Pode usar jogos numerados, um por linha ou vários numerados na mesma linha. Sem numeração, separe os jogos por linhas.</p>
@@ -158,10 +160,14 @@ O1=09,13,21,32,33,57. 02=05,13,16,17,23,27.
   <div class="registry-form-actions"><button class="registry-primary" id="registry-verify" type="button">Verificar jogos</button><button id="registry-clear" type="button">Limpar</button></div>
   <p class="note" id="registry-session-note" aria-live="polite"></p>
   <p class="note" id="registry-archive-note" aria-live="polite">Aguardando o acervo histórico.</p>
+    </div>
+    <div class="registry-output">
   <div id="registry-audit" aria-live="polite" hidden></div>
   <div id="registry-actions" hidden>
     <p class="note" id="registry-progress-note" aria-live="polite"></p>
     <button id="registry-start" class="registry-primary" type="button" disabled>Iniciar registro</button>
+  </div>
+    </div>
   </div>
 </section>
 <section id="registry-focus" class="registry-focus nao-imprime" aria-labelledby="registry-focus-heading" hidden>

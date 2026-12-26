@@ -7,10 +7,10 @@
 #game-registry .registry-formats pre{background:var(--white);border:1px solid var(--line);padding:10px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 #registry-input{display:block;width:100%;min-height:135px;max-height:55vh;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white);font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
 #registry-input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.registry-form-actions{display:flex;gap:8px;align-items:stretch;margin:12px 0}
-#game-registry .registry-primary{background:var(--green);color:var(--white);border-color:var(--green);font-weight:700;padding:11px 16px}
+.registry-form-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#game-registry .registry-primary{background:var(--green);color:var(--white);border-color:var(--green);font-weight:700;padding:6px 12px;font-size:13px;line-height:1.4}
 #game-registry .registry-primary:hover{background:var(--green2)}
-#game-registry .registry-form-actions .registry-primary{flex:1}
+#game-registry .registry-form-actions button{flex:0 0 auto;width:auto;padding:6px 12px;font-size:13px;line-height:1.4;min-height:34px}
 #registry-session-note,#registry-archive-note{margin:5px 0}
 #registry-audit{border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
 #registry-audit h4{font-size:18px;margin:0 0 10px}
@@ -29,10 +29,11 @@
 .registry-matches{font-size:12px;color:var(--muted);margin-top:4px;padding-left:8px;border-left:2px solid var(--line)}
 .registry-history-entry{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 9px;line-height:1.5}
 .registry-history-numbers{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);word-spacing:1px}
-.registry-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;font-size:12px;color:var(--muted)}
+.registry-pagination{display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;font-size:12px;color:var(--muted)}
 .registry-pagination button{padding:6px 9px;font-size:12px}
-#registry-actions{margin-top:14px}
-#registry-start{width:100%;margin:5px 0 7px}
+#registry-actions{margin-top:8px}
+#registry-start{width:auto;margin:3px 0 0;min-height:34px}
+#registry-progress-note:empty{display:none}
 #game-registry [hidden],#registry-focus[hidden],#registry-focus [hidden]{display:none!important}
 /* Modo de concentração: cabeçalho e rodapé reais permanecem inalterados. */
 #bolao.registry-focus-mode>:not(#registry-focus){display:none!important}
@@ -73,4 +74,39 @@
 .registry-review-sequence button{padding:7px 0;min-width:0;font-size:clamp(11px,3.2vw,16px);min-height:37px}
 .registry-review-sequence button.checked{border-color:#82c997;background:#254e35}
 .registry-review-sequence button.current{border-color:#ffcc6b;color:#ffdc95}
-@media(max-width:440px){.registry-audit-line{gap:3px 7px}.registry-audit-status{margin-left:0}.registry-audit-numbers{font-size:13px}.registry-focus{padding:13px 11px}.registry-focus-progress-line{gap:6px}.registry-focus-grid{gap:6px}.registry-form-actions button{min-height:44px}}
+@media(max-width:440px){.registry-audit-line{gap:3px 7px}.registry-audit-status{margin-left:0}.registry-audit-numbers{font-size:13px}.registry-focus{padding:13px 11px}.registry-focus-progress-line{gap:6px}.registry-focus-grid{gap:6px}.registry-form-actions button{min-height:38px}}
+
+/* Layout compacto do Registrar números */
+#game-registry .registry-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+}
+#game-registry .registry-entry,
+#game-registry .registry-output{
+  min-width:0;
+}
+#game-registry .registry-output:has(#registry-audit[hidden]):has(#registry-actions[hidden]){
+  display:none;
+}
+@media(min-width:800px){
+  #game-registry .registry-layout:has(#registry-audit:not([hidden])){
+    grid-template-columns:minmax(0,43fr) minmax(0,57fr);
+    gap:18px;
+  }
+  #game-registry .registry-output{
+    border-left:1px solid var(--line);
+    padding-left:14px;
+  }
+  #registry-audit{
+    border-top:0;
+    margin-top:0;
+    padding-top:0;
+  }
+}
+@media(max-width:799px){
+  #game-registry .registry-form-actions button,
+  #registry-start{
+    min-height:38px;
+  }
+}
