@@ -22,7 +22,7 @@
 .registry-audit-numbers{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;word-spacing:1px;overflow-wrap:anywhere}
 .registry-audit-status{font-size:12px;margin-left:auto;font-weight:700}
 .registry-audit-status.good{color:var(--green)}
-.registry-audit-status.exact{color:var(--ink)}
+.registry-audit-status.exact{display:inline-block;color:#76501e;background:#f9e6bc;border:1px solid #e5c57e;border-radius:3px;padding:1px 6px;line-height:1.35}
 .registry-audit-status.neutral{color:var(--muted)}
 .registry-audit-status.invalid,.registry-bad{color:#952d22}
 .registry-bad{font-size:12px;overflow-wrap:anywhere;margin:3px 0 0}
