@@ -57,8 +57,14 @@
 }
 .combo-group{border-top:1px solid var(--line);padding:9px 0}.combo-group summary{cursor:pointer;color:var(--green);font-weight:700}
 .combos th,.combos td{padding:7px 10px}
+.print-header{display:none}
 @media print{
-body:has(#bolao:not([hidden])) :is(.top-notice,header,footer),#bolao>:not(.combos-card),.nao-imprime{display:none!important}
+body:has(#bolao:not([hidden])) :is(.top-notice,header,footer),#bolao>:not(.combos-card):not(.print-header),.nao-imprime{display:none!important}
+.print-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:14px;margin-bottom:18px;border-bottom:2px solid var(--green)}
+.print-header-brand h1{font-family:Cormorant,Georgia,serif;font-size:38px;line-height:1;color:var(--ink);margin:0 0 4px}
+.print-header-brand p{font-size:12px;color:var(--green2);letter-spacing:.035em;margin:0 0 4px}
+.print-header-brand a{font-size:11px;color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.print-header img{width:170px;height:auto;image-rendering:pixelated;display:block;flex-shrink:0}
 .combos-card{border:0!important;padding:0!important}
 .combos th,.combos td{padding:3px 6px!important;font-size:11px!important}
 .combos-card .table-scroll{overflow:visible}
