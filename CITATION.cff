@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Se você usar o Mega Predictor, por favor cite como abaixo."
+type: software
+title: "Mega Predictor"
+version: "1.6"
+abstract: >-
+  Aplicação estática, documental e recreativa dedicada à série histórica
+  da Mega-Sena, com resultados regulares e da Mega da Virada, rankings,
+  observatório de coincidências, simulação de bolões e exportação em CSV.
+authors:
+  - family-names: "Franco"
+    given-names: "Millena Miranda"
+    alias: "mmillenaa"
+    website: "https://mmillenaa.github.io/mega-predictor/"
+repository-code: "https://github.com/mmillenaa/mega-predictor"
+url: "https://mmillenaa.github.io/mega-predictor/"
+license: CC-BY-NC-ND-4.0
+license-url: "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.pt"
+date-released: "2026-12-25"
+keywords:
+  - mega-sena
+  - estatística
+  - dados abertos
+  - visualização
+  - projeto recreativo
