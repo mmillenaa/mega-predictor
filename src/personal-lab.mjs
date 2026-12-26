@@ -1,6 +1,6 @@
 import {parseSelection,selectedHistory,filterMatches,splitLargeGroups} from "./selected-numbers-model.mjs?v=holistic-v1";
 import {selectCalculatorRows} from "./pattern-calculator-model.mjs?v=lab-v1";
-import {setSkySelection} from "./celestial-lab.mjs?v=holistic-v1";
+import {setSkySelection} from "./celestial-lab.mjs?v=persistencia-alinhamento-v1";
 import {setScenarioFixed} from "./scenario-lab.mjs?v=forecaster-v2";
 
 const PAGE_SIZE=20;

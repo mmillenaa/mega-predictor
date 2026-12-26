@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
-import {calculateSky,skyDistance,eclipticChart,compareSkies,targetWeatherRequest} from "../src/celestial-model.mjs";
+import {calculateSky,skyDistance,eclipticChart,compareSkies,targetWeatherRequest,skySimilarity,lunarStage,lunarSector,circularDifference,pairAngles,lunarMatch,geometricAspect} from "../src/celestial-model.mjs";
 import {selectedHistory,splitLargeGroups} from "../src/selected-numbers-model.mjs";
 import {numericMagnetism,affinityRows} from "../src/magnetism.mjs";
 const A=createRequire(import.meta.url)("../src/vendor/astronomy.browser.min.js");
@@ -21,12 +21,13 @@ test("distância conjunta usa os nove astros, mapa zodiacal de nove posições",
 test("vizinhos celestes ordenados pela distância global, incidências e seleção",()=>{
   const target=calculateSky(A,"2027-01-01",11);
   const entries=[row(3093,"2026-12-01",[9,11,20,32,40,49]),row(3094,"2026-12-03",[1,9,17,22,28,53]),row(3095,"2026-12-06",[33,36,44,46,47,60])].map(row=>({row,sky:calculateSky(A,row[1],11)}));
-  const r=compareSkies(entries,target,50,[9,28]);
-  assert.deepEqual(r.nearest.map(x=>x.row[0]),[3094,3095,3093]);assert.equal(r.K,3);
+  const r=compareSkies(entries,target,50,[9,28],{lunarMode:"all"});
+  assert.deepEqual(r.nearest.map(x=>x.row[0]),[3094,3093,3095]);assert.equal(r.K,3);
   assert.equal(r.ranks[0].number,9);assert.equal(r.ranks[0].count,2);
   assert.deepEqual(r.overlap,[1,1,1]);
   assert.equal(r.ranks.reduce((s,x)=>s+x.count,0),18);
   assert.equal(r.ranks[0].other,null);
+  const strict=compareSkies(entries,target,50,[9,28]);assert.equal(strict.baseN,3);assert.equal(strict.n,1);assert.equal(strict.K,1);assert.equal(strict.nearest[0].row[0],3094);
 });
 test("previsão para 2027-01-01 às 11h, ERA5 para história, limite futuro",()=>{
   const now=Date.parse("2026-12-26T12:00:00Z");
@@ -61,4 +62,27 @@ test("Lua tem concursos recolhidos e magnetismo precede a dupla Lua/céu",()=>{
   const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   assert.match(html,/<details class="lab-method" id="moon-matches-detail"><summary>Concursos que pertencem a esta seleção<\/summary>/);
   assert.ok(html.indexOf('id="p-magnet"')<html.indexOf('id="p-lunar"')&&html.indexOf('id="p-lunar"')<html.indexOf('id="p-sky"'));
+});
+
+test("configuração completa pondera posições, 36 pares e ângulo lunar orientado",()=>{
+  const t=calculateSky(A,"2027-01-01",11),h=calculateSky(A,"2026-12-03",11),d=skySimilarity(t,h);
+  assert.equal(d.pairs.length,36);assert.equal(new Set(d.pairs.map(p=>p.a+p.b)).size,36);
+  assert.equal(d.deltas.length,9);assert.ok(Math.abs(d.position-21.65124)<.001);
+  assert.ok(Math.abs(d.alignment-22.83)<.02);assert.ok(Math.abs(d.moon-7.21)<.02);
+  assert.ok(Math.abs(d.distance-20.29)<.02);
+  assert.ok(skySimilarity(t,t).distance<.00001);
+  assert.ok(Math.abs(d.distance-skySimilarity(h,t).distance)<1e-8);
+  assert.equal(lunarStage(t.moonPhase).label,"Minguante final");
+  assert.equal(lunarSector(t.moonPhase).label,"Quarto minguante");
+  assert.ok(Math.abs(t.moonPhase-291.02755)<.001);
+  assert.ok(Math.abs(t.illumination-.322411)<.001);
+  assert.equal(circularDifference(359,1),2);
+  assert.equal(circularDifference(290,70),140);
+  assert.equal(lunarMatch({moonPhase:305},t,"near"),true);
+  assert.equal(lunarMatch({moonPhase:309},t,"near"),false);
+  assert.equal(lunarMatch({moonPhase:309},t,"stage"),true);
+  assert.equal(lunarMatch({moonPhase:69},t,"all"),true);
+  assert.equal(lunarMatch({moonPhase:69},t,"stage"),false);
+  assert.equal(pairAngles(t).find(p=>p.a==="Sun"&&p.b==="Mercury").angle<2,true);
+  assert.equal(geometricAspect(1.75).label,"Conjunção");assert.equal(geometricAspect(22),null);
 });

@@ -45,3 +45,36 @@
 .sky-primary-map{align-items:center}
 
 .sky-bar-row>span small{display:block;color:var(--muted,#61756c);font-size:.75rem}
+
+/* Persistência: contagens compactas, documentos lado a lado. */
+#p-persistence{background:#f8f7ee;scroll-margin-top:12px}
+.persistence-bars{display:grid;gap:4px;margin:10px 0 14px}
+.persistence-bars .note{margin:0}
+.persistence-bar{display:grid;grid-template-columns:90px minmax(40px,1fr) 55px;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:5px 0;color:var(--ink)}
+.persistence-bar i{position:relative;height:12px;display:block;background:#e4e9df;border-radius:3px;overflow:hidden}
+.persistence-bar i:before{content:"";display:block;height:100%;width:var(--fill);background:#50825f;border-radius:3px}
+.persistence-bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.persistence-table{width:100%;min-width:620px;border-collapse:collapse;font-size:.85rem}
+.persistence-table th,.persistence-table td{padding:7px 8px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.persistence-table th:first-child{text-align:left}
+.persistence-table small{display:block;color:var(--muted);font-size:.72rem}
+.persistence-table .persistence-link{padding:3px 8px;color:#285c42;background:#e9f0e4;border:1px solid #b8c9b5;font-weight:600;border-radius:4px;min-width:34px}
+.persistence-selected{background:#e4eee0}
+.persistence-evidence{margin-top:10px}
+.persistence-run{background:#fffef7;border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:9px 0}
+.persistence-run h5{font-size:1rem;margin:0 0 8px}
+.persistence-draws{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
+.persistence-draw{padding:8px;background:#f0f3e9;border-radius:4px;min-width:0}
+.persistence-draw strong{display:block;font-size:.79rem;margin-bottom:5px}
+.persistence-draw .pattern-balls{display:flex;flex-wrap:wrap;gap:2px}
+.persistence-draw .pattern-ball{font-size:.76rem;width:24px;height:24px}
+.persistence-draw .pattern-ball.is-hit{background:#286044;border-color:#286044;color:#fff}
+#p-persistence .persistence-controls select{width:100%;max-width:100%}
+@media(max-width:550px){.persistence-draws{grid-template-columns:1fr}.persistence-table{min-width:570px}}
+@media print{#p-persistence button:not(.persistence-link){display:none}.persistence-table{min-width:0}.persistence-draws{grid-template-columns:repeat(2,1fr)}}
+.sky-moon{display:flex;gap:10px;align-items:center;margin:8px 0 12px;padding:9px 10px;background:#f7f9ef;border:1px solid var(--line);border-radius:5px;line-height:1.35}
+.sky-moon img{width:52px;height:52px;flex:0 0 52px;object-fit:contain}
+.sky-moon small{display:block;color:var(--muted);font-size:.75rem}
+.sky-comparison-maps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sky-nearest span:not(.pattern-balls):not(.pattern-ball){font-size:.8rem;color:var(--muted)}
+@media(max-width:700px){.sky-comparison-maps{grid-template-columns:1fr}}

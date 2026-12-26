@@ -128,6 +128,55 @@ export function skyDistance(a,b){
   });
   return {distance:Math.sqrt(deltas.reduce((s,d)=>s+d.angle**2,0)/deltas.length),deltas};
 }
+// O ângulo lunar é orientado (0° nova, 90° quarto crescente,
+// 180° cheia, 270° quarto minguante). Evita a ambiguidade de
+// comparar somente a iluminação, que é semelhante nos dois sentidos.
+export const circularDifference=(a,b)=>Math.abs(((a-b+540)%360+360)%360-180);
+const normalAngle=x=>((x%360)+360)%360;
+export function lunarStage(angle){
+  const key=Math.floor(normalAngle(angle)/90);
+  return [
+    {key:0,label:"Crescente inicial",detail:"entre a Lua nova e o quarto crescente",image:"crescente-inicial"},
+    {key:1,label:"Crescente gibosa",detail:"entre o quarto crescente e a Lua cheia",image:"crescente-gibosa"},
+    {key:2,label:"Minguante gibosa",detail:"entre a Lua cheia e o quarto minguante",image:"minguante-gibosa"},
+    {key:3,label:"Minguante final",detail:"após o quarto minguante e antes da Lua nova",image:"minguante-final"}
+  ][key];
+}
+export function lunarSector(angle){
+  const idx=Math.round(normalAngle(angle)/45)%8;
+  return {idx,label:["Lua nova","Crescente inicial","Quarto crescente","Crescente gibosa","Lua cheia","Minguante gibosa","Quarto minguante","Minguante final"][idx]};
+}
+export function pairAngles(sky){
+  const byId=new Map(sky.bodies.map(b=>[b.id,b]));
+  const pairs=[];
+  for(let i=0;i<BODIES.length;i++)for(let j=i+1;j<BODIES.length;j++){
+    const [a,an]=BODIES[i],[b,bn]=BODIES[j];
+    pairs.push({a,b,name:an+" – "+bn,angle:separation(byId.get(a),byId.get(b))});
+  }
+  return pairs;
+}
+export function geometricAspect(angle,tolerance=5){
+  const types=[[0,"Conjunção"],[60,"Sextil"],[90,"Quadratura"],[120,"Trígono"],[180,"Oposição"]];
+  return types.map(([ideal,label])=>({ideal,label,error:Math.abs(angle-ideal)})).filter(x=>x.error<=tolerance).sort((a,b)=>a.error-b.error)[0]||null;
+}
+export const SKY_WEIGHTS=Object.freeze({position:.30,alignment:.50,moon:.20});
+export const LUNAR_MODES=["near","stage","all"];
+export function lunarMatch(sky,target,mode="near"){
+  if(mode==="all")return true;
+  const same=lunarStage(sky.moonPhase).key===lunarStage(target.moonPhase).key;
+  return same&&(mode==="stage"||circularDifference(sky.moonPhase,target.moonPhase)<=15);
+}
+// Escore em graus equivalentes, não uma probabilidade. Os três componentes
+// são médias/ângulos em graus; 36 pares não recebem 36 vezes o peso dos astros.
+export function skySimilarity(a,b){
+  const p=skyDistance(a,b),aa=pairAngles(a),bb=pairAngles(b);
+  const pairs=aa.map((x,i)=>({...x,reference:x.angle,historical:bb[i].angle,delta:Math.abs(x.angle-bb[i].angle)}));
+  const alignment=Math.sqrt(pairs.reduce((s,x)=>s+x.delta*x.delta,0)/pairs.length);
+  const moon=circularDifference(a.moonPhase,b.moonPhase);
+  const position=p.distance;
+  const distance=Math.sqrt(SKY_WEIGHTS.position*position**2+SKY_WEIGHTS.alignment*alignment**2+SKY_WEIGHTS.moon*moon**2);
+  return {distance,position,alignment,moon,deltas:p.deltas,pairs};
+}
 export function eclipticChart(A,date,hour){
   const t=referenceInstant(date,hour);
   const signs=["Áries","Touro","Gêmeos","Câncer","Leão","Virgem","Libra","Escorpião","Sagitário","Capricórnio","Aquário","Peixes"];
@@ -137,10 +186,13 @@ export function eclipticChart(A,date,hour){
   });
 }
 export const SKY_SAMPLE_SIZES=[25,50,100,200];
-export function compareSkies(entries,target,size=50,selection=[]){
-  const n=entries.filter(e=>e.sky).length;
-  const all=entries.filter(e=>e.sky).map(e=>{
-    const d=skyDistance(target,e.sky),common=selection.filter(x=>e.row.slice(2,8).includes(x));
+export function compareSkies(entries,target,size=50,selection=[],options={}){
+  const lunarMode=LUNAR_MODES.includes(options.lunarMode)?options.lunarMode:"near";
+  const base=entries.filter(e=>e.sky);
+  const eligible=base.filter(e=>lunarMatch(e.sky,target,lunarMode));
+  const n=eligible.length;
+  const all=eligible.map(e=>{
+    const d=skySimilarity(target,e.sky),common=selection.filter(x=>e.row.slice(2,8).includes(x));
     return {...e,...d,common};
   }).sort((a,b)=>a.distance-b.distance||b.row[0]-a.row[0]);
   const K=Math.min(n,SKY_SAMPLE_SIZES.includes(Number(size))?Number(size):50),nearest=all.slice(0,K);
@@ -151,7 +203,7 @@ export function compareSkies(entries,target,size=50,selection=[]){
     if(i<K)overlap[e.common.length]++;
   });
   const ranks=near.slice(1).map((count,i)=>({number:i+1,count,rate:K?count/K:null,other:n>K?other[i+1]/(n-K):null,overall:n?historical[i+1]/n:null})).sort((a,b)=>b.count-a.count||a.number-b.number);
-  return {n,K,nearest,ranks,overlap,selection:selection.slice(),selected:ranks.filter(r=>selection.includes(r.number)).sort((a,b)=>a.number-b.number)};
+  return {n,baseN:base.length,lunarMode,K,nearest,ranks,overlap,selection:selection.slice(),selected:ranks.filter(r=>selection.includes(r.number)).sort((a,b)=>a.number-b.number)};
 }
 export function targetWeatherRequest(date,hour,now=Date.now()){
   const key=utcHourKey(date,hour),day=key.slice(0,10);

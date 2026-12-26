@@ -80,7 +80,7 @@ async function eventually(fn){
 }
 function fakePanel(){
   const nodes=new Map();
-  const defaults={"sky-date":"2027-01-01","sky-hour":"11","sky-period":"2009","sky-size":"50","sky-personal":""};
+  const defaults={"sky-date":"2027-01-01","sky-hour":"11","sky-period":"2009","sky-size":"50","sky-lunar-mode":"near","sky-personal":""};
   const root={innerHTML:"",querySelector(sel){
     if(!nodes.has(sel)){
       let html="";
@@ -106,7 +106,13 @@ test("interface: data única calcula céu e clima, compara seleção pessoal e e
     await eventually(()=>p.get("sky-status").textContent.includes("configurações comparadas conjuntamente"));
     assert.match(p.get("sky-context").textContent,/2 concursos/);
     assert.match(p.get("sky-target").innerHTML,/Roda eclíptica/);
+    assert.match(p.get("sky-target").innerHTML,/Minguante final/);
+    assert.match(p.get("sky-target").innerHTML,/Quarto minguante/);
+    assert.match(p.get("sky-analysis").innerHTML,/Nenhum dos 2 concursos anteriores atende ao filtro lunar/);
+    p.get("sky-lunar-mode").value="all";p.root.onchange({target:{id:"sky-lunar-mode"}});
     assert.match(p.get("sky-analysis").innerHTML,/Amostra de céus próximos/);
+    p.click("[data-sky-compare]",{skyCompare:"1225"});
+    assert.match(p.get("sky-comparison").innerHTML,/36 ângulos entre pares/);
     await eventually(()=>p.get("sky-climate").innerHTML.includes("Umidade"));
     assert.ok(calls>=1);
     p.get("sky-personal").value="01 02 03";p.root.oninput({target:{id:"sky-personal"}});
