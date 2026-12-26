@@ -22,3 +22,12 @@
 .extraction-fold[open]>summary,.extraction-panel[open]>summary,.extraction-history[open]>summary{margin-bottom:10px}
 .extraction-fold>summary:focus-visible,.extraction-panel>summary:focus-visible,.extraction-history>summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .extraction-fold,.extraction-panel,.extraction-history{border-top:0;padding-top:0;margin-top:10px}
+
+/* Leitura cruzada da matriz: preenchimento por linha e contorno por coluna. */
+.extraction-peak-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px;margin:10px 0 4px;font-size:12px;color:var(--muted)}
+.extraction-peak-legend>span{display:inline-flex;align-items:center;gap:6px}
+.extraction-peak-legend small{font-size:11px}
+.extraction-peak-legend i{width:16px;height:16px;display:inline-block;border-radius:2px;border:1px solid var(--line);flex:none}
+.extraction-position-matrix td.extraction-row-peak,.extraction-peak-legend .extraction-row-peak{background:#dcebdd;color:#24573a;font-weight:700}
+.extraction-position-matrix td.extraction-column-peak,.extraction-peak-legend .extraction-column-peak{box-shadow:inset 0 0 0 2px #497e58;font-weight:700}
+@media print{.extraction-position-matrix td.extraction-row-peak,.extraction-position-matrix td.extraction-column-peak,.extraction-peak-legend i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

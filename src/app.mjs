@@ -4,7 +4,7 @@ import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
 import {edition,count,byYear} from "./data.mjs";
 import {matchesCalendarDate,initTemporalFilter} from "./calendar-filter.mjs";
 import {fetchOrderArchive} from "./order-data.mjs";
-import {renderDrawOrder} from "./extraction-order.mjs?v=ranking-v2";
+import {renderDrawOrder} from "./extraction-order.mjs?v=ranking-v3";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
 import {renderPatternLab} from "./pattern-lab.mjs?v=monte-carlo-v2";
 import {renderPatternCalculator} from "./pattern-calculator.mjs?v=forecaster-v2";

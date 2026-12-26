@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {parseOrderArchive,orderForRow,fetchOrderArchive,validOrder} from "../src/order-data.mjs";
-import {buildOrderAnalysis,colorIndex,sameColorReference,nearReference,rankPosition,sortOccurrences,renderDrawOrder} from "../src/extraction-order.mjs";
+import {buildOrderAnalysis,colorIndex,sameColorReference,nearReference,positionPeaks,rankPosition,sortOccurrences,renderDrawOrder} from "../src/extraction-order.mjs";
 const rec=(i,drawDate,drawOrder,source="caixa")=>({contestNumber:i,drawDate,drawOrder,source});
 const row=r=>[r.contestNumber,r.drawDate,...r.drawOrder.slice().sort((a,b)=>a-b),0,0,0];
 const x=rec(2436,"2021-12-09",[1,11,2,12,30,31]),y=rec(2437,"2021-12-11",[1,2,11,12,30,31],"asloterias");
@@ -118,4 +118,32 @@ test("a seção complementar permanece entre Persistência e Lua",()=>{
   assert.ok(position("p-persistence")<position("p-order"));
   assert.ok(position("p-order")<position("p-lunar"));
   assert.ok(position("p-lunar")<position("p-sky"));
+});
+
+test("matriz destaca máximos de linha e coluna, inclusive empates, sem pintar zeros",()=>{
+  const counts=[[100,100,100,100,100,100],[4,4,0,2,0,0],[1,4,5,0,0,0],[0,0,0,0,0,0],[4,2,5,3,0,0]];
+  const marks=positionPeaks(counts,[1,2,3,4]);
+  assert.deepEqual(marks[0][0],{rowPeak:true,columnPeak:true});
+  assert.deepEqual(marks[0][1],{rowPeak:true,columnPeak:true});
+  assert.deepEqual(marks[0][3],{rowPeak:false,columnPeak:false});
+  assert.deepEqual(marks[1][1],{rowPeak:false,columnPeak:true});
+  assert.deepEqual(marks[1][2],{rowPeak:true,columnPeak:true});
+  assert.deepEqual(marks[3][0],{rowPeak:false,columnPeak:true});
+  assert.deepEqual(marks[3][2],{rowPeak:true,columnPeak:true});
+  assert.ok(marks[2].every(c=>!c.rowPeak&&!c.columnPeak));
+  assert.ok(marks.every(r=>!r[4].rowPeak&&!r[4].columnPeak));
+});
+test("interface sinaliza máximos nas duas matrizes e mantém as seis posições",()=>{
+  const parts=new Map(),handlers={};
+  const root={innerHTML:"",querySelector(sel){if(!parts.has(sel))parts.set(sel,{textContent:"",innerHTML:""});return parts.get(sel);},addEventListener(k,f){handlers[k]=f;}};
+  renderDrawOrder(root,[row(x),row(y),row(z)],map);
+  const html=parts.get(".extraction-analysis").innerHTML;
+  assert.equal((html.match(/extraction-table extraction-position-matrix/g)||[]).length,2);
+  assert.match(html,/Maior frequência da dezena ou cor/);
+  assert.match(html,/Maior frequência da posição/);
+  assert.match(html,/class="num extraction-row-peak extraction-column-peak"/);
+  assert.doesNotMatch(html,/<td class="num extraction-[^"]*peak[^"]*"[^>]*>0</);
+  handlers.change({target:{id:"extraction-source",value:"caixa"}});
+  const filtered=parts.get(".extraction-analysis").innerHTML;
+  assert.match(filtered,/class="num extraction-row-peak extraction-column-peak"[^>]*>2/);
 });

@@ -96,14 +96,34 @@ function rankTable(counts,position,denominator,label,renderLabel,start=0){
     rankPosition(counts,position,{start}).map(({id,count,rank})=>'<tr><td>'+rank+'º</td><th scope="row">'+renderLabel(id)+'</th><td class="num">'+fmt(count)+'</td><td class="num">'+pct(count,denominator)+'</td></tr>').join(""));
 }
 const posHead='<th scope="col">Grupo</th>'+Array.from({length:6},(_,i)=>'<th class="num" scope="col">'+(i+1)+'ª</th>').join("");
-const cells=a=>a.map(n=>'<td class="num">'+fmt(n)+'</td>').join("");
+// Identifica todos os máximos positivos de cada linha e de cada coluna.
+// Um zero nunca é destacado, inclusive em linhas inteiramente vazias.
+export function positionPeaks(counts,ids){
+  const columnMax=Array.from({length:6},(_,p)=>ids.reduce((max,i)=>Math.max(max,counts[i][p]),0));
+  return ids.map(id=>{
+    const values=counts[id],rowMax=Math.max(...values);
+    return values.map((count,p)=>({
+      rowPeak:count>0&&count===rowMax,
+      columnPeak:count>0&&count===columnMax[p]
+    }));
+  });
+}
+function matrixRows(counts,ids,renderLabel){
+  const marks=positionPeaks(counts,ids);
+  return ids.map((id,i)=>'<tr><th scope="row">'+renderLabel(id)+'</th>'+counts[id].map((count,p)=>{
+    const {rowPeak,columnPeak}=marks[i][p];
+    const cls="num"+(rowPeak?" extraction-row-peak":"")+(columnPeak?" extraction-column-peak":"");
+    const descriptions=[rowPeak?"Maior frequência desta linha":"",columnPeak?"Maior frequência desta posição":""].filter(Boolean).join(" · ");
+    return '<td class="'+cls+'"'+(descriptions?' title="'+descriptions+'"':'')+'>'+fmt(count)+(descriptions?'<span class="visually-hidden"> · '+descriptions+'</span>':'')+'</td>';
+  }).join("")+'</tr>').join("");
+}
+const matrixLegend='<div class="extraction-peak-legend"><span><i class="extraction-row-peak" aria-hidden="true"></i>Maior frequência da dezena ou cor (linha)</span><span><i class="extraction-column-peak" aria-hidden="true"></i>Maior frequência da posição (coluna)</span><small>Todos os empates positivos são destacados.</small></div>';
 function countsMarkup(m,position,openPanels){
   const panel=(id,title,content)=>'<details class="lab-method extraction-panel" data-extraction-panel="'+id+'"'+(openPanels.has(id)?' open':'')+'><summary>'+title+'</summary>'+content+'</details>';
   if(!m.N)return '<p class="empty">Nenhuma ordem validada para este recorte e esta procedência.</p>';
-  const row=(l,cs)=>'<tr><th scope="row">'+l+'</th>'+cells(cs)+'</tr>';
   const colorOrder=[1,2,3,4,5,6,7,8,9,0];
-  const colorRows=colorOrder.map(i=>row(colorLabel(i),m.colorPositions[i])).join("");
-  const nRows=Array.from({length:60},(_,i)=>row(ball(i+1),m.positions[i+1])).join("");
+  const colorRows=matrixRows(m.colorPositions,colorOrder,colorLabel);
+  const nRows=matrixRows(m.positions,Array.from({length:60},(_,i)=>i+1),ball);
   const transitionHead='<th scope="col">De ↓ / para →</th>'+colorOrder.map(i=>'<th scope="col" title="'+COLORS[i].name+'">'+colorLabel(i,true)+'</th>').join("");
   const transitionRows=colorOrder.map(i=>{
     const sum=m.transitions[i].reduce((a,b)=>a+b,0);
@@ -125,8 +145,8 @@ function countsMarkup(m,position,openPanels){
     panel("numbers","Dezenas por posição de extração — ranking",
       '<p class="note">'+positionNote+' Referência marginal: '+fmt(denominator/60)+' aparições por dezena.</p>'+rankTable(m.positions,position,denominator,"Dezena",ball,1))+
     panel("matrices","Matrizes completas de cores e dezenas (1ª à 6ª)",
-      '<h4>Cores por posição de extração</h4><p class="note">Cada posição tem '+fmt(m.N)+' observações; no modelo uniforme, '+fmt(m.N/10)+' por cor.</p>'+table(posHead,colorRows)+
-      '<h4>Frequência das 60 dezenas por posição</h4><p class="note">Referência marginal: '+fmt(m.N/60)+' aparições por dezena e posição.</p>'+table(posHead.replace("Grupo","Dezena"),nRows))+
+      '<h4>Cores por posição de extração</h4><p class="note">Cada posição tem '+fmt(m.N)+' observações; no modelo uniforme, '+fmt(m.N/10)+' por cor.</p>'+matrixLegend+table(posHead,colorRows,"extraction-position-matrix")+
+      '<h4>Frequência das 60 dezenas por posição</h4><p class="note">Referência marginal: '+fmt(m.N/60)+' aparições por dezena e posição.</p>'+matrixLegend+table(posHead.replace("Grupo","Dezena"),nRows,"extraction-position-matrix"))+
     panel("transitions","Transições entre cores consecutivamente extraídas",
       '<p class="note">As linhas identificam a cor anterior e as colunas a imediatamente seguinte. A referência sem reposição é 5/59 para repetir a cor e 6/59 para cada outra cor; passe sobre a célula para consultar a contagem esperada condicionada ao total da linha.</p>'+table(transitionHead,transitionRows,"extraction-transition"))+
     panel("distances","Distância numérica entre extrações consecutivas",
