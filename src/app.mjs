@@ -7,7 +7,7 @@ import {renderPatternLab} from "./pattern-lab.mjs?v=monte-carlo-v2";
 import {renderPatternCalculator} from "./pattern-calculator.mjs?v=forecaster-v2";
 import {renderMagnetism} from "./magnetism.mjs?v=holistic-v1";
 import {renderCelestial} from "./celestial-lab.mjs?v=persistencia-alinhamento-v1";
-import {renderPersistence} from "./persistence.mjs?v=persistencia-alinhamento-v1";
+import {renderPersistence} from "./persistence.mjs?v=trajetoria-v1";
 import {renderPersonalHistory} from "./personal-lab.mjs?v=persistencia-alinhamento-v1";
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
