@@ -6,10 +6,11 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css">
-<script type="module" src="./src/app.mjs?v=mobile-v1"></script>
+<script type="module" src="./src/app.mjs?v=observatorio-v2"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=fases-20261225">
 <link rel="stylesheet" href="./src/organizer.css">
+<link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <script type="module" src="./src/mascote.mjs"></script>
 </head>
 <body>
@@ -108,8 +109,9 @@
 </section>
 
 <section class="pane" id="conspiracao" role="tabpanel" hidden>
-<div class="page-heading"><div><h2>Teorias da conspiração</h2><p>Investigue pares de dezenas próximas e repetições reais entre concursos, com recortes para a Mega-Sena comum e a Mega da Virada.</p></div></div>
+<div class="page-heading"><div><h2>Teorias da conspiração</h2><p>Explore coincidências reais entre concursos, investigue agrupamentos de dezenas e compare a série histórica com o acaso, incluindo a Mega-Sena comum e a Mega da Virada.</p></div></div>
 <div class="conspiracy-notice"><strong>Coincidências não são pistas para apostar.</strong> Esta aba é uma brincadeira de investigação retrospectiva. O acaso também produz sequências, repetições e agrupamentos. Não há evidência aqui de influência lunar nem de vantagem em sorteios futuros.</div>
+<nav class="pattern-jump" aria-label="Temas da investigação"><a href="#draw-history-title">História e física</a><a href="#p-near">Dezenas próximas</a><a href="#p-repeat">Repetições</a><a href="#p-uniform">Uniformidade</a><a href="#p-pairs">Pares</a><a href="#p-triples">Trios</a><a href="#p-arith">Progressões</a><a href="#p-almost">Quase idênticos</a><a href="#p-mirror">Espelhos</a><a href="#p-sum">Somas</a><a href="#p-gap">Ausências</a><a href="#p-sim">Monte Carlo</a><a href="#p-lunar">Lua</a></nav>
 <section class="card draw-history" aria-labelledby="draw-history-title">
 <h3 id="draw-history-title">A física dos sorteios e sua trajetória histórica</h3>
 <p>A Mega-Sena começou em 11 de março de 1996. A série permite investigar os resultados em diferentes contextos técnicos e institucionais. A linha do tempo abaixo tem sete faixas selecionáveis: clique em uma delas e todas as consultas do site passarão a usar o mesmo conjunto de concursos.</p>
@@ -130,20 +132,20 @@
 <details class="lab-method"><summary>Por que percentuais diferentes não comprovam um viés físico?</summary><p>No modelo ideal, com dois algarismos uniformes e independentes e rejeição das dezenas já sorteadas, um sistema de dois globos pode produzir a mesma distribuição de seis dezenas distintas que um globo com 60 bolas equiprováveis, sem reposição. Há 50.063.860 combinações possíveis; todas têm a mesma probabilidade nesse modelo. Diferenças retrospectivas podem resultar de flutuação aleatória, amostras de tamanhos diferentes ou outros fatores. Identificar viés físico exigiria identificar os equipamentos, formular hipóteses antes da análise e controlar comparações múltiplas. A linha do tempo permite explorar a série, não prever sorteios.</p></details>
 </section>
 <div class="filters coincidence-filters">
-<div class="field"><label for="coincidence-scope">Tipo de concurso a analisar</label><select id="coincidence-scope"><option value="regular">Mega-Sena comum</option><option value="virada">Mega da Virada</option><option value="all">Todos os concursos</option></select></div>
+<div class="field"><label for="coincidence-scope">Tipo de concurso a analisar</label><select id="coincidence-scope"><option value="regular">Mega-Sena comum</option><option value="virada">Mega da Virada</option><option value="all" selected>Todos os concursos</option></select></div>
 <p id="coincidence-scope-note" class="note" aria-live="polite"></p>
 </div>
 <div id="conspiracy-summary" class="metrics"></div>
-<div class="card coincidence-card">
+<div class="card coincidence-card pattern-green" id="p-near">
 <h3>Dezenas próximas no mesmo concurso</h3>
-<p>Quais pares de dezenas aparecem juntos quando a diferença entre eles é de 1, 2 ou 3 unidades? Por exemplo, 43–44 têm distância 1; 05–07, distância 2; 12–15, distância 3. Em 05–06–07, são registrados também 05–07. Cada par é contado uma única vez por concurso, independentemente de outras dezenas sorteadas.</p>
+<p>Quais pares de dezenas aparecem juntos quando a diferença entre eles é de 1, 2 ou 3 unidades? Por exemplo, 43–44 têm distância 1; 05–07, distância 2; 12–15, distância 3. A análise considera todos os pares possíveis dentro de um mesmo concurso. Assim, uma sequência como 05–06–07 contém dois pares de distância 1 e um par de distância 2. Cada par é contabilizado uma única vez por concurso, independentemente das demais dezenas sorteadas.</p>
 <div id="near-gap-summary" class="gap-summaries" aria-label="Concursos por distância"></div>
 <p class="note">Clique em uma distância para filtrar o ranking. Um concurso pode conter pares de mais de uma distância, por isso os percentuais não precisam somar 100%.</p>
 <div class="coincidence-block"><h4>Ranking dos pares observados</h4><p class="note">174 pares possíveis: 59 de distância 1, 58 de distância 2 e 57 de distância 3. A lista mostra a frequência histórica, inclusive pares sem ocorrência. A probabilidade teórica de um par específico aparecer em um sorteio uniforme é 5/590 (aprox. 0,85%); nenhum par ganha probabilidade por ter aparecido mais.</p><div class="field coincidence-group-filter"><label for="coincidence-gap">Distância entre as duas dezenas</label><select id="coincidence-gap"><option value="all">Todas (1, 2 ou 3)</option><option value="1">1 — consecutivas (ex. 43–44)</option><option value="2">2 — ex. 05–07</option><option value="3">3 — ex. 12–15</option></select></div><div id="coincidence-pairs"></div></div>
 <details class="coincidence-distribution"><summary>Sequências completas de três ou mais dezenas consecutivas</summary><p class="note">Somente blocos máximos, sem recortar sequências maiores. Clique para ver os concursos correspondentes.</p><div id="coincidence-runs"></div></details>
 <details class="coincidence-distribution"><summary>Distribuição de pares estritamente consecutivos (distância 1)</summary><div id="adj-record" class="coincidence-records"></div><div id="coincidence-adj-dist"></div></details>
 </div>
-<div class="card coincidence-card">
+<div class="card coincidence-card" id="p-repeat">
 <h3>Repetição entre concursos</h3>
 <p class="note" id="coincidence-repeat-rule"></p>
 <div id="repeat-record" class="coincidence-records"></div>
@@ -152,7 +154,8 @@
 <details class="coincidence-distribution"><summary>Distribuição por quantidade de dezenas repetidas</summary><div id="coincidence-repeat-dist"></div></details>
 </div>
 <details class="card coincidence-distribution"><summary>Faixas de 10 dezenas</summary><p class="note">Aparições por grupos de 01–10 até 51–60. A referência é uma aparição por faixa, em média por concurso; não é obrigação de cada sorteio.</p><div id="lab-ranges"></div></details>
-<div class="card lunar-card">
+<div id="pattern-lab" data-pattern-lab="true"></div>
+<div class="card lunar-card" id="p-lunar">
 <div class="lunar-heading"><div><h3>Resultados por fase lunar</h3><p class="note">Distribuição histórica dos concursos em oito fases aproximadas. Selecione uma fase para consultar os resultados correspondentes.</p></div></div>
 <div class="moon-cycle" id="moon-cycle" role="group" aria-label="Selecione a fase lunar"></div>
 <div class="lunar-selection"><div class="field"><label for="moon-phase">Fase aproximada</label><select id="moon-phase"></select></div><div class="field"><label for="moon-year">Ano do resultado</label><select id="moon-year"><option value="">Todos os anos</option></select></div></div>

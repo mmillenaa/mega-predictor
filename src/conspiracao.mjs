@@ -1,4 +1,4 @@
-import {renderCoincidences} from "./coincidencias.mjs?v=fases-20261225";
+import {renderCoincidences,scopeRows} from "./coincidencias.mjs?v=fases-20261225";
 // Estatística descritiva: compara distribuições observadas e modelos de acaso.
 export const PHASES=[
   ["Lua nova","./assets/moon/lua-nova.svg"],["Crescente inicial","./assets/moon/crescente-inicial.svg"],["Quarto crescente","./assets/moon/quarto-crescente.svg"],["Crescente gibosa","./assets/moon/crescente-gibosa.svg"],
@@ -70,7 +70,10 @@ export function renderConspiracy(rows){
   renderCoincidences(rows,{adjacent:adjacentReference,repeat:k=>hypergeometric(6,k)},(ranges,total)=>{
     distribution("lab-ranges",ranges,total*6,["01–10","11–20","21–30","31–40","41–50","51–60"],()=>1/6);
   });
-  moonRows=rows.map(row=>({row,phase:lunarPhase(row[1])})).filter(d=>d.phase!==null);
+  renderLunar(rows);
+}
+export function renderLunar(rows){
+  moonRows=scopeRows(rows,$("coincidence-scope")?.value||"all").map(row=>({row,phase:lunarPhase(row[1])})).filter(d=>d.phase!==null);
   const year=$("moon-year").value;
   const years=[...new Set(moonRows.map(d=>d.row[1].slice(0,4)))].sort().reverse();
   $("moon-year").innerHTML='<option value="">Todos os anos</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join("");

@@ -1,8 +1,9 @@
-import {renderConspiracy} from "./conspiracao.mjs?v=fases-20261225";
+import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2";
 import {renderHistoryViews} from "./rankings.mjs?v=fases-20261225";
 import {setupBolao} from "./bolao.mjs";
 import {edition,count,byYear} from "./data.mjs";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
+import {renderPatternLab} from "./pattern-lab.mjs?v=observatorio-v2";
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
 let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null;
@@ -90,6 +91,10 @@ function renderEraComparison(){
   const cell=(n,d)=>pct(n,d)+'<small class="era-count">'+fmt(n)+' de '+fmt(d)+'</small>';
   root.innerHTML='<table class="era-comparison-table"><thead><tr><th scope="col">Fase histórica</th><th scope="col" class="num">Concursos</th><th scope="col" class="num">Distância 1</th><th scope="col" class="num">Distância 2</th><th scope="col" class="num">Distância 3</th><th scope="col" class="num">Com repetição</th></tr></thead><tbody>'+compareEras(activeRows).filter(e=>e.count).map(e=>'<tr><th scope="row"><button type="button" class="era-table-link" data-era-apply="'+e.era+'">'+PERIOD_LABELS[e.era]+'</button><small class="era-count">'+date(e.first[1])+" – "+date(e.last[1])+'</small></th><td class="num">'+fmt(e.count)+'</td><td class="num">'+cell(e.gapDraws[1],e.count)+'</td><td class="num">'+cell(e.gapDraws[2],e.count)+'</td><td class="num">'+cell(e.gapDraws[3],e.count)+'</td><td class="num">'+cell(e.repeated,e.comparisons)+'</td></tr>').join("")+'</tbody></table><p class="note">Distâncias 1, 2 e 3: concursos com pelo menos um par cuja diferença numérica é exatamente a indicada. Um concurso pode aparecer em mais de uma coluna. Com repetição: ao menos uma dezena comum a dois concursos imediatamente consecutivos dentro da mesma fase; não atravessa lacunas nem marcos históricos.</p>';
 }
+function refreshPatternLab(){
+  const root=$("pattern-lab");
+  if(root?.dataset?.patternLab&&!$("conspiracao").hidden)renderPatternLab(root,activeRows,$("coincidence-scope").value);
+}
 function render(){
   syncPeriodYears();
   const settings=periodSettings();
@@ -100,7 +105,7 @@ function render(){
   const old=$("year").value,years=yearsInArchive(activeRows).reverse();
   $("year").innerHTML='<option value="all">Todos os anos do recorte</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
   $("year").value=years.includes(old)?old:"all";
-  renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();
+  renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();refreshPatternLab();
 }
 function changePeriod(changed){
   const start=$("period-start"),end=$("period-end");
@@ -141,6 +146,7 @@ function show(id){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===id)));
   document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==id);
   $("period-panel").hidden=id==="bolao";
+  if(id==="conspiracao")refreshPatternLab();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function saveCsv(text,name){
@@ -170,7 +176,9 @@ $("export-virada").addEventListener("click",()=>csv(viradaRows(),"mega_da_virada
 
 
 setupBolao();
-render();refresh();
+render();
+if($("pattern-lab")?.dataset?.patternLab)$("coincidence-scope").addEventListener("change",()=>{refreshPatternLab();renderLunar(activeRows);});
+refresh();
 const period=15*60*1000;
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(!lastSuccess||Date.now()-lastSuccess.getTime()>=period))refresh()});

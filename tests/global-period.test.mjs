@@ -11,7 +11,7 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    addEventListener(name,fn){this.handlers[name]=fn;},querySelector(){return make("stub");},querySelectorAll(){return [];},
    scrollIntoView(){},closest(){return {open:false};}
  });
- const el=id=>{if(id==="bolao-budget")return null;if(!nodes.has(id))nodes.set(id,make(id,values[id]??""));return nodes.get(id);};
+ const el=id=>{if(id==="bolao-budget")return null;if(!nodes.has(id)){const n=make(id,values[id]??"");if(id==="pattern-lab")n.dataset.patternLab="true";nodes.set(id,n);}return nodes.get(id);};
  const tabs=["results","virada","history","bolao","conspiracao"].map(id=>{const n=make(id);n.dataset.tab=id;return n;});
  const rank=make("rank");rank.dataset.historyView="ranking";
  const line=make("line");line.dataset.historyView="lines";
@@ -43,6 +43,7 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    assert.match(el("coincidence-pairs-table").innerHTML,/05-07/);
    assert.match(el("era-comparison").innerHTML,/globo-unico/);
    assert.doesNotMatch(el("era-comparison").innerHTML,/tres-semanais/);
+   assert.match(el("pattern-lab").innerHTML,/1 concursos no recorte atual/);
    assert.match(el("moon-year").innerHTML,/2009/);
    assert.doesNotMatch(el("moon-year").innerHTML,/2023/);
    el("period-mode").value="from";el("period-mode").handlers.change();
@@ -54,6 +55,7 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    tabs.find(t=>t.id==="conspiracao").handlers.click();
    assert.equal(el("period-panel").hidden,false);
    assert.match(el("period-summary").textContent,/4 de 8 concursos/);
+   assert.match(el("pattern-lab").innerHTML,/4 concursos no recorte atual/);
    el("period-reset").handlers.click();
    assert.match(el("period-summary").textContent,/8 de 8 concursos/);
  }finally{Object.assign(globalThis,old);}

@@ -134,3 +134,7 @@ As datas e fontes estão centralizadas em `src/periods.mjs`. O arquivo não inco
 
 ### Pares próximos no mesmo concurso
 O ranking reúne todos os 174 pares não ordenados com diferença 1, 2 ou 3. Conta-se o par mesmo quando há outra dezena entre os seus elementos na lista sorteada. Cada par é contado uma vez por concurso e possui uma lista de concursos correspondentes, com ambas as dezenas destacadas. A distância pode ser filtrada ou pesquisada por dezenas. Os indicadores por fase e por distância contam concursos com pelo menos um par dessa diferença (categorias sobrepostas). A repetição entre concursos e os blocos de três ou mais consecutivas permanecem disponíveis; paridade, primos e último algarismo não são exibidos.
+
+### Observatório de coincidências
+
+A aba Teorias da conspiração oferece auditoria exploratória da uniformidade, pares e trios de quaisquer distâncias, progressões aritméticas, concursos quase idênticos, espelhos com soma 61, distribuição das somas, maiores ausências completas e simulação interativa de Monte Carlo. As análises são recalculadas ao abrir a aba ou alterar o recorte histórico e o tipo de concurso. Os gráficos e rankings permitem consultar as dezenas originais de cada concurso. Os valores-p são aproximados, exploratórios e não demonstram causalidade mecânica ou capacidade de previsão.
