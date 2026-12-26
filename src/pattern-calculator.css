@@ -1,7 +1,7 @@
 /* Calculadora: identidade compartilhada com o observatório; sem chamadas de aposta. */
 #p-calculator .calculator-fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:end;margin:15px 0 8px}
 #p-calculator .calculator-fields .field{min-width:0}
-#p-calculator .calculator-fields select,#p-calculator #calc-profile{max-width:100%;width:100%}
+#p-calculator .calculator-fields select{max-width:100%;width:100%}
 #p-calculator .calculator-table{width:100%;border-collapse:collapse}
 #p-calculator .calculator-table th,#p-calculator .calculator-table td{font-size:12px;padding:9px;text-align:right;font-variant-numeric:tabular-nums}
 #p-calculator .calculator-table th:first-child{text-align:left;white-space:normal}
@@ -16,4 +16,35 @@
 .calculator-ball-wrap small{font-size:9px;color:var(--muted);white-space:nowrap}
 .calculator-method{margin-top:12px}
 @media(max-width:700px){#p-calculator .calculator-fields{grid-template-columns:1fr}#p-calculator .calculator-example{display:block}.calculator-balls{margin-top:6px;gap:5px}}
-@media print{#p-calculator .calculator-fields,#p-calculator .calculator-run,#p-calculator #calc-examples,#p-calculator label[for="calc-profile"],#p-calculator #calc-profile{display:none!important}#p-calculator .calculator-example{break-inside:avoid}}
+@media print{#p-calculator .calculator-fields,#p-calculator .calculator-run{display:none!important}#p-calculator .calculator-example{break-inside:avoid}}
+
+/* Cenários condicionais e consulta das dezenas do usuário. */
+#calc-scenario{scroll-margin-top:15px}
+.scenario-fields{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1fr);gap:12px;align-items:end;margin:12px 0}
+.scenario-fields .field{min-width:0}
+.scenario-fields [hidden]{display:none!important}
+.scenario-fields input,.scenario-fields select,#scenario-profile{min-width:0;max-width:100%;width:100%}
+.scenario-disclaimer{margin:12px 0 0;padding:10px 12px;border-top:1px solid var(--line)}
+.scenario-fixed-ball{border-color:#347555!important;background:#eaf2e8!important;font-weight:700}
+.scenario-fields [aria-invalid=true],#personal-numbers[aria-invalid=true]{border-color:#ad4141}
+#p-personal .personal-input{max-width:540px}
+.personal-grid-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.personal-grid-actions button{padding:4px 10px;font-size:12px}
+.personal-slip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:#fff9e4;border-radius:5px;padding:9px;gap:3px;margin:8px 0 12px}
+#p-personal .personal-slip button{padding:6px 1px;font-family:inherit;font-size:clamp(13px,2vw,17px);font-weight:700;color:#a33e40;background:transparent;border:1px solid transparent;border-radius:3px}
+#p-personal .personal-slip button[aria-pressed=true]{background:#e7efdf;color:#246847;border-color:#92b393}
+#p-personal .personal-slip button:focus-visible{outline:2px solid var(--green);outline-offset:0}
+.personal-overlap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:8px 0}
+#p-personal .personal-overlap-grid button{background:#f3f6ed;text-align:left;padding:8px 10px;font-variant-numeric:tabular-nums}
+.personal-overlap-grid strong,.personal-overlap-grid span{display:block;font-size:12px;color:var(--ink)}
+.personal-overlap-grid span{font-size:11px;color:var(--muted);margin-top:3px}
+#personal-transfer{margin:0 0 12px}
+#personal-error{color:#a33e40}
+#p-personal .personal-table{width:100%;border-collapse:collapse}
+#p-personal .personal-table td,#p-personal .personal-table th{font-size:12px;padding:8px 9px}
+#p-personal .personal-table tbody th{font-weight:400;background:transparent;color:var(--ink)}
+#p-personal .personal-match-controls .field{max-width:340px}
+#p-personal .personal-table button{padding:5px 8px;font-size:11px}
+#personal-matches{margin-top:15px}
+@media(max-width:700px){.scenario-fields{grid-template-columns:1fr}.personal-slip{grid-template-columns:repeat(6,minmax(0,1fr))}.personal-overlap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.scenario-fields,#scenario-run,#scenario-profile,#p-personal .personal-slip,#personal-clear,#personal-transfer,#p-personal .personal-grid-actions,#p-personal .personal-input,#p-personal .personal-overlap-grid,#p-personal button{display:none!important}}

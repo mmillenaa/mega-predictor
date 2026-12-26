@@ -75,7 +75,7 @@ test("permutação do concurso inteiro, p Monte Carlo e reprodução com semente
   for(const t of first.tests){assert.ok(t.p>=1/20&&t.p<=1);assert.ok(t.pAdjusted>=t.p&&t.pAdjusted<=1);}
   assert.equal(await runAudit(a,"all",19,{cancelled:()=>true}),null);
 });
-test("interface acompanha filtros e não gera exemplos para amostra curta",()=>{
+test("interface da auditoria acompanha filtros e mantém o cenário em compartimento próprio",()=>{
   const map=new Map();
   const root={innerHTML:"",querySelector(sel){
     const id=sel.slice(1);
@@ -88,14 +88,11 @@ test("interface acompanha filtros e não gera exemplos para amostra curta",()=>{
   const a=simple(120,"2010-01-02",1141);
   renderPatternCalculator(root,a,"all");
   assert.match(map.get("calc-scope").textContent,/120 concursos/);
-  assert.equal(map.get("calc-examples").disabled,false);
+  assert.match(root.innerHTML,/data-scenario-lab="true"/);
   assert.match(map.get("calc-diagnostics").innerHTML,/Consultar as 60 dezenas/);
-  root.onclick({target:{closest(sel){return sel==="#calc-examples";}}});
-  assert.match(map.get("calc-example-output").innerHTML,/Amostra sintética/);
   renderPatternCalculator(root,a.slice(0,10),"all");
   assert.match(map.get("calc-scope").textContent,/10 concursos/);
-  assert.equal(map.get("calc-examples").disabled,true);
-  assert.equal(map.get("calc-example-output").innerHTML,"");
+  assert.match(map.get("calc-diagnostics").innerHTML,/São necessários ao menos 50 concursos/);
   renderPatternCalculator(root,[],"all");
   assert.equal(map.get("calc-run").disabled,true);
 });

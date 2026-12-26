@@ -1,4 +1,5 @@
-import {selectCalculatorRows,summarize,runAudit,exampleSets,B_VALUES,MIN_SAMPLE} from "./pattern-calculator-model.mjs?v=lab-v1";
+import {selectCalculatorRows,summarize,runAudit,B_VALUES} from "./pattern-calculator-model.mjs?v=lab-v1";
+import {renderScenarioLab} from "./scenario-lab.mjs?v=forecaster-v2";
 let state=null;
 const fmt=n=>n==null?"—":Number(n).toLocaleString("pt-BR",{maximumFractionDigits:2});
 const number=(n,d=6)=>n==null?"—":Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -28,15 +29,7 @@ const rootHTML=()=>`
     <p>Intervalos: contam concursos elegíveis entre duas aparições. A primeira aparição no recorte não permite medir a ausência anterior; a ausência ainda em curso não é tratada como intervalo completo. A taxa condicional usa todas as oportunidades observadas após uma aparição, não só intervalos completos. A referência uniforme permanece 10% a cada concurso. São valores descritivos, sem teste binomial ingênuo sobre observações dependentes.</p>
     <p>Referência estatística: <a href="https://doi.org/10.1111/1467-9884.00315" target="_blank" rel="noopener noreferrer">Genest, Lockhart e Stephens (2002)</a> · <a href="https://doi.org/10.2202/1544-6115.1585" target="_blank" rel="noopener noreferrer">Phipson e Smyth (2010)</a>.</p>
   </details>
-  <div id="calc-profile-area" class="calculator-examples">
-    <h4>Configurações históricas e amostras sintéticas</h4>
-    <p class="note">As classes agrupam as distâncias 1, 2 ou 3 presentes nos pares e a faixa da soma das seis dezenas. As distâncias não listadas na classe estão ausentes. Escolha uma classe observada para simular exemplos uniformemente dentro dela, sem favorecer números específicos.</p>
-    <div class="field"><label for="calc-profile">Configuração observada</label><select id="calc-profile"></select></div>
-    <div id="calc-profile-summary"></div>
-    <button type="button" id="calc-examples">Simular três exemplos da configuração</button>
-    <div id="calc-example-output" aria-live="polite"></div>
-    <p class="note"><strong>Não são jogos recomendados.</strong> São amostras para ilustrar a matemática das classes. Os intervalos são mostrados para consulta, nunca usados como peso. No modelo uniforme, cada combinação específica de seis dezenas tem chance de 1 em 50.063.860, inclusive as que estão fora desta classe.</p>
-  </div>`;
+  <div id="calc-scenario" class="calculator-examples" data-scenario-lab="true"></div>`;
 function el(id){return state.root.querySelector("#"+id);}
 function set(id,html){el(id).innerHTML=html;}
 function diagnostics(m){
@@ -70,45 +63,23 @@ function showAudit(a){
     (!serial?"Dependência temporal não calculada: menos de 20 comparações elegíveis. ":"")+
     "Valores-p não são chances de ganhar, de fraude ou de uma hipótese ser verdadeira."));
 }
-function showProfile(){
-  const m=state.model,key=el("calc-profile").value,p=m.profiles.find(p=>p.key===key);
-  set("calc-example-output","");
-  if(!p){set("calc-profile-summary",note("Nenhuma configuração disponível."));return;}
-  const a=state.audit;
-  set("calc-profile-summary",metrics(metric("Ocorrências no recorte",fmt(p.count)+" / "+fmt(m.n))+metric("Frequência histórica",pct(p.count/m.n))+
-    (a?metric("Referência simulada",pct((a.ref[key]||0)/a.R)):""))+
-    (a?note("Referência estimada em "+fmt(a.R)+" sorteios uniformes independentes; não é uma probabilidade individual."):"")+(m.n<MIN_SAMPLE?note("Exemplos indisponíveis para recortes com menos de 50 concursos."):""));
-}
-function showExamples(){
-  const m=state.model,p=m.profiles.find(p=>p.key===el("calc-profile").value);
-  if(!p||m.n<MIN_SAMPLE)return;
-  const examples=exampleSets(p.key,3);
-  const rows=examples.map((a,i)=>'<div class="calculator-example"><span class="note">Amostra sintética '+(i+1)+'</span><div class="calculator-balls">'+a.map(n=>'<span class="calculator-ball-wrap"><span class="pattern-ball">'+pad(n)+'</span><small>'+ (m.gaps.tail[n]==null?"s/ histórico":fmt(m.gaps.tail[n])+" aus.")+'</small></span>').join("")+'</div></div>');
-  set("calc-example-output",rows.join("")+
-    (examples.length<3?note("Nem todos os exemplos foram encontrados dentro do limite de simulações. Escolha outra configuração."):"")+
-    note("“aus.” = concursos elegíveis desde a última aparição até o final do recorte. Não influencia a seleção das dezenas."));
-}
 function invalidate(){
   state.token++;state.audit=null;
   el("calc-progress").textContent="";
   set("calc-audit","");
-  set("calc-example-output","");
 }
 function rebuild(){
   invalidate();
   const {input,scope}=state;
   state.rows=selectCalculatorRows(input,scope,el("calc-from").value);
   state.model=summarize(state.rows,scope,el("calc-split").value);
-  const m=state.model,old=el("calc-profile").value;
+  const m=state.model;
   const label={all:"Todos os concursos",regular:"Mega-Sena comum",virada:"Mega da Virada"}[scope];
   el("calc-scope").textContent=label+" · "+fmt(m.n)+" concursos na interseção com o filtro global"+(m.n?" · concurso "+m.first+" a "+m.last+" · "+date(m.from)+" a "+date(m.to):"")+".";
   set("calc-diagnostics",diagnostics(m));
   el("calc-run").disabled=!m.n;
-  el("calc-profile").innerHTML=m.profiles.map(p=>'<option value="'+p.key+'">'+p.label+' ('+fmt(p.count)+')</option>').join("");
-  if(m.profiles.some(p=>p.key===old))el("calc-profile").value=old;
-  el("calc-profile").disabled=!m.n;
-  el("calc-examples").disabled=m.n<MIN_SAMPLE||!m.profiles.length;
-  showProfile();
+  const scenario=el("calc-scenario");
+  if(scenario?.dataset?.scenarioLab)renderScenarioLab(scenario,state.rows,scope);
 }
 async function execute(){
   invalidate();const token=state.token,B=Number(el("calc-reps").value),rows=state.rows,scope=state.scope;
@@ -119,7 +90,7 @@ async function execute(){
       if(token===state.token)el("calc-progress").textContent="Simulando "+fmt(i)+" de "+fmt(n)+" séries…";
     }});
     if(token!==state.token||!a)return;
-    state.audit=a;showAudit(a);showProfile();
+    state.audit=a;showAudit(a);
     el("calc-progress").textContent="Simulação concluída.";
   }catch(err){
     if(token===state.token){el("calc-progress").textContent="Não foi possível concluir as simulações. Tente novamente.";console.warn(err);}
@@ -139,12 +110,10 @@ export function renderPatternCalculator(root,rows,scope="all"){
     root.innerHTML=rootHTML();
     root.onchange=e=>{
       if(e.target.id==="calc-from"||e.target.id==="calc-split")rebuild();
-      if(e.target.id==="calc-reps"){invalidate();el("calc-run").disabled=!state.rows.length;showProfile();}
-      if(e.target.id==="calc-profile")showProfile();
+      if(e.target.id==="calc-reps"){invalidate();el("calc-run").disabled=!state.rows.length;}
     };
     root.onclick=e=>{
       if(e.target.closest("#calc-run"))execute();
-      if(e.target.closest("#calc-examples"))showExamples();
     };
   }else Object.assign(state,{input:rows,scope,key});
   rebuild();
