@@ -1,0 +1,35 @@
+/* Observatório celeste — mantém a identidade independente e serifada. */
+#p-sky{background:#e9f0e6;scroll-margin-top:12px}
+#p-sky h4{margin:20px 0 8px}
+#p-sky h5{font-size:1rem;margin:10px 0 7px}
+.sky-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0;align-items:end}
+.sky-fields .field,.sky-contest-controls .field{min-width:0}
+.sky-fields select,.sky-contest-controls select{width:100%;max-width:100%;min-width:0}
+.sky-actions,.sky-contest-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:9px 0}
+.sky-contest-controls .field{max-width:410px;flex:1 1 220px}
+.sky-record{display:flex;align-items:center;gap:10px 15px;flex-wrap:wrap;margin:12px 0}
+.sky-atlas{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:16px;margin:10px 0}
+.sky-chart{display:block;max-width:335px;width:100%;margin:0 auto;height:auto;color:var(--ink)}
+.sky-atlas .sky-table{max-height:370px;overflow:auto}
+.sky-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #8e9c8e;vertical-align:middle}
+#p-sky table{width:100%;border-collapse:collapse;background:#f8faf4}
+#p-sky td,#p-sky th{padding:7px 9px;font-size:12px;text-align:left}
+#p-sky td:nth-child(2),#p-sky td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}
+.sky-climate{padding:11px 12px;background:#f9faf3;border:1px solid var(--line);border-radius:5px;margin:12px 0}
+.sky-climate .pattern-metrics{margin:8px 0}
+.sky-rank-chart{display:grid;gap:7px;margin:13px 0}
+.sky-bar-row{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(95px,auto);align-items:center;gap:8px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.sky-bar-track{height:12px;position:relative;background:#dae4d6;border-radius:2px;overflow:hidden}
+.sky-bar-track span{display:block;background:#4c8462;height:100%}
+.sky-bar-track i{position:absolute;top:0;bottom:0;border-left:1px solid #8a644d}
+.sky-number-grid{background:#fff9df;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:10px;margin-top:8px;border-radius:4px}
+.sky-number-grid>div{text-align:center;min-width:0;font-variant-numeric:tabular-nums}
+.sky-number-grid strong,.sky-number-grid span,.sky-number-grid small{display:block}
+.sky-number-grid strong{color:#a33e40;font-size:1.02rem}
+.sky-number-grid span,.sky-number-grid small{font-size:.69rem;overflow-wrap:anywhere}
+.sky-number-grid small{color:var(--muted)}
+.sky-results{margin-top:9px}
+#p-sky .sky-results button{font-size:12px;padding:4px 7px;white-space:nowrap}
+#sky-status,#sky-weather-status{margin:5px 0}
+@media(max-width:700px){.sky-fields,.sky-atlas{grid-template-columns:1fr}.sky-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.sky-atlas .sky-table{max-height:300px}.sky-bar-row{grid-template-columns:25px minmax(0,1fr) auto}.sky-contest-controls button{flex:1}}
+@media print{#p-sky button,#p-sky .sky-fields,#p-sky .sky-actions,#p-sky .sky-contest-controls{display:none!important}.sky-atlas{grid-template-columns:1fr}.sky-atlas .sky-table{max-height:none;overflow:visible}}

@@ -6,7 +6,7 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=personal-v3"></script>
+<script type="module" src="./src/app.mjs?v=sky-v1"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
 <link rel="stylesheet" href="./src/timeline.css">
 <link rel="stylesheet" href="./src/pattern-calculator.css?v=personal-v3">
+<link rel="stylesheet" href="./src/celestial.css?v=sky-v1">
 </head>
 <body>
 <div class="top-notice"><div class="wrap"><span><a href="https://github.com/mmillenaa/mega-predictor" target="_blank" rel="noopener noreferrer"><strong>Arquivo independente.</strong> Consulta histórica, sem previsões ou apostas.</a></span><a href="#responsavel">Jogo responsável</a></div></div>
@@ -114,8 +115,8 @@
 
 <section class="pane" id="conspiracao" role="tabpanel" hidden>
 <div class="page-heading"><div><h2>Teorias da conspiração</h2><p>Explore coincidências reais entre concursos, investigue agrupamentos de dezenas e compare a série histórica com o acaso, incluindo a Mega-Sena comum e a Mega da Virada.</p></div></div>
-<div class="conspiracy-notice"><strong>Coincidências não são pistas para apostar.</strong> Esta aba é uma brincadeira de investigação retrospectiva. O acaso também produz sequências, repetições e agrupamentos. Não há evidência aqui de influência lunar nem de vantagem em sorteios futuros.</div>
-<nav class="pattern-jump" aria-label="Temas da investigação"><a href="#draw-history-title">História e física</a><a href="#p-near">Dezenas próximas</a><a href="#p-repeat">Repetições</a><a href="#p-uniform">Uniformidade</a><a href="#p-pairs">Pares</a><a href="#p-triples">Trios</a><a href="#p-arith">Progressões</a><a href="#p-almost">Quase idênticos</a><a href="#p-mirror">Espelhos</a><a href="#p-sum">Somas</a><a href="#p-gap">Ausências</a><a href="#p-sim">Monte Carlo</a><a href="#p-lunar">Lua</a><a href="#p-calculator">Calculadora</a><a href="#p-personal">Seus números</a></nav>
+<div class="conspiracy-notice"><strong>Coincidências não são pistas para apostar.</strong> Esta aba é uma brincadeira de investigação retrospectiva. O acaso também produz sequências, repetições e agrupamentos. Não há evidência aqui de influência lunar, astronômica ou meteorológica nem de vantagem em sorteios futuros.</div>
+<nav class="pattern-jump" aria-label="Temas da investigação"><a href="#draw-history-title">História e física</a><a href="#p-near">Dezenas próximas</a><a href="#p-repeat">Repetições</a><a href="#p-uniform">Uniformidade</a><a href="#p-pairs">Pares</a><a href="#p-triples">Trios</a><a href="#p-arith">Progressões</a><a href="#p-almost">Quase idênticos</a><a href="#p-mirror">Espelhos</a><a href="#p-sum">Somas</a><a href="#p-gap">Ausências</a><a href="#p-sim">Monte Carlo</a><a href="#p-calculator">Calculadora</a><a href="#p-personal">Seus números</a><a href="#p-lunar">Lua</a><a href="#p-sky">Céu e clima</a></nav>
 <details class="card draw-history" aria-labelledby="draw-history-title">
 <summary><strong id="draw-history-title">Linha do tempo da Mega (física, fator humano e controle metrológico)</strong><span class="tl" role="list" aria-label="Marcos da Mega-Sena"><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">11/03</span>1996</span><span class="tl-no"></span><span class="tl-nome">Estreia</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">24/10</span>1999</span><span class="tl-no"></span><span class="tl-nome">2 globos</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">01/08</span>2001</span><span class="tl-no"></span><span class="tl-nome">2×/sem.</span></span><span class="tl-item tl-destaque" role="listitem"><span class="tl-data"><span class="tl-dm">31/12</span>2009</span><span class="tl-no"></span><span class="tl-nome">60 bolas</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">14/05</span>2019</span><span class="tl-no"></span><span class="tl-nome">Nota técnica</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">09/12</span>2021</span><span class="tl-no"></span><span class="tl-nome">Novo local</span></span><span class="tl-item" role="listitem"><span class="tl-data"><span class="tl-dm">22/08</span>2023</span><span class="tl-no"></span><span class="tl-nome">3×/sem.</span></span></span></summary>
 <p>A Mega-Sena começou em 11 de março de 1996. A série permite investigar os resultados em diferentes contextos técnicos e institucionais. A linha do tempo abaixo tem sete faixas selecionáveis: clique em uma delas e todas as consultas do site passarão a usar o mesmo conjunto de concursos.</p>
@@ -159,8 +160,10 @@
 </div>
 <details class="card coincidence-distribution"><summary>Faixas de 10 dezenas</summary><p class="note">Aparições por grupos de 01–10 até 51–60. A referência é uma aparição por faixa, em média por concurso; não é obrigação de cada sorteio.</p><div id="lab-ranges"></div></details>
 <div id="pattern-lab" data-pattern-lab="true"></div>
+<section id="p-calculator" class="card pattern-card pattern-green" data-pattern-calculator="true"><h3>Calculadora de padrões</h3><p class="note">Selecione o recorte histórico para investigar as configurações.</p></section>
+<section id="p-personal" class="card pattern-card" data-numbers-history="true"><h3>Seus números na história</h3><p class="note">Selecione o período e consulte suas dezenas.</p></section>
 <div class="card lunar-card" id="p-lunar">
-<div class="lunar-heading"><div><h3>Resultados por fase lunar</h3><p class="note">Distribuição histórica dos concursos em oito fases aproximadas. Selecione uma fase para consultar os resultados correspondentes.</p></div></div>
+<div class="lunar-heading"><div><h3>Resultados por fase da Lua</h3><p class="note">Distribuição histórica dos concursos em oito fases aproximadas. Selecione uma fase para consultar os resultados correspondentes.</p></div></div>
 <div class="moon-cycle" id="moon-cycle" role="group" aria-label="Selecione a fase lunar"></div>
 <div class="lunar-selection"><div class="field"><label for="moon-phase">Fase aproximada</label><select id="moon-phase"></select></div><div class="field"><label for="moon-year">Ano do resultado</label><select id="moon-year"><option value="">Todos os anos</option></select></div></div>
 <p class="note" id="moon-count" aria-live="polite"></p>
@@ -173,8 +176,7 @@
 <p>Leitura: <a href="https://science.nasa.gov/moon/daily-moon-guide/" target="_blank" rel="noopener noreferrer">NASA – fases da Lua</a> e <a href="https://astronomy.stackexchange.com/questions/51505/calculate-moon-illumination-given-moon-age/53324" target="_blank" rel="noopener noreferrer">aproximação do ângulo de fase (Meeus, cap. 48)</a>.</p>
 <p>O número de concursos por fase também depende do calendário de sorteios. Proporções históricas não demonstram causalidade nem tornam determinadas dezenas mais prováveis em outra data.</p>
 </details></div>
-<section id="p-calculator" class="card pattern-card pattern-green" data-pattern-calculator="true"><h3>Calculadora de padrões</h3><p class="note">Selecione o recorte histórico para investigar as configurações.</p></section>
-<section id="p-personal" class="card pattern-card" data-numbers-history="true"><h3>Seus números na história</h3><p class="note">Selecione o período e consulte suas dezenas.</p></section>
+<section id="p-sky" class="card pattern-card" data-celestial="true"><h3>Observatório celeste e meteorológico</h3><p class="note">Abra Teorias da conspiração para consultar a reconstrução astronômica.</p></section>
 </section>
 
 
@@ -185,7 +187,7 @@
 <p id="responsavel"><strong>Jogo responsável.</strong> A venda de bilhetes lotéricos a menores de idade é proibida, conforme o <a href="https://www.planalto.gov.br/ccivil_03/leis/l8069.htm" target="_blank" rel="noopener noreferrer">ECA, art. 81, VI</a>. Se o jogo estiver causando sofrimento, dificuldades financeiras ou perda de controle, procure apoio profissional, <a href="https://www.jogadoresanonimos.com.br/" target="_blank" rel="noopener noreferrer">Jogadores Anônimos</a> ou o <a href="https://www.gov.br/fazenda/pt-br/composicao/orgaos/secretaria-de-premios-e-apostas/jogo-responsavel" target="_blank" rel="noopener noreferrer">guia de jogo responsável</a>.</p>
 <p><strong>Aviso.</strong> Este projeto tem finalidade exclusivamente documental e educacional. Não realiza apostas, não prevê sorteios e não aumenta a chance de ganhar. A Mega-Sena é uma modalidade lotérica e, no modelo de sorteio uniforme, todas as combinações de seis dezenas têm a mesma probabilidade. O Mega Predictor não é afiliado, patrocinado ou endossado pela Caixa Econômica Federal. O emblema é original e não representa a marca oficial.</p>
 <details id="termos"><summary>Termos de uso</summary><p>Os dados são apresentados para consulta histórica, sem garantia de exatidão ou disponibilidade permanente. Consulte fontes oficiais para verificação. As marcas de terceiros pertencem aos respectivos titulares; a referência à Mega-Sena identifica apenas o tema do acervo.</p></details>
-<details id="privacidade"><summary>Política de privacidade</summary><p>Não há cadastro, publicidade, analytics ou cookies próprios na aplicação. A última cópia dos resultados públicos pode ser armazenada no navegador, sem dados pessoais. A hospedagem no GitHub Pages e as consultas ao GitHub e ao jsDelivr podem envolver registros técnicos e endereços IP, conforme as políticas desses provedores. Não são coletadas identidades de ganhadores; a aplicação consulta apenas informações públicas agregadas. Links externos possuem políticas próprias.</p></details>
+<details id="privacidade"><summary>Política de privacidade</summary><p>Não há cadastro, publicidade, analytics ou cookies próprios na aplicação. A última cópia dos resultados públicos pode ser armazenada no navegador, sem dados pessoais. A hospedagem no GitHub Pages e as consultas ao GitHub e ao jsDelivr podem envolver registros técnicos e endereços IP, conforme as políticas desses provedores. Não são coletadas identidades de ganhadores; a aplicação consulta apenas informações públicas agregadas. A consulta meteorológica é opcional e usa o serviço Open-Meteo, que recebe os parâmetros públicos da localidade e período, além de dados técnicos da conexão. Não transmitimos dezenas pessoais. Links externos possuem políticas próprias.</p></details>
 <details id="lgpd"><summary>Direitos LGPD</summary><p>Antes da publicação pública, preencha a identificação do responsável e o canal de contato para exercício dos direitos previstos na Lei Geral de Proteção de Dados. Esta redação é preliminar e não substitui revisão jurídica.</p><p><strong>Responsável e contato:</strong> a definir pelo titular do projeto.</p></details>
 <details id="proveniencia">
 <summary>Proveniência dos dados</summary>
