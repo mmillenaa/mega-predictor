@@ -20,8 +20,8 @@
 .registry-audit-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;min-width:0}
 .registry-audit-label{font-size:13px;color:var(--ink);font-weight:700;flex:0 0 auto}
 .registry-audit-numbers{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;word-spacing:1px;overflow-wrap:anywhere}
-.registry-audit-status{font-size:12px;margin-left:auto;font-weight:700}
-.registry-audit-status.good{color:var(--green)}
+.registry-audit-status{font-size:12px;margin-left:0;font-weight:700}
+.registry-audit-status.good{display:inline-block;color:#195b37;background:#d9f2df;border:1px solid #a4d5af;border-radius:3px;padding:1px 6px;line-height:1.35}
 .registry-audit-status.exact{display:inline-block;color:#76501e;background:#f9e6bc;border:1px solid #e5c57e;border-radius:3px;padding:1px 6px;line-height:1.35}
 .registry-audit-status.neutral{color:var(--muted)}
 .registry-audit-status.invalid,.registry-bad{color:#952d22}
