@@ -94,15 +94,5 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    el("result-mode-range").handlers.click();el("result-from").value="2019-01-01";el("result-to").value="2021-12-31";el("result-to").handlers.change();
    assert.match(el("result-table").innerHTML,/09\/12\/2021/);
    assert.doesNotMatch(el("result-table").innerHTML,/31\/12\/2009/);
-   el("virada-mode-day-month").handlers.click();
-   el("virada-month").value="01";el("virada-month").handlers.change();
-   el("virada-day").value="01";el("virada-day").handlers.change();
-   assert.match(el("virada-table").innerHTML,/Nenhum registro/);
-   el("virada-mode-date").handlers.click();el("virada-date").value="2009-12-31";el("virada-date").handlers.change();
-   assert.match(el("virada-table").innerHTML,/31\/12\/2009/);
-   el("virada-mode-year").handlers.click();el("virada-year").value="2009";el("virada-year").handlers.change();
-   assert.match(el("virada-table").innerHTML,/31\/12\/2009/);
-   el("virada-reset").handlers.click();
-   assert.match(el("virada-table").innerHTML,/31\/12\/2009/);
  }finally{Object.assign(globalThis,old);}
 });

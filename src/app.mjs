@@ -15,7 +15,7 @@ import {renderPersonalHistory} from "./personal-lab.mjs?v=persistencia-alinhamen
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
 let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null,orders=new Map(),orderStatus="Consultando a base de ordem…";
-let resultCalendar,viradaCalendar;
+let resultCalendar;
 const fmt=n=>n===null?"—":Number(n).toLocaleString("pt-BR");
 const date=s=>s.split("-").reverse().join("/");
 const pad=n=>String(n).padStart(2,"0");
@@ -44,7 +44,7 @@ function pageTable(){
   $("prev").disabled=page<=0;$("next").disabled=page>=max;$("export-results").disabled=!filtered.length;
 }
 function renderResults(){filtered=filterRows();summary(filtered,"result-metrics");pageTable()}
-function viradaRows(){return activeRows.filter(r=>edition(r)!==null&&matchesCalendarDate(r,viradaCalendar?.selection())).slice().reverse()}
+function viradaRows(){return activeRows.filter(r=>edition(r)!==null).slice().reverse()}
 function renderVirada(){const v=viradaRows();summary(v,"virada-metrics");resultTable(v,"virada-table",true);$("export-virada").disabled=!v.length}
 function barChart(data,field,label){
   if(!data.length)return '<p class="empty">Aguardando dados.</p>';
@@ -124,7 +124,6 @@ function render(){
   $("archive-span").textContent=rows.length?"Acervo da Mega-Sena desde 11/03/1996 · Cobertura recebida: "+spanText(rows):"Acervo histórico da Mega-Sena desde 11/03/1996.";
   $("period-summary").textContent=rows.length?periodLabel(settings)+" · "+fmt(activeRows.length)+" de "+fmt(rows.length)+" concursos"+(activeRows.length?" · "+spanText(activeRows):" · Nenhum concurso nesta seleção."):"Aguardando dados.";
   resultCalendar?.syncYears(yearsInArchive(activeRows).reverse());
-  viradaCalendar?.syncYears(yearsInArchive(activeRows.filter(r=>edition(r)!==null)).reverse());
   renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();refreshPatternLab();
 }
 function changePeriod(changed){
@@ -192,8 +191,6 @@ $("period-reset").addEventListener("click",()=>selectEra("all"));
 initHistoricalTimeline();
 
 resultCalendar=initTemporalFilter("result",$,()=>{page=0;renderResults();});
-viradaCalendar=initTemporalFilter("virada",$,()=>renderVirada());
-$("virada-reset")?.addEventListener("click",()=>{viradaCalendar?.reset();renderVirada();});
 $("query").addEventListener("input",()=>{page=0;renderResults()});
 $("kind").addEventListener("change",()=>{page=0;renderResults()});
 $("reset").addEventListener("click",()=>{$("query").value="";$("kind").value="all";resultCalendar?.reset();page=0;renderResults()});

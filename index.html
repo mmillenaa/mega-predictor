@@ -6,7 +6,7 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=ranking-anual-v1"></script>
+<script type="module" src="./src/app.mjs?v=virada-sem-filtro-v1"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
@@ -60,7 +60,7 @@
 </section>
 <section class="pane" id="virada" role="tabpanel" hidden>
 <div class="page-heading"><div><h2>Mega da Virada</h2><p>Edições especiais desde 2009, conforme a identificação cronológica da fonte.</p></div><button id="export-virada" type="button">Exportar CSV</button></div>
-<div class="filters" aria-label="Filtrar data do sorteio"><div class="calendar-filter" id="virada-calendar"><div class="calendar-filter-head"><span class="control-label">Filtrar por data do sorteio</span><button type="button" id="virada-reset">Limpar filtros</button></div><div class="calendar-modes" role="group" aria-label="Modo de filtro temporal"><button type="button" id="virada-mode-all" aria-pressed="true">Sem filtro</button><button type="button" id="virada-mode-day-month" aria-pressed="false">Dia e mês</button><button type="button" id="virada-mode-date" aria-pressed="false">Data exata</button><button type="button" id="virada-mode-year" aria-pressed="false">Ano</button><button type="button" id="virada-mode-range" aria-pressed="false">Intervalo</button></div><div class="calendar-fields" id="virada-fields-day-month" hidden><div class="field"><label for="virada-day">Dia</label><select id="virada-day"><option value="">Todos os dias</option></select></div><div class="field"><label for="virada-month">Mês</label><select id="virada-month"><option value="">Todos os meses</option></select></div><span class="calendar-help">Independentemente do ano.</span></div><div class="calendar-fields" id="virada-fields-date" hidden><div class="field"><label for="virada-date">Data do sorteio</label><input id="virada-date" type="date" min="1996-03-11"></div></div><div class="calendar-fields" id="virada-fields-year" hidden><div class="field"><label for="virada-year">Ano civil do sorteio</label><select id="virada-year"><option value="all">Todos os anos</option></select></div></div><div class="calendar-fields" id="virada-fields-range" hidden><div class="field"><label for="virada-from">Data inicial</label><input id="virada-from" type="date" min="1996-03-11"></div><div class="field"><label for="virada-to">Data final</label><input id="virada-to" type="date" min="1996-03-11"></div></div></div></div><div class="metrics" id="virada-metrics"></div><div class="card table-card"><div class="table-scroll" id="virada-table"></div></div><p class="note">A edição de 2025 foi realizada em 1º de janeiro de 2026; o ano da edição pode diferir do ano civil do sorteio.</p>
+<div class="metrics" id="virada-metrics"></div><div class="card table-card"><div class="table-scroll" id="virada-table"></div></div><p class="note">A edição de 2025 foi realizada em 1º de janeiro de 2026; o ano da edição pode diferir do ano civil do sorteio.</p>
 </section>
 <section class="pane" id="history" role="tabpanel" hidden>
 <div class="page-heading">
