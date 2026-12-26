@@ -6,11 +6,11 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=registro-auditoria-v3"></script>
+<script type="module" src="./src/app.mjs?v=registro-foco-v6"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
-<link rel="stylesheet" href="./src/registry.css?v=registro-layout-v5">
+<link rel="stylesheet" href="./src/registry.css?v=registro-foco-v6">
 <link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <script type="module" src="./src/mascote.mjs"></script>
 <link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
@@ -186,21 +186,8 @@ O1=09,13,21,32,33,57. 02=05,13,16,17,23,27.
       <p id="registry-focus-label"></p>
       <div id="registry-focus-grid" class="registry-focus-grid" aria-label="Seis dezenas do jogo"></div>
       <div class="registry-focus-actions">
-        <button class="registry-focus-primary" id="registry-focus-mark" type="button" aria-pressed="false">Marcar como registrado</button>
-        <button id="registry-focus-review" type="button">Revisar jogo</button>
-        <div class="registry-focus-nav"><button id="registry-focus-prev" type="button">← Anterior</button><button id="registry-focus-next" type="button">Próximo →</button></div>
-      </div>
-    </div>
-    <div id="registry-focus-review-pane" hidden>
-      <h4 id="registry-review-title"></h4><p id="registry-review-position" aria-live="polite"></p>
-      <div class="registry-review-steps" id="registry-review-steps" aria-label="Progresso da revisão"></div>
-      <div id="registry-review-number" class="registry-review-number" aria-live="polite"></div>
-      <div id="registry-review-sequence" class="registry-review-sequence" aria-label="Selecionar dezena para revisão"></div>
-      <p id="registry-review-complete" class="registry-focus-complete" hidden>✓ Seis dezenas conferidas. Volte ao jogo para marcar o registro.</p>
-      <div class="registry-focus-actions">
-        <button class="registry-focus-primary" id="registry-review-confirm" type="button">Confirmar dezena</button>
-        <div class="registry-focus-nav"><button id="registry-review-prev" type="button">← Voltar</button><button id="registry-review-next" type="button">Próxima dezena →</button></div>
-        <button id="registry-review-return" type="button">Voltar ao jogo</button>
+        <button class="registry-focus-primary" id="registry-focus-mark" type="button" aria-pressed="false">Registrado</button>
+        <div class="registry-focus-nav"><button id="registry-focus-prev" type="button">Anterior</button><button id="registry-focus-next" type="button">Próximo</button></div>
       </div>
     </div>
   </div>

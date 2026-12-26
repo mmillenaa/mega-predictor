@@ -54,7 +54,7 @@
 .registry-focus progress::-moz-progress-bar{background:#81c994}
 #registry-focus-progress-text{font-size:12px;white-space:nowrap}
 .registry-focus h4{font-size:clamp(26px,5vw,38px);line-height:1.1}
-#registry-focus-label,#registry-review-position{text-align:center;font-size:14px;color:#bfd1c3;margin:5px 0 10px}
+#registry-focus-label{text-align:center;font-size:14px;color:#bfd1c3;margin:5px 0 10px}
 #registry-focus-label:empty{display:none}
 .registry-focus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 20px}
 .registry-focus-grid>span{border:1px solid #82c997;border-radius:9px;background:#0e2118;display:grid;place-items:center;min-width:0;min-height:clamp(82px,19vw,145px);font-size:clamp(44px,14vw,90px);font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums}
@@ -64,16 +64,6 @@
 .registry-focus button.registry-focus-primary:hover:not(:disabled){background:#4d9a68}
 .registry-focus button[aria-pressed=true]{background:#344b3b;border-color:#8bc39a}
 .registry-focus-complete{background:#2c5840;color:#f0f8f0;padding:10px;border-radius:5px;margin:9px 0;font-size:13px;text-align:center}
-.registry-review-steps{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0 18px}
-.registry-review-steps span{width:26px;height:26px;border:2px solid #91a99b;border-radius:50%;display:grid;place-items:center;color:#fffefa;font-size:14px;font-weight:700}
-.registry-review-steps span.checked{background:#45865c;border-color:#8ec39b}
-.registry-review-steps span.current{border-color:#ffcc6b;box-shadow:0 0 0 2px #664c23}
-.registry-review-number{max-width:420px;margin:0 auto 14px;border:2px solid #ffcc6b;border-radius:12px;background:#0e2118;font-size:clamp(100px,36vw,205px);line-height:1.1;min-height:clamp(175px,52vw,300px);display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
-.registry-review-number.checked{border-color:#82c997}
-.registry-review-sequence{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.registry-review-sequence button{padding:7px 0;min-width:0;font-size:clamp(11px,3.2vw,16px);min-height:37px}
-.registry-review-sequence button.checked{border-color:#82c997;background:#254e35}
-.registry-review-sequence button.current{border-color:#ffcc6b;color:#ffdc95}
 @media(max-width:440px){.registry-audit-line{gap:3px 7px}.registry-audit-status{margin-left:0}.registry-audit-numbers{font-size:13px}.registry-focus{padding:13px 11px}.registry-focus-progress-line{gap:6px}.registry-focus-grid{gap:6px}.registry-form-actions button{min-height:38px}}
 
 /* Layout compacto do Registrar números */
@@ -109,4 +99,24 @@
   #registry-start{
     min-height:38px;
   }
+}
+
+.registry-focus-grid{position:relative}
+.registry-focus-grid.is-registered::after{
+  content:"✓";position:absolute;top:5px;right:5px;width:34px;height:34px;
+  display:grid;place-items:center;border-radius:50%;background:#36784c;
+  color:white;font:700 25px/1 system-ui,sans-serif;pointer-events:none;
+}
+.registry-focus-grid.is-confirming::after{
+  inset:0;width:auto;height:auto;border-radius:9px;
+  background:rgba(10,40,23,.74);color:#dcffe3;
+  font-size:clamp(85px,23vw,170px);
+  animation:registry-check-pop .45s ease-out;
+}
+@keyframes registry-check-pop{
+  from{opacity:0;transform:scale(.88)}
+  28%,to{opacity:1;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .registry-focus-grid.is-confirming::after{animation:none}
 }

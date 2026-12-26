@@ -63,6 +63,10 @@ test("auditoria sem acervo não afirma ineditismo e lacunas muito grandes são c
 });
 function fixture(){
  const nodes=new Map(),memory=new Map();
+ let timer=0;const pending=new Map();
+ const schedule=fn=>{pending.set(++timer,fn);return timer;};
+ const cancel=id=>pending.delete(id);
+ const flush=()=>{for(const [id,fn] of [...pending]){pending.delete(id);fn();}};
  const get=id=>{
    if(!nodes.has(id)){
      const classes=new Set();
@@ -72,12 +76,12 @@ function fixture(){
    }return nodes.get(id);
  };
  const storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
- const mount=()=>{get("game-registry").dataset.gameRegistry="true";return setupGameRegistry(get("game-registry"),get("registry-focus"),get("bolao"),{get,storage,confirmClear:()=>true});};
+ const mount=()=>{get("game-registry").dataset.gameRegistry="true";return setupGameRegistry(get("game-registry"),get("registry-focus"),get("bolao"),{get,storage,schedule,cancel,confirmClear:()=>true});};
  const click=id=>get(id).handlers.click({});
- return {get,storage,mount,click};
+ return {get,storage,mount,click,flush};
 }
-test("interface permite revisar seis dezenas, avançar, voltar, marcar e retomar progresso sem rede",()=>{
- const {get,storage,mount,click}=fixture();
+test("registro confirma, avança automaticamente, permite corrigir e retoma o progresso",()=>{
+ const {get,storage,mount,click,flush}=fixture();
  const panel=mount();
  panel.updateArchive(historical);
  get("registry-input").value="01: 05 10 27 33 37 53\n02: 02 05 08 09 12 45";
@@ -89,24 +93,34 @@ test("interface permite revisar seis dezenas, avançar, voltar, marcar e retomar
  assert.equal(get("registry-focus").hidden,false);
  assert.ok(get("bolao").classList.contains("registry-focus-mode"));
  assert.match(get("registry-focus-grid").innerHTML,/<span>05<\/span>.*<span>53<\/span>/);
- click("registry-focus-review");
- assert.equal(get("registry-review-number").textContent,"05");
- for(let i=0;i<6;i++)click("registry-review-confirm");
- assert.equal(get("registry-review-complete").hidden,false);
- assert.match(get("registry-review-position").textContent,/Revisão concluída/);
- click("registry-review-return");
+ assert.equal(get("registry-focus-mark").textContent,"Registrado");
  click("registry-focus-mark");
  assert.equal(get("registry-focus-progress").value,1);
- click("registry-focus-next");
+ assert.ok(get("registry-focus-grid").classList.contains("is-confirming"));
+ assert.equal(get("registry-focus-mark").disabled,true);
+ click("registry-focus-mark");
+ assert.deepEqual(restoreRegistry(storage).done,[0]);
+ assert.equal(restoreRegistry(storage).index,1);
+ flush();
  assert.match(get("registry-focus-title").textContent,/Jogo 02 de 2/);
- click("registry-focus-prev");assert.match(get("registry-focus-title").textContent,/Jogo 01 de 2/);
+ assert.ok(!get("registry-focus-grid").classList.contains("is-confirming"));
+ click("registry-focus-prev");
+ assert.match(get("registry-focus-title").textContent,/Jogo 01 de 2/);
+ assert.ok(get("registry-focus-grid").classList.contains("is-registered"));
+ click("registry-focus-mark");
+ assert.equal(get("registry-focus-progress").value,0);
+ click("registry-focus-mark");flush();
+ assert.match(get("registry-focus-title").textContent,/Jogo 02 de 2/);
  panel.exit();assert.equal(get("registry-focus").hidden,true);
  assert.deepEqual(restoreRegistry(storage).done,[0]);
- assert.equal(restoreRegistry(storage).review[0].length,6);
  // Reload da mesma sessão restaura auditoria e progresso.
  const next=mount();next.updateArchive(historical);
  assert.match(get("registry-start").textContent,/Retomar/);
  click("registry-start");assert.equal(get("registry-focus-progress").value,1);
+ click("registry-focus-mark");flush();
+ assert.equal(get("registry-focus-progress").value,2);
+ assert.equal(get("registry-focus-complete").hidden,false);
+ assert.match(get("registry-focus-title").textContent,/Jogo 02 de 2/);
  click("registry-exit");click("registry-clear");
  assert.equal(restoreRegistry(storage).draft,"");
  assert.deepEqual(restoreRegistry(storage).done,[]);
@@ -126,8 +140,9 @@ test("auditoria histórica não exige confirmação de lacunas/duplicados locais
 test("seção e modo de foco estão dentro do Bolão; não há substituição do cabeçalho, rodapé ou calculadora",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const bolao=html.split('id="bolao"')[1].split('id="conspiracao"')[0];
- for(const id of ["bolao-budget","bolao-options","plan-table","game-registry","registry-focus","registry-input","registry-review-number"])assert.ok(bolao.includes('id="'+id+'"'));
- assert.doesNotMatch(bolao,/id="registry-ack/);
+ for(const id of ["bolao-budget","bolao-options","plan-table","game-registry","registry-focus","registry-input","registry-focus-mark"])assert.ok(bolao.includes('id="'+id+'"'));
+ assert.doesNotMatch(bolao,/id="registry-ack|id="registry-focus-review|id="registry-review-/);
+ assert.match(bolao,/>Anterior<\/button><button id="registry-focus-next" type="button">Próximo<\/button>/);
  assert.match(html,/<header class="wrap masthead">/);assert.match(html,/<footer class="site-footer">/);
  const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
  assert.match(app,/gameRegistry\?\.updateArchive\(rows\)/);
