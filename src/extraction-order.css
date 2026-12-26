@@ -13,3 +13,12 @@
 .extraction-search{margin:12px 0;max-width:340px}
 .extraction-history .pagination{margin:6px 0}
 @media(max-width:680px){.extraction-controls .field{min-width:135px;max-width:none}.extraction-table th,.extraction-table td{padding:8px}.extraction-ball{width:27px;height:27px}}
+
+/* Controles de expansão nativos, limitados à seção de ordem e cores. */
+.extraction-fold>summary,.extraction-panel>summary,.extraction-history>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.extraction-fold>summary::-webkit-details-marker,.extraction-panel>summary::-webkit-details-marker,.extraction-history>summary::-webkit-details-marker{display:none}
+.extraction-fold>summary::after,.extraction-panel>summary::after,.extraction-history>summary::after{content:"+";font-size:19px;line-height:1;font-weight:600;flex:none}
+.extraction-fold[open]>summary::after,.extraction-panel[open]>summary::after,.extraction-history[open]>summary::after{content:"−"}
+.extraction-fold[open]>summary,.extraction-panel[open]>summary,.extraction-history[open]>summary{margin-bottom:10px}
+.extraction-fold>summary:focus-visible,.extraction-panel>summary:focus-visible,.extraction-history>summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.extraction-fold,.extraction-panel,.extraction-history{border-top:0;padding-top:0;margin-top:10px}
