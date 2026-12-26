@@ -20,5 +20,5 @@ test("PDF de qualquer aba reutiliza o cabeçalho com a consulta real e o endere�
   assert.match(styles,/body \.masthead\s*\{\s*display: block !important/);
   assert.match(styles,/body \.masthead \.pdf-link\s*\{\s*display: block !important/);
   assert.doesNotMatch(organizer,/\.top-notice,header,footer/);
-  assert.match(html,/<p class="copyright"><a href="https:\/\/github\.com\/mmillenaa\/mega-predictor"[^>]*>Mega Predictor<\/a> <span>v1\.6 · projeto independente<\/span>/);
+  assert.match(html,/<p class="copyright"><a href="https:\/\/github\.com\/mmillenaa\/mega-predictor"[^>]*>Mega Predictor<\/a> <span><a href="https:\/\/github\.com\/mmillenaa\/mega-predictor"[^>]*>v1\.6 · projeto independente<\/a><\/span>/);
 });
