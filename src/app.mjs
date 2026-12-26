@@ -143,6 +143,7 @@ async function refresh(){
   }finally{clearTimeout(timer);loading=false;$("refresh").disabled=false}
 }
 function show(id){
+  document.body.classList.toggle("bolao-active", id==="bolao");
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===id)));
   document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==id);
   $("period-panel").hidden=id==="bolao";
@@ -184,3 +185,11 @@ setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(!lastSuccess||Date.now()-lastSuccess.getTime()>=period))refresh()});
 
 
+
+
+window.addEventListener("beforeprint", () => {
+    const pane = document.getElementById("bolao");
+    document.body.classList.toggle(
+        "bolao-active", Boolean(pane && !pane.hidden)
+    );
+});
