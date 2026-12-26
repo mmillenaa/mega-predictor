@@ -122,3 +122,6 @@
   background:linear-gradient(90deg,#f6f8ef,#246847);
   border:1px solid var(--line)
 }
+
+/* Fatos essenciais acima do menu */
+.fatos{margin:10px 0 0;text-align:center;white-space:nowrap;font-size:clamp(11px,3.3vw,14px);color:var(--muted)}
