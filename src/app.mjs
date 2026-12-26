@@ -1,7 +1,8 @@
 import {renderConspiracy} from "./conspiracao.mjs?v=fases-20261225";
 import {renderHistoryViews} from "./rankings.mjs?v=fases-20261225";
 import {setupBolao} from "./bolao.mjs";
-import {fetchArchive,edition,count,byYear} from "./data.mjs";
+import {edition,count,byYear} from "./data.mjs";
+import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
 let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null;
@@ -118,16 +119,19 @@ async function refresh(){
   loading=true;$("refresh").disabled=true;setStatus(rows.length?"Verificando se há novos resultados…":"Consultando a fonte pública…");
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),25000);
   try{
-    const next=await fetchArchive({signal:ac.signal});const prevCount=rows.length;
+    let storage,source;
+    try{storage=globalThis.localStorage;}catch{}
+    const next=await fetchResilient({signal:ac.signal,storage,minContest:rows.at(-1)?.[0]||0,onSource:s=>source=s});const prevCount=rows.length;
     // Rejeita regressão da série e alterações conflitantes silenciosas.
     if(rows.length&&next.length<rows.length)throw new Error("A fonte retornou menos concursos que a última consulta bem-sucedida.");
-    rows=next;lastSuccess=new Date();
+    rows=next;if(!source.cached)lastSuccess=new Date();
     const last=rows.at(-1);
     $("last-contest").textContent="Concurso "+last[0]+" · "+date(last[1]);
-    $("last-check").textContent="Consulta: "+lastSuccess.toLocaleString("pt-BR");
-    setStatus(fmt(rows.length)+" concursos disponíveis · dados até "+date(last[1])+(prevCount&&next.length>prevCount?" · "+fmt(next.length-prevCount)+" novos registros":""),"ok");
+    $("last-check").textContent=source.cached?"Cópia salva: "+new Date(source.savedAt).toLocaleString("pt-BR"):"Consulta: "+lastSuccess.toLocaleString("pt-BR");
+    setStatus(fmt(rows.length)+" concursos disponíveis · dados até "+date(last[1])+(prevCount&&next.length>prevCount?" · "+fmt(next.length-prevCount)+" novos registros":"")+" · "+source.label+(source.cached?" · Sem atualização online":""),source.cached?"error":"ok");
     render();
   }catch(err){
+    console.warn("Falha na consulta dos concursos:",err);
     const prefix=err.name==="AbortError"?"Tempo limite da consulta excedido.":"Não foi possível atualizar a fonte.";
     setStatus(prefix+(rows.length?" Mantendo os resultados da última consulta bem-sucedida nesta sessão.":" Nenhum dado foi carregado. Tente novamente."),"error");
     if(!rows.length){$("last-contest").textContent="Fonte indisponível";render()}

@@ -1,0 +1,41 @@
+name: Publicar Mega Predictor com fonte reserva
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.mjs
+      - uses: actions/configure-pages@v5
+      - name: Preparar site e validar a base de contingência
+        run: |
+          mkdir -p _site/dados
+          cp index.html _site/
+          cp -R src assets _site/
+          curl -fL --retry 3 --connect-timeout 15 --max-time 90 \
+            https://raw.githubusercontent.com/mneves75/megasena-analyser-webapp/main/data/draws.jsonl \
+            -o _site/dados/draws.jsonl
+          node --input-type=module -e 'import {parseArchive} from "./src/data.mjs"; import {readFileSync} from "node:fs"; console.log("Concursos:",parseArchive(readFileSync("_site/dados/draws.jsonl","utf8")).length)'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment

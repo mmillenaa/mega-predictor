@@ -43,9 +43,9 @@ Fonte pública remota → Validação → Consolidação → Visualização
 ```
 
 - Consulta ao abrir a página; nova verificação a cada 15 minutos enquanto a aba estiver visível, ou manualmente pelo botão **Atualizar resultados**.
-- Nenhuma base de resultados é incorporada ao repositório; JSONL é apenas o formato de intercâmbio da fonte.
+- A base não é versionada manualmente. O GitHub Actions gera uma cópia de contingência na publicação do site, em `dados/draws.jsonl`, a partir da fonte atribuída acima.
 - O horário da consulta e o último concurso disponível são mostrados separadamente. **A atualização não é instantânea junto à CAIXA.**
-- A fonte pode estar atrasada, indisponível ou bloquear solicitações entre origens (CORS). Em caso de falha, a aplicação informa o problema e preserva, quando disponível, a última consulta bem-sucedida na sessão.
+- Em caso de falha da fonte principal, tenta a cópia publicada no próprio site e o espelho jsDelivr; por último, utiliza a última cópia validada do navegador, identificada como desatualizada. A publicação automática é programada a cada 30 minutos e pode atrasar.
 
 O Bolão Organizer usa como referência a aposta simples de R$ 6,00, conferida no portal da CAIXA em 25/12/2026. O preço pode ser editado e a tentativa de consulta direta pode falhar por CORS; o cálculo local continua disponível. Cada cenário é independente, não inclui tarifas e não valida o registro de bolões oficiais.
 
