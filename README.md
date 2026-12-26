@@ -138,3 +138,7 @@ O ranking reúne todos os 174 pares não ordenados com diferença 1, 2 ou 3. Con
 ### Observatório de coincidências
 
 A aba Teorias da conspiração oferece auditoria exploratória da uniformidade, pares e trios de quaisquer distâncias, progressões aritméticas, concursos quase idênticos, espelhos com soma 61, distribuição das somas, maiores ausências completas e simulação interativa de Monte Carlo. As análises são recalculadas ao abrir a aba ou alterar o recorte histórico e o tipo de concurso. Os gráficos e rankings permitem consultar as dezenas originais de cada concurso. Os valores-p são aproximados, exploratórios e não demonstram causalidade mecânica ou capacidade de previsão.
+
+### Composições de bolões para diferentes orçamentos
+
+O Organizador aceita valores em centavos, formatos monetários PT-BR e entradas como “500 mil” ou “meio milhão”, até R$ 1 bilhão. Listas de até 1.000 composições são exibidas integralmente em páginas de 20 linhas; para universos maiores, são gerados exemplos de todos os tamanhos acessíveis, sempre com total e sobra explícitos. A contagem exata usa BigInt até o limite computacional de 100.000 equivalentes simples; acima desse limite, não é apresentada uma contagem total. A impressão inclui a lista escolhida no filtro. São simulações de quantidades, não recomendações de apostas nem registro de bolão oficial.

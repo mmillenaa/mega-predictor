@@ -1,6 +1,6 @@
 import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2";
 import {renderHistoryViews} from "./rankings.mjs?v=fases-20261225";
-import {setupBolao} from "./bolao.mjs";
+import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
 import {edition,count,byYear} from "./data.mjs";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
 import {renderPatternLab} from "./pattern-lab.mjs?v=observatorio-v2";

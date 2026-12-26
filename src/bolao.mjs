@@ -7,8 +7,12 @@ const fmt=n=>Number(n).toLocaleString("pt-BR");
 const currency=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const money=c=>currency.format(c/100);
 const validCents=c=>Number.isSafeInteger(c)&&c>=0;
-export function parseBRL(value){
-  let s=String(value??"").trim().replace(/^R\$\s*/i,"").replace(/\s/g,"");
+export const MAX_BUDGET_CENTS=100_000_000_000; // R$ 1 bilhão, em centavos
+const MAX_ENUMERATED=1000;
+const MAX_COUNT_UNITS=100000;
+const PAGE_SIZE=20;
+function parseNumericBRL(value){
+  const s=String(value??"").trim().replace(/\s/g,"");
   if(!s)return null;
   let whole,decimal="";
   if(/^\d+$/.test(s)){whole=s;}
@@ -22,6 +26,17 @@ export function parseBRL(value){
   const valueCents=Number(whole)*100+Number(decimal.padEnd(2,"0"));
   return validCents(valueCents)?valueCents:null;
 }
+export function parseBRL(value){
+  const s=String(value??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^r\$\s*/,"").replace(/\s+(?:de\s+)?reais?$/,"").trim();
+  if(s==="meio milhao")return 50_000_000;
+  if(s==="meio bilhao")return 50_000_000_000;
+  const suffix=s.match(/^([0-9.,]+)\s*(mil|milhao|milhoes|bilhao|bilhoes)$/);
+  if(suffix){
+    const base=parseNumericBRL(suffix[1]),multiplier=suffix[2]==="mil"?1000:suffix[2].startsWith("bilh")?1000000000:1000000;
+    return base!==null&&validCents(base*multiplier)?base*multiplier:null;
+  }
+  return parseNumericBRL(s);
+}
 export function extractOfficialPrice(text){
   const m=String(text).normalize("NFC").replace(/\s+/g," ").match(/aposta\s+m[ií]nima\s*,?\s*de\s*6\s*n[uú]meros\s*,?\s*custa\s*R\$\s*([\d.]+,\d{2})/i);
   return m?parseBRL(m[1]):null;
@@ -29,9 +44,12 @@ export function extractOfficialPrice(text){
 const validPrice=p=>validCents(p)&&p>0&&Number.isSafeInteger(p*combinations(20,6));
 const validFields=f=>Number.isInteger(f)&&f>=1&&f<=3;
 export const FIELDS=3; // quadros por volante
-// Quantas combinações de jogos até "max" dezenas cabem em "units" apostas simples.
+// Contagem exata de composições que gastam todos os equivalentes simples.
+// BigInt evita perder precisão acima de Number.MAX_SAFE_INTEGER.
+// Para orçamentos muito altos, o limite protege memória e CPU do celular.
 export function countCombos(units,max){
-  const ways=new Array(units+1).fill(1); // só jogos simples
+  if(!Number.isSafeInteger(units)||units<0||units>MAX_COUNT_UNITS||!sizeList.includes(max))return null;
+  const ways=new Array(units+1).fill(1n);
   for(let n=7;n<=max;n++){
     const w=combinations(n,6);
     for(let u=w;u<=units;u++)ways[u]+=ways[u-w];
@@ -76,6 +94,46 @@ export function summarizePlan(plan,basePrice,fields){
   if(![bets,equivalents,forms].every(Number.isSafeInteger))return null;
   return {total,bets,equivalents,forms,lines};
 }
+// Opções de QUANTIDADES por tamanho, não combinações de dezenas.
+export function buildBudgetScenarios(budget,price=REFERENCE_PRICE,fields=FIELDS){
+  if(!validCents(budget)||budget>MAX_BUDGET_CENTS||!validPrice(price)||!validFields(fields))return null;
+  const units=Math.floor(budget/price),sizes=sizeList.filter(n=>combinations(n,6)<=units);
+  if(!units)return {units,sizes,total:0n,complete:true,rows:[]};
+  const total=countCombos(units,sizes.at(-1)),complete=total!==null&&total<=BigInt(MAX_ENUMERATED);
+  const rows=[],seen=new Set();
+  function add(mix){
+    const q={...mix};
+    let other=0;
+    for(const n of sizes.slice(1))other+=(q[n]||0)*combinations(n,6);
+    if(other>units)return;
+    q[6]=units-other;
+    const key=sizes.map(n=>q[n]||0).join(",");
+    if(seen.has(key))return;
+    seen.add(key);
+    const plan=summarizePlan(q,price,fields);
+    if(!plan||plan.total!==units*price)return;
+    const max=sizes.filter(n=>q[n]>0).at(-1)||6;
+    rows.push({q,number:rows.length+1,max,bets:plan.bets,forms:plan.forms,total:plan.total,remaining:budget-plan.total});
+  }
+  if(complete){
+    for(const n of sizes)for(const mix of mixes(units,n))add(Object.fromEntries(mix));
+  }else{
+    add({});
+    // Em primeiro lugar: uma composição de cada tamanho acessível.
+    // Não são recomendações nem estratégias: todos os cenários são exemplos.
+    for(const n of sizes.slice(1))add({[n]:Math.floor(units/combinations(n,6))});
+    // Outras quantidades ilustrativas, sem percorrer bilhões de composições.
+    for(const n of sizes.slice(1)){
+      const w=combinations(n,6),q=Math.floor(units/w);
+      add({[n]:1});add({[n]:Math.max(1,Math.floor(q/2))});
+      if(n>7){
+        const half=Math.max(1,Math.floor(q/2)),rest=units-half*w,k=n-1,qty=Math.floor(rest/combinations(k,6));
+        if(qty)add({[n]:half,[k]:qty});
+      }
+    }
+  }
+  return {units,sizes,total,complete,rows};
+}
 const $=id=>document.getElementById(id);
 export function setupBolao(){
   const budgetInput=$("bolao-budget");
@@ -86,34 +144,41 @@ export function setupBolao(){
   sizePick.innerHTML=sizeList.map(n=>`<option value="${n}">${n} dezenas</option>`).join("");
   function settings(){
     const budget=parseBRL(budgetInput.value),price=REFERENCE_PRICE,fields=FIELDS;
-    budgetInput.setAttribute("aria-invalid",String(budgetInput.value.trim()!==""&&budget===null));
-    return {budget,price,fields,valid:validCents(budget)};
+    const valid=validCents(budget)&&budget<=MAX_BUDGET_CENTS;
+    budgetInput.setAttribute("aria-invalid",String(budgetInput.value.trim()!==""&&!valid));
+    return {budget,price,fields,valid};
   }
-  const LIMIT=1000;
+  const optionsRoot=$("bolao-options");
+  let model=null,modelKey=null,page=0,sizeFilter="all",printing=false;
   function summary(budget,price,valid){
     const q=valid?Math.floor(budget/price):null;
     const metric=(label,value)=>`<div class="metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div></div>`;
     $("bolao-simple").innerHTML=metric("Jogos simples possíveis",q===null?"—":fmt(q))+
-      metric("Total gasto",q===null?"—":money(q*price))+metric("Sobra",q===null?"—":money(budget-q*price));
+      metric("Total gasto",q===null?"—":money(q*price))+metric("Sobra",q===null?"—":money(budget-q*price))+
+      metric("Volantes simples estimados",q===null?"—":fmt(Math.ceil(q/FIELDS)));
   }
-  function options(budget,price,fields,valid){
-    const units=valid?Math.floor(budget/price):0;
-    if(!units){$("bolao-options").innerHTML='<p class="empty">Digite a partir de R$ 6,00 para ver as combinações.</p>';return;}
-    if(units>100000){$("bolao-options").innerHTML='<p class="empty">Digite um valor de até R$ 600.000,00.</p>';return;}
-    const sizes=sizeList.filter(n=>combinations(n,6)<=units);
-    const total=countCombos(units,sizes.at(-1));
-    const rows=[];
-    all:for(const max of sizes){
-      for(const mix of mixes(units,max)){
-        const q=Object.fromEntries(mix);
-        const bets=mix.reduce((t,[,v])=>t+v,0),forms=mix.reduce((t,[,v])=>t+Math.ceil(v/fields),0);
-        rows.push(`<tr><td class="num">${rows.length+1}</td>${sizes.map(n=>`<td class="num">${q[n]?fmt(q[n]):"–"}</td>`).join("")}<td class="num">${fmt(bets)}</td><td class="num">${fmt(forms)}</td></tr>`);
-        if(rows.length===LIMIT)break all;
-      }
+  function options(budget,price,fields,valid,force=false){
+    const newKey=valid?String(budget)+":"+price+":"+fields:"invalid:"+budgetInput.value.trim();
+    if(modelKey===newKey&&!force)return;
+    if(modelKey!==newKey){modelKey=newKey;page=0;sizeFilter="all";model=valid?buildBudgetScenarios(budget,price,fields):null;}
+    if(!valid){
+      const reason=budget!==null&&budget>MAX_BUDGET_CENTS?"O limite desta calculadora é "+money(MAX_BUDGET_CENTS)+".":budgetInput.value.trim()?"Valor não reconhecido. Use 500.000,00, 500 mil ou meio milhão.":"Informe o valor em caixa.";
+      optionsRoot.innerHTML='<p class="empty">'+reason+'</p>';return;
     }
-    const head=`<p><strong>Bolão de ${money(budget)}</strong> | total gasto ${money(units*price)} | sobra ${money(budget-units*price)} | ${fmt(total)} ${total===1?"combinação":"combinações"}</p>`;
-    const more=total>rows.length?`<p class="note">Valor alto: mostrando as primeiras ${fmt(rows.length)} combinações.</p>`:"";
-    $("bolao-options").innerHTML=head+more+`<div class="table-scroll"><table class="combos"><thead><tr><th class="num">Opção</th>${sizes.map(n=>`<th class="num">Jogos de ${n}</th>`).join("")}<th class="num">Apostas</th><th class="num">Volantes</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    if(!model.units){optionsRoot.innerHTML='<p class="empty">O orçamento é inferior ao preço de uma aposta simples ('+money(price)+').</p>';return;}
+    const {units,sizes,total,complete,rows}=model;
+    const selected=sizeFilter==="all"?rows:rows.filter(r=>r.max===Number(sizeFilter));
+    const lastPage=Math.max(0,Math.ceil(selected.length/PAGE_SIZE)-1);page=Math.max(0,Math.min(page,lastPage));
+    const start=printing?0:page*PAGE_SIZE,end=printing?selected.length:Math.min(selected.length,start+PAGE_SIZE);
+    const visible=selected.slice(start,end);
+    const head='<p><strong>Bolão de '+money(budget)+'</strong> | total gasto '+money(units*price)+' | sobra '+money(budget-units*price)+'</p>';
+    const countLabel=total===null?"Total de composições não calculado para esse orçamento elevado.":total.toLocaleString("pt-BR")+" "+(total===1n?"composição possível":"composições possíveis")+" de quantidades de jogos.";
+    const detail=complete?"Lista completa, paginada.":"Cenários ilustrativos: mostramos opções de todos os tamanhos acessíveis, sem enumerar o universo completo. Use a composição manual para outras quantidades.";
+    const filters='<div class="combo-controls nao-imprime"><div class="field"><label for="combo-max-size">Maior quantidade de dezenas na opção</label><select id="combo-max-size"><option value="all"'+(sizeFilter==="all"?" selected":"")+'>Todos os tamanhos</option>'+sizes.map(n=>'<option value="'+n+'"'+(String(n)===sizeFilter?" selected":"")+'>'+n+' dezenas</option>').join("")+'</select></div></div>';
+    const body=visible.map(r=>'<tr'+(r.max===6?' class="simple-row"':'')+'><td class="num">'+fmt(r.number)+'</td>'+sizes.map(n=>'<td class="num">'+(r.q[n]?fmt(r.q[n]):"–")+'</td>').join("")+'<td class="num">'+fmt(r.bets)+'</td><td class="num">'+fmt(r.forms)+'</td><td class="num">'+money(r.total)+'</td><td class="num">'+money(r.remaining)+'</td></tr>').join("");
+    const table='<div class="table-scroll"><table class="combos"><thead><tr><th class="num">Opção</th>'+sizes.map(n=>'<th class="num">Jogos de '+n+'<small>'+money(combinations(n,6)*price)+'</small></th>').join("")+'<th class="num">Apostas</th><th class="num">Volantes</th><th class="num">Total</th><th class="num">Sobra</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+    const pagination='<div class="combo-page nao-imprime"><small>Mostrando '+fmt(selected.length?start+1:0)+'–'+fmt(end)+' de '+fmt(selected.length)+' opções</small><div><button type="button" data-combo-page="-1"'+(page===0?" disabled":"")+'>Anterior</button> <button type="button" data-combo-page="1"'+(page>=lastPage?" disabled":"")+'>Próxima</button></div></div>';
+    optionsRoot.innerHTML=head+'<p class="note combo-count">'+countLabel+' '+detail+'</p>'+filters+table+pagination;
   }
   function renderPlan(budget,price,fields,valid){
     const p=summarizePlan(plan,price,fields);
@@ -142,6 +207,20 @@ export function setupBolao(){
     else if(!Object.values(plan).some(Boolean))msg.textContent="Adicione quantidades manualmente para conferir a soma do plano.";
   }
   budgetInput.addEventListener("input",render);
+  function refreshOptions(){const {budget,price,fields,valid}=settings();options(budget,price,fields,valid,true);}
+  optionsRoot.addEventListener("change",e=>{
+    if(e.target.id!=="combo-max-size")return;
+    const value=e.target.value;
+    if(value!=="all"&&!model?.sizes.includes(Number(value)))return;
+    sizeFilter=value;page=0;refreshOptions();
+  });
+  optionsRoot.addEventListener("click",e=>{
+    const button=e.target.closest("[data-combo-page]");if(!button)return;
+    page+=Number(button.dataset.comboPage);refreshOptions();
+  });
+  // Imprime a lista completa do filtro ativo, sem manter todas as linhas no DOM.
+  globalThis.window?.addEventListener?.("beforeprint",()=>{printing=true;refreshOptions();});
+  globalThis.window?.addEventListener?.("afterprint",()=>{printing=false;refreshOptions();});
   $("plan-table").addEventListener("click",e=>{
     const b=e.target.closest("[data-plan-remove]");if(!b)return;
     delete plan[Number(b.dataset.planRemove)];msg.textContent="Quantidade removida.";render();
