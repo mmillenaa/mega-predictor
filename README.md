@@ -2,7 +2,7 @@
 
 # Mega Predictor
 
-**Estatística, acaso e um jacaré.**
+**Estatística, acaso e um jacaré da sorte.**
 
 <img src="./assets/readme/jacare-dados.gif" width="680" alt="Jacaré verde em pixel art, de óculos escuros e com trevo de quatro folhas, brincando com números vermelhos, moedas decorativas e um baú." />
 
