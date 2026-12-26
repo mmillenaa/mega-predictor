@@ -6,10 +6,11 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=virada-sem-filtro-v1"></script>
+<script type="module" src="./src/app.mjs?v=registro-v1"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
+<link rel="stylesheet" href="./src/registry.css?v=registro-v1">
 <link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <script type="module" src="./src/mascote.mjs"></script>
 <link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
@@ -112,7 +113,7 @@
 </div>
 </section>
 <section class="pane" id="bolao" role="tabpanel" hidden>
-<div class="page-heading"><div><h2>Bolão Organizer</h2><p>Planeje um orçamento coletivo e confira custos, quantidades, cartelas estimadas e saldos, sem realizar apostas.</p></div></div>
+<div class="page-heading"><div><h2>Bolão Organizer</h2><p>Planeje um orçamento coletivo e confira custos, quantidades, cartelas estimadas e saldos, sem realizar apostas.</p></div><a class="registry-jump nao-imprime" href="#game-registry">Registrar números</a></div>
 <div class="card organizer-form">
 <div class="organizer-inputs"><div class="field organizer-budget"><label for="bolao-budget">Quanto o bolão quer gastar? (R$)</label><input id="bolao-budget" type="text" inputmode="decimal" placeholder="Ex.: 500,00 ou 500 mil" autocomplete="off"></div></div>
 <p class="note">Aposta simples a R$ 6,00 (conferido em 25/12/2026) · 3 quadros por volante. <a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer">Tabela oficial CAIXA</a></p>
@@ -136,6 +137,70 @@
 <div id="plan-table" class="table-scroll"></div>
 <p class="note organizer-plan-notice"><strong>Organização, não registro oficial.</strong> Bolões CAIXA obedecem a regras próprias, inclusive quantidade de cotas, valores mínimos e máximos e limite de apostas no recibo; apostas agrupadas no mesmo bolão oficial devem ter o mesmo número de dezenas. Para a composição manual, a estimativa de volantes soma os grupos de cada tamanho de aposta. Esta ferramenta não emite recibos nem valida a composição para registro. Confirme as regras atuais na fonte oficial.</p>
 </div>
+<section id="game-registry" class="card registry-card nao-imprime" data-game-registry="true" aria-labelledby="registry-title">
+  <h3 id="registry-title">Registrar números</h3>
+  <p class="note">Cole os jogos para conferir a lista, identificar lacunas de numeração, repetições e combinações idênticas às do acervo.</p>
+  <details class="registry-formats">
+    <summary>Ver formatos aceitos</summary>
+    <p class="note">Use seis dezenas distintas de 01 a 60 por jogo. Pode usar jogos numerados, um por linha ou vários numerados na mesma linha. Sem numeração, separe os jogos por linhas.</p>
+    <pre>05 - 10 - 27 - 33 - 37 - 53
+01) 02 - 05 - 08 - 09 - 12 - 44
+02) 06 - 12 - 17 - 42 - 44 - 45
+03=21,24,33,41,48,56.
+O1=09,13,21,32,33,57. 02=05,13,16,17,23,27.
+01: 04 - 16 - 22 - 23 - 31 - 57</pre>
+    <p class="note">O zero inicial pode aparecer como O no número identificador do jogo; as dezenas devem ser numéricas. Os exemplos são apenas formatos, não uma lista para registrar.</p>
+  </details>
+  <div class="field registry-input-field">
+    <label for="registry-input">Lista de jogos</label>
+    <textarea id="registry-input" rows="7" maxlength="240000" spellcheck="false" autocomplete="off" placeholder="Cole aqui os seus jogos…"></textarea>
+  </div>
+  <div class="registry-form-actions"><button class="registry-primary" id="registry-verify" type="button">Verificar jogos</button><button id="registry-clear" type="button">Limpar</button></div>
+  <p class="note" id="registry-session-note" aria-live="polite"></p>
+  <p class="note" id="registry-archive-note" aria-live="polite">Aguardando o acervo histórico.</p>
+  <div id="registry-audit" aria-live="polite" hidden></div>
+  <div id="registry-actions" hidden>
+    <label id="registry-ack-row" class="registry-ack" hidden><input type="checkbox" id="registry-ack"> Conferi os avisos de lacunas ou duplicidades e desejo manter os jogos como foram colados.</label>
+    <p class="note" id="registry-progress-note" aria-live="polite"></p>
+    <button id="registry-start" class="registry-primary" type="button" disabled>Iniciar registro</button>
+    <p class="note">O registro é uma conferência pessoal, não registra apostas na CAIXA. Um jogo inédito no acervo não tem maior chance de ser sorteado.</p>
+  </div>
+</section>
+<section id="registry-focus" class="registry-focus nao-imprime" aria-labelledby="registry-focus-heading" hidden>
+  <div class="registry-focus-inner">
+    <div class="registry-focus-top">
+      <h3 id="registry-focus-heading">Registrar números</h3>
+      <button id="registry-exit" type="button" class="registry-exit">× Sair do modo de registro</button>
+    </div>
+    <div class="registry-focus-progress-line">
+      <progress id="registry-focus-progress" value="0" max="1" aria-label="Jogos registrados"></progress>
+      <span id="registry-focus-progress-text" aria-live="polite"></span>
+    </div>
+    <p class="registry-focus-complete" id="registry-focus-complete" hidden>✓ Todos os jogos foram marcados como registrados.</p>
+    <div id="registry-focus-game">
+      <h4 id="registry-focus-title" aria-live="polite"></h4>
+      <p id="registry-focus-label"></p>
+      <div id="registry-focus-grid" class="registry-focus-grid" aria-label="Seis dezenas do jogo"></div>
+      <div class="registry-focus-actions">
+        <button class="registry-focus-primary" id="registry-focus-mark" type="button" aria-pressed="false">Marcar como registrado</button>
+        <button id="registry-focus-review" type="button">Revisar jogo</button>
+        <div class="registry-focus-nav"><button id="registry-focus-prev" type="button">← Anterior</button><button id="registry-focus-next" type="button">Próximo →</button></div>
+      </div>
+    </div>
+    <div id="registry-focus-review-pane" hidden>
+      <h4 id="registry-review-title"></h4><p id="registry-review-position" aria-live="polite"></p>
+      <div class="registry-review-steps" id="registry-review-steps" aria-label="Progresso da revisão"></div>
+      <div id="registry-review-number" class="registry-review-number" aria-live="polite"></div>
+      <div id="registry-review-sequence" class="registry-review-sequence" aria-label="Selecionar dezena para revisão"></div>
+      <p id="registry-review-complete" class="registry-focus-complete" hidden>✓ Seis dezenas conferidas. Volte ao jogo para marcar o registro.</p>
+      <div class="registry-focus-actions">
+        <button class="registry-focus-primary" id="registry-review-confirm" type="button">Confirmar dezena</button>
+        <div class="registry-focus-nav"><button id="registry-review-prev" type="button">← Voltar</button><button id="registry-review-next" type="button">Próxima dezena →</button></div>
+        <button id="registry-review-return" type="button">Voltar ao jogo</button>
+      </div>
+    </div>
+  </div>
+</section>
 </section>
 
 <section class="pane" id="conspiracao" role="tabpanel" hidden>
@@ -217,7 +282,7 @@
 <p id="responsavel"><strong>Jogo responsável.</strong> A venda de bilhetes lotéricos a menores de idade é proibida, conforme o <a href="https://www.planalto.gov.br/ccivil_03/leis/l8069.htm" target="_blank" rel="noopener noreferrer">ECA, art. 81, VI</a>. Se o jogo estiver causando sofrimento, dificuldades financeiras ou perda de controle, procure apoio profissional, <a href="https://www.jogadoresanonimos.com.br/" target="_blank" rel="noopener noreferrer">Jogadores Anônimos</a> ou o <a href="https://www.gov.br/fazenda/pt-br/composicao/orgaos/secretaria-de-premios-e-apostas/jogo-responsavel" target="_blank" rel="noopener noreferrer">guia de jogo responsável</a>.</p>
 <p><strong>Aviso.</strong> Este projeto tem finalidade exclusivamente documental e educacional. Não realiza apostas, não prevê sorteios e não aumenta a chance de ganhar. A Mega-Sena é uma modalidade lotérica e, no modelo de sorteio uniforme, todas as combinações de seis dezenas têm a mesma probabilidade. O Mega Predictor não é afiliado, patrocinado ou endossado pela Caixa Econômica Federal. O emblema é original e não representa a marca oficial.</p>
 <details id="termos"><summary>Termos de uso</summary><p>Os dados são apresentados para consulta histórica, sem garantia de exatidão ou disponibilidade permanente. Consulte fontes oficiais para verificação. As marcas de terceiros pertencem aos respectivos titulares; a referência à Mega-Sena identifica apenas o tema do acervo.</p></details>
-<details id="privacidade"><summary>Política de privacidade</summary><p>Não há cadastro, publicidade, analytics ou cookies próprios na aplicação. A última cópia dos resultados públicos pode ser armazenada no navegador, sem dados pessoais. A hospedagem no GitHub Pages e as consultas ao GitHub e ao jsDelivr podem envolver registros técnicos e endereços IP, conforme as políticas desses provedores. Não são coletadas identidades de ganhadores; a aplicação consulta apenas informações públicas agregadas. Ao abrir o observatório celeste, o clima é consultado automaticamente pelo serviço Open-Meteo, que recebe os parâmetros públicos da localidade e período, além de dados técnicos da conexão. Não transmitimos dezenas pessoais. Links externos possuem políticas próprias.</p></details>
+<details id="privacidade"><summary>Política de privacidade</summary><p>Não há cadastro, publicidade, analytics ou cookies próprios na aplicação. A última cópia dos resultados públicos pode ser armazenada no navegador, sem dados pessoais. A ferramenta Registrar números mantém o texto colado e o progresso na sessão do próprio navegador, sem enviá-los ao servidor; o botão Limpar apaga esse rascunho e o progresso. A hospedagem no GitHub Pages e as consultas ao GitHub e ao jsDelivr podem envolver registros técnicos e endereços IP, conforme as políticas desses provedores. Não são coletadas identidades de ganhadores; a aplicação consulta apenas informações públicas agregadas. Ao abrir o observatório celeste, o clima é consultado automaticamente pelo serviço Open-Meteo, que recebe os parâmetros públicos da localidade e período, além de dados técnicos da conexão. Não transmitimos dezenas pessoais. Links externos possuem políticas próprias.</p></details>
 <details id="lgpd"><summary>Direitos LGPD</summary><p>Antes da publicação pública, preencha a identificação do responsável e o canal de contato para exercício dos direitos previstos na Lei Geral de Proteção de Dados. Esta redação é preliminar e não substitui revisão jurídica.</p><p><strong>Responsável e contato:</strong> a definir pelo titular do projeto.</p></details>
 <details id="proveniencia">
 <summary>Proveniência dos dados</summary>
