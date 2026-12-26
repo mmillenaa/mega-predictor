@@ -50,7 +50,7 @@ export function buildHistoryIndex(rows){
     if(nums.length!==6||nums.some(n=>!Number.isInteger(n)||n<1||n>60)||new Set(nums).size!==6)continue;
     const key=combinationKey(nums);
     if(!index.has(key))index.set(key,[]);
-    index.get(key).push({contest:r[0],date:r[1]});
+    index.get(key).push({contest:r[0],date:r[1],nums});
   }
   for(const matches of index.values())matches.sort((a,b)=>b.contest-a.contest);
   return index;

@@ -38,14 +38,18 @@ test("distingue combinação duplicada, numeração repetida, lacuna e coincidê
  const a=auditRegistry(parseRegistryText("01: 53 37 33 27 10 05\n03: 05 10 27 33 37 53\n03: 02 05 08 09 12 45"),buildHistoryIndex(historical));
  assert.equal(a.invalid,0);assert.equal(a.duplicates,1);assert.equal(a.duplicateIds,1);assert.equal(a.gapCount,1);
  assert.equal(a.games[1].duplicateOf,0);assert.equal(a.games[2].duplicateIdOf,1);
- assert.deepEqual(a.games[0].matches,[{contest:3,date:"1996-03-25"},{contest:1,date:"1996-03-11"}]);
+ assert.deepEqual(a.games[0].matches,[{contest:3,date:"1996-03-25",nums:[5,10,27,33,37,53]},{contest:1,date:"1996-03-11",nums:[5,10,27,33,37,53]}]);
  assert.equal(a.historical,2);assert.equal(a.novel,1);assert.deepEqual(a.games[2].matches,[]);
  assert.deepEqual(a.games[0].nums,[53,37,33,27,10,5]); // não muda a ordem colada
  assert.deepEqual(a.games[0].differences,[5,17,6,4,16]);
  assert.equal(combinationKey([5,10,27,33,37,53]),combinationKey([53,37,33,27,10,5]));
  assert.match(auditMarkup(a),/Concurso 3 · 25\/03\/1996/);
  assert.match(auditMarkup(a),/Jogo inédito no acervo/);
- assert.match(auditMarkup(a),/Numeração ausente: 02/);
+ assert.match(auditMarkup(a),/Repetição integral/);
+ assert.match(auditMarkup(a),/Concurso 3 · 25\/03\/1996<\/span><strong class="registry-history-numbers">05 10 27 33 37 53<\/strong>/);
+ assert.match(auditMarkup(a),/Concurso 1 · 11\/03\/1996<\/span><strong class="registry-history-numbers">05 10 27 33 37 53<\/strong>/);
+ assert.match(auditMarkup(a),/class="registry-audit-numbers">53 37 33 27 10 05<\/span>/);
+ assert.doesNotMatch(auditMarkup(a),/registry-warning|Numeração ausente|Duplicado de|Intervalos entre dezenas|Diferenças entre dezenas/);
 });
 test("auditoria sem acervo não afirma ineditismo e lacunas muito grandes são compactadas",()=>{
  const a=auditRegistry(parseRegistryText("999999: 01 02 03 04 05 06"),null);
@@ -107,11 +111,11 @@ test("interface permite revisar seis dezenas, avançar, voltar, marcar e retomar
  assert.equal(restoreRegistry(storage).draft,"");
  assert.deepEqual(restoreRegistry(storage).done,[]);
 });
-test("avisos exigem confirmação; entradas inválidas impedem início; alteração de lote não reaproveita progresso",()=>{
+test("auditoria histórica não exige confirmação de lacunas/duplicados locais; entradas inválidas impedem início; lote novo não reaproveita progresso",()=>{
  const {get,mount,click}=fixture();const panel=mount();panel.updateArchive(historical);
  get("registry-input").value="01: 05 10 27 33 37 53\n03: 53 37 33 27 10 05";
- get("registry-input").handlers.input();click("registry-verify");assert.equal(get("registry-start").disabled,true);
- get("registry-ack").checked=true;get("registry-ack").handlers.change();assert.equal(get("registry-start").disabled,false);
+ get("registry-input").handlers.input();click("registry-verify");assert.equal(get("registry-start").disabled,false);
+ assert.doesNotMatch(get("registry-audit").innerHTML,/Numeração ausente|Duplicado de|Intervalos entre dezenas/);
  click("registry-start");click("registry-focus-mark");click("registry-exit");
  get("registry-input").value="01: 01 01 02 03 04 05";get("registry-input").handlers.input();click("registry-verify");
  assert.equal(get("registry-start").disabled,true);
@@ -123,6 +127,7 @@ test("seção e modo de foco estão dentro do Bolão; não há substituição do
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const bolao=html.split('id="bolao"')[1].split('id="conspiracao"')[0];
  for(const id of ["bolao-budget","bolao-options","plan-table","game-registry","registry-focus","registry-input","registry-review-number"])assert.ok(bolao.includes('id="'+id+'"'));
+ assert.doesNotMatch(bolao,/id="registry-ack/);
  assert.match(html,/<header class="wrap masthead">/);assert.match(html,/<footer class="site-footer">/);
  const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
  assert.match(app,/gameRegistry\?\.updateArchive\(rows\)/);

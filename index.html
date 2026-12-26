@@ -6,11 +6,11 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=registro-v1"></script>
+<script type="module" src="./src/app.mjs?v=registro-auditoria-v2"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
-<link rel="stylesheet" href="./src/registry.css?v=registro-v1">
+<link rel="stylesheet" href="./src/registry.css?v=registro-auditoria-v2">
 <link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <script type="module" src="./src/mascote.mjs"></script>
 <link rel="stylesheet" href="./src/print.css?v=pdf-global-v1">
@@ -139,7 +139,7 @@
 </div>
 <section id="game-registry" class="card registry-card nao-imprime" data-game-registry="true" aria-labelledby="registry-title">
   <h3 id="registry-title">Registrar números</h3>
-  <p class="note">Cole os jogos para conferir a lista, identificar lacunas de numeração, repetições e combinações idênticas às do acervo.</p>
+  <p class="note">Cole os jogos para verificar se já foram sorteados integralmente ou se são inéditos no acervo.</p>
   <details class="registry-formats">
     <summary>Ver formatos aceitos</summary>
     <p class="note">Use seis dezenas distintas de 01 a 60 por jogo. Pode usar jogos numerados, um por linha ou vários numerados na mesma linha. Sem numeração, separe os jogos por linhas.</p>
@@ -160,10 +160,8 @@ O1=09,13,21,32,33,57. 02=05,13,16,17,23,27.
   <p class="note" id="registry-archive-note" aria-live="polite">Aguardando o acervo histórico.</p>
   <div id="registry-audit" aria-live="polite" hidden></div>
   <div id="registry-actions" hidden>
-    <label id="registry-ack-row" class="registry-ack" hidden><input type="checkbox" id="registry-ack"> Conferi os avisos de lacunas ou duplicidades e desejo manter os jogos como foram colados.</label>
     <p class="note" id="registry-progress-note" aria-live="polite"></p>
     <button id="registry-start" class="registry-primary" type="button" disabled>Iniciar registro</button>
-    <p class="note">O registro é uma conferência pessoal, não registra apostas na CAIXA. Um jogo inédito no acervo não tem maior chance de ser sorteado.</p>
   </div>
 </section>
 <section id="registry-focus" class="registry-focus nao-imprime" aria-labelledby="registry-focus-heading" hidden>

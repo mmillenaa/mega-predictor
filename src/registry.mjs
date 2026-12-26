@@ -1,16 +1,16 @@
-import {parseRegistryText,buildHistoryIndex,auditRegistry,MAX_REGISTRY_TEXT} from "./registry-model.mjs";
+import {parseRegistryText,buildHistoryIndex,auditRegistry,MAX_REGISTRY_TEXT} from "./registry-model.mjs?v=auditoria-v2";
 const fmt=n=>Number(n).toLocaleString("pt-BR");
 const pad=n=>String(n).padStart(2,"0");
 const date=s=>String(s).split("-").reverse().join("/");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STORAGE_KEY="mega-predictor-registry-v1",PER_PAGE=12;
-const blank=()=>({draft:"",verifiedText:null,ack:false,index:0,done:[],review:{}});
+const blank=()=>({draft:"",verifiedText:null,index:0,done:[],review:{}});
 export function restoreRegistry(storage){
   try{
     const data=JSON.parse(storage?.getItem(STORAGE_KEY)||"null");
     if(!data||typeof data.draft!=="string"||data.draft.length>MAX_REGISTRY_TEXT)return blank();
     return {draft:data.draft,verifiedText:typeof data.verifiedText==="string"&&data.verifiedText.length<=MAX_REGISTRY_TEXT?data.verifiedText:null,
-      ack:data.ack===true,index:Number.isInteger(data.index)&&data.index>=0?data.index:0,
+      index:Number.isInteger(data.index)&&data.index>=0?data.index:0,
       done:Array.isArray(data.done)?[...new Set(data.done.filter(n=>Number.isInteger(n)&&n>=0))]:[],
       review:data.review&&typeof data.review==="object"&&!Array.isArray(data.review)?data.review:{}};
   }catch{return blank();}
@@ -19,43 +19,29 @@ function gameName(game){
   if(game.id!==null)return "Jogo "+pad(game.id);
   return game.label===null?"Jogo "+pad(game.index+1):"Entrada "+pad(game.index+1);
 }
-const metric=(label,n)=>'<div><span>'+label+'</span><strong>'+n+'</strong></div>';
-function gapLabel(g){return g.from===g.to?pad(g.from):pad(g.from)+"–"+pad(g.to);}
-function statuses(game,audit){
-  let out="";
-  if(game.errors.length)out+='<div class="registry-bad">'+game.errors.map(esc).join(" ")+'</div>';
-  if(game.duplicateOf!==null)out+='<span class="registry-badge warn">Duplicado de '+esc(gameName(audit.games[game.duplicateOf]))+' (entrada '+(game.duplicateOf+1)+')</span>';
-  if(game.duplicateIdOf!==null)out+='<span class="registry-badge warn">Numeração repetida (entrada '+(game.duplicateIdOf+1)+')</span>';
-  if(game.key){
-    if(game.matches===null)out+='<span class="registry-badge neutral">Histórico indisponível</span>';
-    else if(!game.matches.length)out+='<span class="registry-badge good">Jogo inédito no acervo</span>';
-    else out+='<span class="registry-badge warn">Coincidência exata</span><div class="registry-matches">'+game.matches.map(m=>"Concurso "+esc(m.contest)+" · "+esc(date(m.date))).join("<br>")+'</div>';
-  }
-  return out;
+function historyStatus(game){
+  if(!game.key)return '<span class="registry-audit-status invalid">Entrada inválida</span>';
+  if(game.matches===null)return '<span class="registry-audit-status neutral">Histórico indisponível</span>';
+  if(!game.matches.length)return '<span class="registry-audit-status good">Jogo inédito no acervo</span>';
+  return '<span class="registry-audit-status exact">Repetição integral</span>';
+}
+function historyDetail(game){
+  if(!game.key)return '<div class="registry-bad">Linha '+game.line+' · '+game.errors.map(esc).join(" ")+'</div>';
+  if(!game.matches?.length)return "";
+  return '<div class="registry-matches">'+game.matches.map(m=>'<div class="registry-history-entry"><span>Concurso '+esc(m.contest)+' · '+esc(date(m.date))+'</span><strong class="registry-history-numbers">'+m.nums.map(pad).join(" ")+'</strong></div>').join("")+'</div>';
 }
 export function auditMarkup(audit,done=[],page=0){
   if(audit.fatal)return '<p class="registry-bad">'+esc(audit.fatal)+'</p>';
   if(!audit.games.length)return '<p class="empty">Cole pelo menos um jogo para verificar.</p>';
   const max=Math.max(0,Math.ceil(audit.games.length/PER_PAGE)-1);
   const p=Math.max(0,Math.min(max,page)),from=p*PER_PAGE,to=Math.min(from+PER_PAGE,audit.games.length);
-  const warnings=[];
-  if(audit.gapCount)warnings.push("Numeração ausente: "+audit.gaps.map(gapLabel).join(", ")+".");
-  if(audit.duplicateIds)warnings.push(fmt(audit.duplicateIds)+" número(s) de jogo repetido(s).");
-  if(audit.duplicates)warnings.push(fmt(audit.duplicates)+" combinação(ões) duplicada(s) no lote.");
-  if(audit.mixed)warnings.push("Há jogos com e sem numeração. As lacunas são calculadas somente pelos rótulos fornecidos.");
-  if(audit.invalid)warnings.push("Corrija "+fmt(audit.invalid)+" entrada(s) inválida(s) antes de iniciar.");
-  const summaries=metric("Jogos lidos",fmt(audit.games.length))+metric("Lacunas",fmt(audit.gapCount))+
-    metric("Duplicados",fmt(audit.duplicates))+metric("Inválidos",fmt(audit.invalid))+
-    metric("Coincidências exatas",audit.historyReady?fmt(audit.historical):"—")+metric("Inéditos no acervo",audit.historyReady?fmt(audit.novel):"—");
+  const summary=fmt(audit.games.length)+' jogos · '+(audit.historyReady?fmt(audit.novel)+' inéditos · '+fmt(audit.historical)+' com repetição integral':"Histórico indisponível")+(audit.invalid?' · '+fmt(audit.invalid)+' entradas inválidas':"");
   const list=audit.games.slice(from,to).map(g=>{
-    const title=gameName(g)+(done.includes(g.index)?" · registrado":"");
-    const nums=g.key?g.nums.map(n=>'<span>'+pad(n)+'</span>').join(""):esc(g.raw||"(sem dezenas)");
-    return '<article class="registry-audit-row"><div class="registry-audit-label"><strong>'+esc(title)+'</strong><small>Entrada '+(g.index+1)+' · linha '+g.line+'</small></div><div><div class="registry-audit-numbers">'+nums+'</div>'+statuses(g,audit)+
-      (g.differences.length?'<details class="registry-gaps"><summary>Intervalos entre dezenas</summary><p>Diferenças entre dezenas vizinhas em ordem crescente: '+g.differences.join(" · ")+'</p></details>':"")+'</div></article>';
+    const title=gameName(g)+(done.includes(g.index)?" ✓":"");
+    const nums=g.key?g.nums.map(pad).join(" "):esc(g.raw||"(sem dezenas)");
+    return '<article class="registry-audit-row"><div class="registry-audit-line"><strong class="registry-audit-label">'+esc(title)+'</strong><span class="registry-audit-numbers">'+nums+'</span>'+historyStatus(g)+'</div>'+historyDetail(g)+'</article>';
   }).join("");
-  return '<h4>Conferência dos jogos</h4><div class="registry-summary">'+summaries+'</div>'+
-    (warnings.length?'<div class="registry-warning" role="status">'+warnings.map(w=>'<p>'+esc(w)+'</p>').join("")+'</div>':"")+
-    '<div class="registry-audit-list">'+list+'</div>'+
+  return '<h4>Conferência dos jogos</h4><p class="registry-summary">'+summary+'</p><div class="registry-audit-list">'+list+'</div>'+
     (max?'<div class="registry-pagination"><span>'+fmt(from+1)+'–'+fmt(to)+' de '+fmt(audit.games.length)+'</span><div><button type="button" data-reg-page="-1" '+(p===0?"disabled":"")+'>Anterior</button> <button type="button" data-reg-page="1" '+(p===max?"disabled":"")+'>Próxima</button></div></div>':"");
 }
 
@@ -63,9 +49,9 @@ export function setupGameRegistry(root,focus,bolao,{get=id=>document.getElementB
   if(!root?.dataset?.gameRegistry||!focus||!bolao)return null;
   if(storage===undefined){try{storage=globalThis.sessionStorage;}catch{}}
   let state=restoreRegistry(storage),archive=null,index=null,audit=null,dirty=true,page=0,mode="edit",reviewPos=0;
-  const text=get("registry-input"),auditRoot=get("registry-audit"),ack=get("registry-ack"),start=get("registry-start");
+  const text=get("registry-input"),auditRoot=get("registry-audit"),start=get("registry-start");
   const sessionNote=get("registry-session-note"),archiveNote=get("registry-archive-note");
-  if(!text||!auditRoot||!ack||!start)return null;
+  if(!text||!auditRoot||!start)return null;
   text.value=state.draft;
   function save(){
     try{if(!storage)throw Error("storage");storage.setItem(STORAGE_KEY,JSON.stringify(state));sessionNote.textContent="Rascunho e progresso mantidos apenas nesta sessão do navegador. Limpar apaga ambos.";}
@@ -81,14 +67,12 @@ export function setupGameRegistry(root,focus,bolao,{get=id=>document.getElementB
     if(state.verifiedText===null||state.draft!==state.verifiedText){dirty=true;audit=null;return;}
     dirty=false;audit=auditRegistry(parseRegistryText(state.verifiedText),index);sanitize();
   }
-  function canStart(){return !dirty&&audit&&!audit.fatal&&audit.games.length>0&&!audit.invalid&&(!audit.warning||state.ack);}
+  function canStart(){return !dirty&&audit&&!audit.fatal&&audit.games.length>0&&!audit.invalid;}
   function renderAudit(){
     auditRoot.hidden=dirty;
     get("registry-actions").hidden=dirty;
     if(dirty){auditRoot.innerHTML="";return;}
     auditRoot.innerHTML=auditMarkup(audit,state.done,page);
-    get("registry-ack-row").hidden=!audit.warning;
-    ack.checked=state.ack;
     start.disabled=!canStart();
     start.textContent=state.done.length?"Retomar registro":"Iniciar registro";
     get("registry-progress-note").textContent=state.done.length?fmt(state.done.length)+" de "+fmt(audit.games.length)+" jogos registrados nesta sessão.":"";
@@ -96,12 +80,12 @@ export function setupGameRegistry(root,focus,bolao,{get=id=>document.getElementB
   function updateArchive(rows){
     if(archive===rows)return;
     archive=rows;index=rows?.length?buildHistoryIndex(rows):null;
-    archiveNote.textContent=rows?.length?"Conferência com todo o acervo carregado: "+fmt(rows.length)+" concursos, até "+date(rows.at(-1)[1])+". O resultado é limitado à base disponível.":"Acervo histórico ainda indisponível. Nenhum jogo será classificado como inédito sem consulta.";
+    archiveNote.textContent=rows?.length?"Acervo consultado: "+fmt(rows.length)+" concursos, até "+date(rows.at(-1)[1])+".":"Acervo histórico ainda indisponível. Nenhum jogo será classificado como inédito sem consulta.";
     if(state.verifiedText!==null){recalc();renderAudit();if(mode!=="edit")renderFocus();}
   }
   function verify(){
     const next=text.value;
-    if(next!==state.verifiedText){state.done=[];state.review={};state.index=0;state.ack=false;}
+    if(next!==state.verifiedText){state.done=[];state.review={};state.index=0;}
     state.draft=next;state.verifiedText=next;page=0;
     recalc();renderAudit();save();
   }
@@ -163,7 +147,6 @@ export function setupGameRegistry(root,focus,bolao,{get=id=>document.getElementB
   text.addEventListener("input",markDirty);
   get("registry-verify").addEventListener("click",verify);
   get("registry-clear").addEventListener("click",()=>{if((state.draft||state.done.length)&&!confirmClear())return;state=blank();text.value="";audit=null;dirty=true;page=0;renderAudit();save();text.focus?.();});
-  ack.addEventListener("change",()=>{state.ack=ack.checked;renderAudit();save();});
   start.addEventListener("click",enter);
   auditRoot.addEventListener("click",event=>{const b=event.target.closest("[data-reg-page]");if(!b)return;page+=Number(b.dataset.regPage);page=Math.max(0,Math.min(Math.ceil(audit.games.length/PER_PAGE)-1,page));renderAudit();});
   get("registry-exit").addEventListener("click",()=>exit());
