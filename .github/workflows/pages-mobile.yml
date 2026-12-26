@@ -6,7 +6,7 @@ on:
     - cron: "13,43 * * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -24,12 +24,30 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.test.mjs
+      - name: Sincronizar ordens com a CAIXA
+        env:
+          ORDER_VERIFY_BATCH: "3"
+        run: |
+          if ! node scripts/sync-draw-orders.mjs; then
+            echo "::warning::CAIXA indisponível ou resposta inválida; mantendo a última base versionada."
+          fi
+          if ! git diff --quiet -- dados/draw-orders.jsonl; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dados/draw-orders.jsonl
+            git commit -m "Atualizar ordens de extração da CAIXA"
+            if ! git push origin HEAD:main; then
+              echo "::warning::Não foi possível persistir a atualização na main; nova tentativa na próxima execução."
+            fi
+          fi
       - uses: actions/configure-pages@v5
       - name: Preparar site e validar a base de contingência
         run: |
           mkdir -p _site/dados
           cp index.html _site/
           cp -R src assets _site/
+          cp dados/draw-orders.jsonl _site/dados/
+          node --input-type=module -e 'import {parseOrderArchive} from "./src/order-data.mjs"; import {readFileSync} from "node:fs"; console.log("Ordens:",parseOrderArchive(readFileSync("_site/dados/draw-orders.jsonl","utf8")).size)'
           curl -fL --retry 3 --connect-timeout 15 --max-time 90 \
             https://raw.githubusercontent.com/mneves75/megasena-analyser-webapp/main/data/draws.jsonl \
             -o _site/dados/draws.jsonl

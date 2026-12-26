@@ -2,6 +2,9 @@ import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2"
 import {renderHistoryViews} from "./rankings.mjs?v=fases-20261225";
 import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
 import {edition,count,byYear} from "./data.mjs";
+import {matchesCalendarDate,initTemporalFilter} from "./calendar-filter.mjs";
+import {fetchOrderArchive} from "./order-data.mjs";
+import {renderDrawOrder} from "./extraction-order.mjs";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
 import {renderPatternLab} from "./pattern-lab.mjs?v=monte-carlo-v2";
 import {renderPatternCalculator} from "./pattern-calculator.mjs?v=forecaster-v2";
@@ -11,7 +14,8 @@ import {renderPersistence} from "./persistence.mjs?v=trajetoria-v1";
 import {renderPersonalHistory} from "./personal-lab.mjs?v=persistencia-alinhamento-v1";
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
-let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null;
+let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null,orders=new Map(),orderStatus="Consultando a base de ordem…";
+let resultCalendar,viradaCalendar;
 const fmt=n=>n===null?"—":Number(n).toLocaleString("pt-BR");
 const date=s=>s.split("-").reverse().join("/");
 const pad=n=>String(n).padStart(2,"0");
@@ -28,8 +32,8 @@ function resultTable(data,id,virada=false){
   $(id).innerHTML='<table><thead><tr>'+(virada?'<th>Edição</th>':'')+'<th>Concurso</th><th>Data</th><th>Dezenas sorteadas</th><th class="num">Sena</th><th class="num">Quina</th><th class="num">Quadra</th></tr></thead><tbody>'+data.map(r=>'<tr>'+(virada?'<td>'+edition(r)+'</td>':'')+'<td><strong>'+r[0]+'</strong>'+(!virada&&edition(r)?'<span class="tag">Virada</span>':'')+'</td><td>'+date(r[1])+'</td><td><div class="balls">'+r.slice(2,8).map(n=>'<span class="ball">'+pad(n)+'</span>').join("")+'</div></td>'+[8,9,10].map(i=>'<td class="num">'+fmt(r[i])+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
 }
 function filterRows(){
-  const q=$("query").value.trim(),y=$("year").value,k=$("kind").value;
-  return activeRows.filter(r=>(y==="all"||r[1].startsWith(y))&&(k==="all"||(k==="virada"?edition(r)!==null:edition(r)===null))&&(!q||String(r[0]).includes(q)||r[1].includes(q)||date(r[1]).includes(q))).slice().reverse();
+  const q=$("query").value.trim(),k=$("kind").value;
+  return activeRows.filter(r=>matchesCalendarDate(r,resultCalendar?.selection())&&(k==="all"||(k==="virada"?edition(r)!==null:edition(r)===null))&&(!q||String(r[0]).includes(q)||r[1].includes(q)||date(r[1]).includes(q))).slice().reverse();
 }
 function pageTable(){
   const per=Number($("page-size").value)||20,max=Math.max(0,Math.ceil(filtered.length/per)-1);
@@ -40,7 +44,7 @@ function pageTable(){
   $("prev").disabled=page<=0;$("next").disabled=page>=max;$("export-results").disabled=!filtered.length;
 }
 function renderResults(){filtered=filterRows();summary(filtered,"result-metrics");pageTable()}
-function viradaRows(){return activeRows.filter(r=>edition(r)!==null).slice().reverse()}
+function viradaRows(){return activeRows.filter(r=>edition(r)!==null&&matchesCalendarDate(r,viradaCalendar?.selection())).slice().reverse()}
 function renderVirada(){const v=viradaRows();summary(v,"virada-metrics");resultTable(v,"virada-table",true);$("export-virada").disabled=!v.length}
 function barChart(data,field,label){
   if(!data.length)return '<p class="empty">Aguardando dados.</p>';
@@ -97,6 +101,8 @@ function renderEraComparison(){
   root.innerHTML='<table class="era-comparison-table"><thead><tr><th scope="col">Fase histórica</th><th scope="col" class="num">Concursos</th><th scope="col" class="num">Distância 1</th><th scope="col" class="num">Distância 2</th><th scope="col" class="num">Distância 3</th><th scope="col" class="num">Com repetição</th></tr></thead><tbody>'+compareEras(activeRows).filter(e=>e.count).map(e=>'<tr><th scope="row"><button type="button" class="era-table-link" data-era-apply="'+e.era+'">'+PERIOD_LABELS[e.era]+'</button><small class="era-count">'+date(e.first[1])+" – "+date(e.last[1])+'</small></th><td class="num">'+fmt(e.count)+'</td><td class="num">'+cell(e.gapDraws[1],e.count)+'</td><td class="num">'+cell(e.gapDraws[2],e.count)+'</td><td class="num">'+cell(e.gapDraws[3],e.count)+'</td><td class="num">'+cell(e.repeated,e.comparisons)+'</td></tr>').join("")+'</tbody></table><p class="note">Distâncias 1, 2 e 3: concursos com pelo menos um par cuja diferença numérica é exatamente a indicada. Um concurso pode aparecer em mais de uma coluna. Com repetição: ao menos uma dezena comum a dois concursos imediatamente consecutivos dentro da mesma fase; não atravessa lacunas nem marcos históricos.</p>';
 }
 function refreshPatternLab(){
+  const orderRoot=$("p-order");
+  if(orderRoot?.dataset?.drawOrder&&!$("conspiracao").hidden)renderDrawOrder(orderRoot,activeRows,orders,$("coincidence-scope").value,orderStatus);
   const root=$("pattern-lab");
   if(root?.dataset?.patternLab&&!$("conspiracao").hidden)renderPatternLab(root,activeRows,$("coincidence-scope").value);
   const calculator=$("p-calculator");
@@ -117,9 +123,8 @@ function render(){
   renderEraSelection(settings);
   $("archive-span").textContent=rows.length?"Acervo da Mega-Sena desde 11/03/1996 · Cobertura recebida: "+spanText(rows):"Acervo histórico da Mega-Sena desde 11/03/1996.";
   $("period-summary").textContent=rows.length?periodLabel(settings)+" · "+fmt(activeRows.length)+" de "+fmt(rows.length)+" concursos"+(activeRows.length?" · "+spanText(activeRows):" · Nenhum concurso nesta seleção."):"Aguardando dados.";
-  const old=$("year").value,years=yearsInArchive(activeRows).reverse();
-  $("year").innerHTML='<option value="all">Todos os anos do recorte</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
-  $("year").value=years.includes(old)?old:"all";
+  resultCalendar?.syncYears(yearsInArchive(activeRows).reverse());
+  viradaCalendar?.syncYears(yearsInArchive(activeRows.filter(r=>edition(r)!==null)).reverse());
   renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();refreshPatternLab();
 }
 function changePeriod(changed){
@@ -132,7 +137,7 @@ function changePeriod(changed){
 }
 function selectEra(era){
   $("period-start").value="";$("period-end").value="";$("period-era").value=era;$("period-mode").value="only";
-  $("year").value="all";page=0;render();
+  page=0;render();
 }
 async function refresh(){
   if(loading)return;
@@ -141,7 +146,12 @@ async function refresh(){
   try{
     let storage,source;
     try{storage=globalThis.localStorage;}catch{}
+    const orderTask=fetchOrderArchive({signal:ac.signal}).then(nextOrders=>{
+      if(nextOrders.size<orders.size)throw Error("Arquivo de ordem menor que o anterior.");
+      orders=nextOrders;orderStatus="";
+    }).catch(err=>{orderStatus=orders.size?"Mantida a última base de ordem da sessão":"Base de ordem temporariamente indisponível";console.warn("Falha na consulta da ordem:",err.message);});
     const next=await fetchResilient({signal:ac.signal,storage,minContest:rows.at(-1)?.[0]||0,onSource:s=>source=s});const prevCount=rows.length;
+    await orderTask;
     // Rejeita regressão da série e alterações conflitantes silenciosas.
     if(rows.length&&next.length<rows.length)throw new Error("A fonte retornou menos concursos que a última consulta bem-sucedida.");
     rows=next;if(!source.cached)lastSuccess=new Date();
@@ -181,9 +191,12 @@ for(const id of ["period-start","period-end","period-era","period-mode"])$(id).a
 $("period-reset").addEventListener("click",()=>selectEra("all"));
 initHistoricalTimeline();
 
+resultCalendar=initTemporalFilter("result",$,()=>{page=0;renderResults();});
+viradaCalendar=initTemporalFilter("virada",$,()=>renderVirada());
+$("virada-reset")?.addEventListener("click",()=>{viradaCalendar?.reset();renderVirada();});
 $("query").addEventListener("input",()=>{page=0;renderResults()});
-for(const id of ["year","kind"])$(id).addEventListener("change",()=>{page=0;renderResults()});
-$("reset").addEventListener("click",()=>{$("query").value="";$("year").value="all";$("kind").value="all";page=0;renderResults()});
+$("kind").addEventListener("change",()=>{page=0;renderResults()});
+$("reset").addEventListener("click",()=>{$("query").value="";$("kind").value="all";resultCalendar?.reset();page=0;renderResults()});
 $("page-size").addEventListener("change",()=>{page=0;pageTable()});
 $("prev").addEventListener("click",()=>{page--;pageTable()});
 $("next").addEventListener("click",()=>{page++;pageTable()});
@@ -193,7 +206,7 @@ $("export-virada").addEventListener("click",()=>csv(viradaRows(),"mega_da_virada
 
 setupBolao();
 render();
-if($("pattern-lab")?.dataset?.patternLab)$("coincidence-scope").addEventListener("change",()=>{refreshPatternLab();renderLunar(activeRows);});
+if($("pattern-lab")?.dataset?.patternLab||$("p-order")?.dataset?.drawOrder)$("coincidence-scope").addEventListener("change",()=>{refreshPatternLab();renderLunar(activeRows);});
 refresh();
 const period=15*60*1000;
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);

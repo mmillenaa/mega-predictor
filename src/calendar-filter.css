@@ -1,0 +1,16 @@
+.calendar-filter{flex:1 0 100%;display:flex;flex-direction:column;gap:9px;min-width:0;padding-top:12px;border-top:1px solid var(--line)}
+.calendar-filter .control-label{font-size:12px;color:var(--muted)}
+.calendar-modes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.calendar-modes button{padding:7px 11px;font-size:13px;white-space:nowrap}
+.calendar-modes button[aria-pressed="true"]{background:var(--green);color:var(--white);border-color:var(--green);font-weight:700}
+.calendar-modes button[aria-pressed="true"]:hover{background:var(--green2);color:var(--white)}
+.calendar-fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.calendar-fields[hidden]{display:none}
+.calendar-fields .field{min-width:135px}
+.calendar-fields input[type=date]{min-width:145px}
+.calendar-help{color:var(--muted);font-size:12px;align-self:center}
+@media(max-width:600px){.calendar-modes{gap:5px}.calendar-modes button{padding:7px 9px;font-size:12px}.calendar-fields{gap:8px}.calendar-fields .field{flex:1;min-width:130px}.calendar-help{flex:1 0 100%}}
+
+.calendar-filter-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.calendar-filter-head button{font-size:12px;padding:6px 10px}
+#virada-calendar{border-top:0;padding-top:0}

@@ -1,0 +1,15 @@
+.extraction-controls{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 12px}
+.extraction-controls .field{flex:1;min-width:180px;max-width:370px}
+.extraction-metrics{margin-top:12px}
+.extraction-metrics .metric-value{font-size:clamp(23px,3vw,34px)}
+.extraction-table{margin:6px 0 14px}
+.extraction-table th,.extraction-table td{padding:9px 11px}
+.extraction-transition th,.extraction-transition td{padding:8px 9px}
+.extraction-diagonal{background:#e7eee0;font-weight:700}
+.extraction-color-label{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.extraction-color-label i{width:14px;height:14px;border:1px solid #7c8979;border-radius:50%;display:inline-block;flex:none}
+.extraction-balls{display:flex;gap:5px;align-items:center}
+.extraction-ball{width:30px;height:30px;border:1px solid #778177;border-radius:50%;display:inline-grid;place-items:center;background:var(--ball-color);color:var(--ball-ink);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.extraction-search{margin:12px 0;max-width:340px}
+.extraction-history .pagination{margin:6px 0}
+@media(max-width:680px){.extraction-controls .field{min-width:135px;max-width:none}.extraction-table th,.extraction-table td{padding:8px}.extraction-ball{width:27px;height:27px}}

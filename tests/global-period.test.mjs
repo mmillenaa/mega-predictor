@@ -25,7 +25,7 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    querySelectorAll(selector){if(selector==="[data-tab]")return tabs;if(selector===".pane")return tabs.map(t=>el(t.id));if(selector==="[data-history-view]")return [line,rank];return [];}
  };
  globalThis.window={scrollTo(){},addEventListener(name,fn){windowEvents[name]=fn;}};
- globalThis.fetch=async()=>({ok:true,text:async()=>source});
+ globalThis.fetch=async url=>({ok:true,text:async()=>String(url).includes("draw-orders.jsonl")?source.split("\n").map(line=>{const r=JSON.parse(line);return JSON.stringify({contestNumber:r.contestNumber,drawDate:r.drawDate,drawOrder:r.numbers,source:"asloterias"});}).join("\n"):source});
  globalThis.setInterval=()=>0;
  try{
    await import("../src/app.mjs");
@@ -65,5 +65,32 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    assert.match(el("pattern-lab").innerHTML,/4 concursos no recorte atual/);
    el("period-reset").handlers.click();
    assert.match(el("period-summary").textContent,/8 de 8 concursos/);
+   el("result-mode-day-month").handlers.click();
+   el("result-month").value="12";el("result-month").handlers.change();
+   el("result-day").value="09";el("result-day").handlers.change();
+   assert.match(el("result-table").innerHTML,/09\/12\/2021/);
+   assert.doesNotMatch(el("result-table").innerHTML,/31\/12\/2009/);
+   assert.match(el("period-summary").textContent,/8 de 8 concursos/);
+   el("reset").handlers.click();
+   assert.match(el("result-table").innerHTML,/31\/12\/2009/);
+   el("result-mode-date").handlers.click();el("result-date").value="2023-08-22";el("result-date").handlers.change();
+   assert.match(el("result-table").innerHTML,/22\/08\/2023/);
+   assert.doesNotMatch(el("result-table").innerHTML,/09\/12\/2021/);
+   el("result-mode-year").handlers.click();el("year").value="2009";el("year").handlers.change();
+   assert.match(el("result-table").innerHTML,/31\/12\/2009/);
+   assert.doesNotMatch(el("result-table").innerHTML,/22\/08\/2023/);
+   el("result-mode-range").handlers.click();el("result-from").value="2019-01-01";el("result-to").value="2021-12-31";el("result-to").handlers.change();
+   assert.match(el("result-table").innerHTML,/09\/12\/2021/);
+   assert.doesNotMatch(el("result-table").innerHTML,/31\/12\/2009/);
+   el("virada-mode-day-month").handlers.click();
+   el("virada-month").value="01";el("virada-month").handlers.change();
+   el("virada-day").value="01";el("virada-day").handlers.change();
+   assert.match(el("virada-table").innerHTML,/Nenhum registro/);
+   el("virada-mode-date").handlers.click();el("virada-date").value="2009-12-31";el("virada-date").handlers.change();
+   assert.match(el("virada-table").innerHTML,/31\/12\/2009/);
+   el("virada-mode-year").handlers.click();el("virada-year").value="2009";el("virada-year").handlers.change();
+   assert.match(el("virada-table").innerHTML,/31\/12\/2009/);
+   el("virada-reset").handlers.click();
+   assert.match(el("virada-table").innerHTML,/31\/12\/2009/);
  }finally{Object.assign(globalThis,old);}
 });
