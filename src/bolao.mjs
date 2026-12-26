@@ -89,7 +89,7 @@ export function setupBolao(){
     budgetInput.setAttribute("aria-invalid",String(budgetInput.value.trim()!==""&&budget===null));
     return {budget,price,fields,valid:validCents(budget)};
   }
-  const LIMIT=30;
+  const LIMIT=1000;
   function summary(budget,price,valid){
     const q=valid?Math.floor(budget/price):null;
     const metric=(label,value)=>`<div class="metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div></div>`;
@@ -100,22 +100,20 @@ export function setupBolao(){
     const units=valid?Math.floor(budget/price):0;
     if(!units){$("bolao-options").innerHTML='<p class="empty">Digite a partir de R$ 6,00 para ver as combinações.</p>';return;}
     if(units>100000){$("bolao-options").innerHTML='<p class="empty">Digite um valor de até R$ 600.000,00.</p>';return;}
-    let html="";
-    for(const max of sizeList){
-      if(combinations(max,6)>units)break;
-      const total=max===6?1:countCombos(units,max)-countCombos(units,max-1);
-      if(!total)continue;
-      const rows=[];
+    const sizes=sizeList.filter(n=>combinations(n,6)<=units);
+    const total=countCombos(units,sizes.at(-1));
+    const rows=[];
+    all:for(const max of sizes){
       for(const mix of mixes(units,max)){
-        const bets=mix.reduce((t,[,q])=>t+q,0),forms=mix.reduce((t,[,q])=>t+Math.ceil(q/fields),0);
-        rows.push(`<tr><td>${mix.map(([n,q])=>`${fmt(q)} ${q===1?"jogo":"jogos"} de ${n}`).join(" + ")}</td><td class="num">${fmt(bets)}</td><td class="num">${fmt(forms)}</td></tr>`);
-        if(rows.length===LIMIT)break;
+        const q=Object.fromEntries(mix);
+        const bets=mix.reduce((t,[,v])=>t+v,0),forms=mix.reduce((t,[,v])=>t+Math.ceil(v/fields),0);
+        rows.push(`<tr><td class="num">${rows.length+1}</td>${sizes.map(n=>`<td class="num">${q[n]?fmt(q[n]):"–"}</td>`).join("")}<td class="num">${fmt(bets)}</td><td class="num">${fmt(forms)}</td></tr>`);
+        if(rows.length===LIMIT)break all;
       }
-      const title=max===6?"Só jogos simples":`Com jogo de ${max} dezenas como maior`;
-      const more=total>rows.length?`<p class="note">Mostrando ${rows.length} de ${fmt(total)}. Use a composição manual para montar outra.</p>`:"";
-      html+=`<details class="combo-group"${max<=8?" open":""}><summary>${title} (${fmt(total)})</summary><div class="table-scroll"><table><thead><tr><th>Combinação</th><th class="num">Apostas</th><th class="num">Volantes</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}</details>`;
     }
-    $("bolao-options").innerHTML=html;
+    const head=`<p><strong>Bolão de ${money(budget)}</strong> | total gasto ${money(units*price)} | sobra ${money(budget-units*price)} | ${fmt(total)} ${total===1?"combinação":"combinações"}</p>`;
+    const more=total>rows.length?`<p class="note">Valor alto: mostrando as primeiras ${fmt(rows.length)} combinações.</p>`:"";
+    $("bolao-options").innerHTML=head+more+`<div class="table-scroll"><table class="combos"><thead><tr><th class="num">Opção</th>${sizes.map(n=>`<th class="num">Jogos de ${n}</th>`).join("")}<th class="num">Apostas</th><th class="num">Volantes</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
   }
   function renderPlan(budget,price,fields,valid){
     const p=summarizePlan(plan,price,fields);

@@ -56,3 +56,10 @@
  .rank-table th,.rank-table td{padding:9px 7px}
 }
 .combo-group{border-top:1px solid var(--line);padding:9px 0}.combo-group summary{cursor:pointer;color:var(--green);font-weight:700}
+.combos th,.combos td{padding:7px 10px}
+@media print{
+body:has(#bolao:not([hidden])) :is(.top-notice,header,footer),#bolao>:not(.combos-card),.nao-imprime{display:none!important}
+.combos-card{border:0!important;padding:0!important}
+.combos th,.combos td{padding:3px 6px!important;font-size:11px!important}
+.combos-card .table-scroll{overflow:visible}
+}
