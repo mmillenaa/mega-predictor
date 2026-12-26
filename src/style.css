@@ -124,4 +124,4 @@
 }
 
 /* Fatos essenciais acima do menu */
-.fatos{margin:10px 0 0;text-align:center;white-space:nowrap;font-size:clamp(11px,3.3vw,14px);color:var(--muted)}
+.fatos{margin:10px 0 0;text-align:left;white-space:nowrap;font-size:clamp(11px,3.3vw,14px);color:var(--muted)}
