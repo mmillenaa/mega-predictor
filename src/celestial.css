@@ -33,3 +33,15 @@
 #sky-status,#sky-weather-status{margin:5px 0}
 @media(max-width:700px){.sky-fields,.sky-atlas{grid-template-columns:1fr}.sky-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.sky-atlas .sky-table{max-height:300px}.sky-bar-row{grid-template-columns:25px minmax(0,1fr) auto}.sky-contest-controls button{flex:1}}
 @media print{#p-sky button,#p-sky .sky-fields,#p-sky .sky-actions,#p-sky .sky-contest-controls{display:none!important}.sky-atlas{grid-template-columns:1fr}.sky-atlas .sky-table{max-height:none;overflow:visible}}
+.sky-reference-head,.sky-nearest{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;padding:10px 12px;background:#f7f9ef;border:1px solid var(--line);border-radius:5px;margin:10px 0}
+.sky-reference-head span{font-size:.85rem;color:var(--muted)}
+.sky-nearest button{padding:5px 8px;font-size:12px}
+#p-sky .sky-number-grid .sky-selected{background:#e7edda;border-radius:4px;padding:4px}
+#p-sky .sky-climate>summary{font-weight:600;cursor:pointer}
+#p-sky .sky-fields input{width:100%;max-width:100%;min-width:0}
+.sky-zodiac-legend{display:grid;grid-template-columns:1fr;gap:5px;padding:5px 0}
+.sky-zodiac-item{display:grid;grid-template-columns:12px minmax(85px,1fr) minmax(100px,1.2fr);gap:6px;align-items:center;font-size:.83rem;border-bottom:1px solid var(--line);padding:4px 0}
+.sky-zodiac-item span{color:var(--muted)}
+.sky-primary-map{align-items:center}
+
+.sky-bar-row>span small{display:block;color:var(--muted,#61756c);font-size:.75rem}

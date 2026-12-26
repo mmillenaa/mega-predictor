@@ -80,7 +80,7 @@ async function eventually(fn){
 }
 function fakePanel(){
   const nodes=new Map();
-  const defaults={"sky-hour":"20","sky-period":"2009","sky-condition":"above-Moon","sky-sort":"rank"};
+  const defaults={"sky-date":"2027-01-01","sky-hour":"11","sky-period":"2009","sky-size":"50","sky-personal":""};
   const root={innerHTML:"",querySelector(sel){
     if(!nodes.has(sel)){
       let html="";
@@ -92,36 +92,30 @@ function fakePanel(){
   const click=(selector,dataset={})=>root.onclick({target:{closest(s){return s===selector?{dataset}:null;}}});
   return {root,nodes,click,get:id=>root.querySelector("#"+id)};
 }
-test("interface: cálculo, consulta diária e horária, filtro e recorte sem dados obsoletos",async()=>{
+test("interface: data única calcula céu e clima, compara seleção pessoal e exclui a própria data",async()=>{
   const oldA=globalThis.Astronomy,oldFetch=globalThis.fetch;
   globalThis.Astronomy=A;
+  let calls=0;
   globalThis.fetch=async url=>{
-    const u=new URL(url),mode=u.searchParams.has("daily")?"daily":"hourly";
-    const fields=u.searchParams.get(mode).split(","),start=u.searchParams.get("start_date");
-    const time=mode==="daily"?["2010-10-23","2010-10-27"]:[start+"T23:00"];
-    return {ok:true,json:async()=>({[mode]:{time,...Object.fromEntries(fields.map(k=>[k,time.map(()=>k==="precipitation_sum"?4:10)]))}})};
+    calls++;const u=new URL(url),fields=u.searchParams.get("hourly").split(","),start=u.searchParams.get("start_date");
+    return {ok:true,json:async()=>({hourly:{time:[start+"T14:00"],...Object.fromEntries(fields.map(k=>[k,[10]]))}})};
   };
   try{
     const p=fakePanel(),rows=[row(1225,"2010-10-23"),row(1226,"2010-10-27")];
     renderCelestial(p.root,rows,"all");
+    await eventually(()=>p.get("sky-status").textContent.includes("configurações comparadas conjuntamente"));
     assert.match(p.get("sky-context").textContent,/2 concursos/);
-    p.click("#sky-calculate");
-    await eventually(()=>p.get("sky-status").textContent.includes("posições calculadas"));
-    assert.match(p.get("sky-snapshot").innerHTML,/sky-chart/);
-    assert.match(p.get("sky-snapshot").innerHTML,/Netuno/);
-    p.click("#sky-weather");
-    await eventually(()=>p.get("sky-weather-status").textContent.includes("2 / 2 concursos"));
-    assert.match(p.get("sky-climate").innerHTML,/Vento máximo/);
-    p.get("sky-condition").value="rain";p.root.onchange({target:{id:"sky-condition"}});
-    assert.match(p.get("sky-analysis").innerHTML,/2 \/ 2/);
-    p.click("#sky-hour-weather");
-    await eventually(()=>p.get("sky-climate").innerHTML.includes("Umidade relativa"));
-    renderCelestial(p.root,rows.slice(1),"all");
+    assert.match(p.get("sky-target").innerHTML,/Roda eclíptica/);
+    assert.match(p.get("sky-analysis").innerHTML,/Amostra de céus próximos/);
+    await eventually(()=>p.get("sky-climate").innerHTML.includes("Umidade"));
+    assert.ok(calls>=1);
+    p.get("sky-personal").value="01 02 03";p.root.oninput({target:{id:"sky-personal"}});
+    assert.match(p.get("sky-analysis").innerHTML,/Suas dezenas nos 2 céus semelhantes/);
+    p.get("sky-date").value="2010-10-27";p.root.onchange({target:{id:"sky-date"}});
+    await eventually(()=>p.get("sky-status").textContent.includes("1 configurações"));
     assert.match(p.get("sky-context").textContent,/1 concursos/);
-    assert.doesNotMatch(p.get("sky-context").textContent,/23\/10\/2010/);
-    assert.match(p.get("sky-analysis").innerHTML,/1 \/ 1/);
+    assert.doesNotMatch(p.get("sky-analysis").innerHTML,/27\/10\/2010/);
     p.get("sky-period").value="paulista";p.root.onchange({target:{id:"sky-period"}});
-    assert.match(p.get("sky-context").textContent,/Nenhum concurso/);
-    assert.equal(p.get("sky-calculate").disabled,true);
+    await eventually(()=>p.get("sky-analysis").innerHTML.includes("Não há concursos anteriores"));
   }finally{globalThis.Astronomy=oldA;globalThis.fetch=oldFetch;}
 });

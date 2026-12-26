@@ -77,3 +77,16 @@ export function filterMatches(model,{overlap="best",group=null,structure=null}={
   if(overlap==="best")return model.best>0?model.matches.filter(m=>m.count===model.best):[];
   return model.matches.filter(m=>m.count===Number(overlap));
 }
+
+// Um subconjunto somente é redundante se um grupo maior o contém e possui
+// exatamente as mesmas ocorrências. Quartetos que reaparecem em outros
+// concursos não desaparecem, mesmo que em um deles haja um quinteto.
+export function splitLargeGroups(model){
+  const exact={values:model.numbers,rows:model.matches.filter(m=>m.count===model.numbers.length).map(m=>m.row),count:model.complete};
+  const groups=model.largeGroups,primary=[],redundant=[];
+  for(const g of groups){
+    const covered=[...groups,exact].some(h=>h.values.length>g.values.length&&h.count===g.count&&g.values.every(n=>h.values.includes(n))&&g.rows.every(r=>h.rows.some(x=>x[0]===r[0])));
+    (covered?redundant:primary).push(g);
+  }
+  return {primary,redundant};
+}

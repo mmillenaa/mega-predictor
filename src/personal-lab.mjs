@@ -1,5 +1,6 @@
-import {parseSelection,selectedHistory,filterMatches} from "./selected-numbers-model.mjs?v=personal-v3";
+import {parseSelection,selectedHistory,filterMatches,splitLargeGroups} from "./selected-numbers-model.mjs?v=holistic-v1";
 import {selectCalculatorRows} from "./pattern-calculator-model.mjs?v=lab-v1";
+import {setSkySelection} from "./celestial-lab.mjs?v=holistic-v1";
 import {setScenarioFixed} from "./scenario-lab.mjs?v=forecaster-v2";
 
 const PAGE_SIZE=20;
@@ -15,7 +16,7 @@ const table=(headers,rows)=>'<div class="table-scroll"><table class="pattern-ran
 function balls(a,hit=[]){return '<span class="pattern-balls">'+a.map(n=>'<span class="pattern-ball'+(hit.includes(n)?" is-hit":"")+'">'+pad(n)+'</span>').join("")+'</span>';}
 const markup=()=>`
   <h3>Seus números na história</h3>
-  <p>Digite ou marque até seis dezenas para encontrar os concursos que mais se aproximam dessa seleção. Veja ocorrências individuais, coincidências de duas a seis dezenas e semelhanças entre configurações no período escolhido no topo do site.</p>
+  <p>Digite ou marque até seis dezenas para consultar correspondências reais no recorte histórico.</p>
   <div class="field personal-input"><label for="personal-numbers">Suas dezenas</label><input id="personal-numbers" type="text" maxlength="60" placeholder="Ex.: 01 09 25 37 43 58" inputmode="text" autocomplete="off"></div>
   <div class="personal-grid-actions"><span class="note" id="personal-count" aria-live="polite">0 de 6 selecionadas</span><button type="button" id="personal-clear">Limpar</button></div>
   <div class="personal-slip" role="group" aria-label="Seleção de dezenas de 01 a 60">${Array.from({length:60},(_,i)=>'<button type="button" data-personal-n="'+(i+1)+'" aria-pressed="false">['+pad(i+1)+']</button>').join("")}</div>
@@ -24,7 +25,7 @@ const markup=()=>`
   <div id="personal-summary"></div>
   <div id="personal-alerts" aria-live="polite"></div>
   <div id="personal-structure"></div>
-  <button type="button" id="personal-transfer" disabled>Usar como dezenas fixas no cenário experimental</button>
+  <div class="personal-actions"><button type="button" id="personal-transfer" disabled>Usar no cenário experimental</button><button type="button" id="personal-sky-transfer" disabled>Comparar nos céus semelhantes</button></div>
   <div id="personal-details"></div>
   <div id="personal-matches"></div>
   <p class="note"><strong>Consulta documental.</strong> A consulta identifica resultados sorteados, não as apostas registradas por outras pessoas. A repetição ou ausência de uma combinação no passado não aumenta nem reduz sua chance futura no modelo de sorteios uniformes e independentes. A seleção não é avaliada como boa ou ruim para apostar.</p>`;
@@ -50,27 +51,25 @@ const occurrence=n=>fmt(n)+(n===1?" ocorrência":" ocorrências");
 function reportAlerts(m){
   if(m.numbers.length!==6)return;
   const allSix=m.matches.filter(x=>x.count===6).map(x=>x.row);
-  const best=m.best>0?m.dist[m.best]:0;
   const exactText=m.complete
-    ?'<strong>Combinação idêntica já sorteada '+fmt(m.complete)+(m.complete===1?' vez':' vezes')+'.</strong><p>'+datesOf(allSix)+'</p><button type="button" data-personal-overlap="6">Ver resultados idênticos</button>'
-    :'<strong>Nenhum resultado idêntico encontrado.</strong><p>As seis dezenas não apareceram juntas nos '+fmt(m.n)+' concursos deste recorte.</p>';
-  const closeText=best?'<p class="personal-closest"><strong>Maior coincidência:</strong> '+m.best+' de 6 dezenas · '+fmt(best)+' '+(best===1?"concurso":"concursos")+'. <button type="button" data-personal-overlap="best">Ver os mais próximos</button></p>':'';
-  const groups=m.largeGroups;
-  const groupHTML=groups.map(g=>{
+    ?'<p><strong>Combinação idêntica já sorteada:</strong> '+datesOf(allSix)+' <button type="button" data-personal-overlap="6">Consultar</button></p>'
+    :"";
+  const {primary,redundant}=splitLargeGroups(m);
+  const groupRows=groups=>groups.map(g=>{
     const repeated=g.consecutive.length;
-    const consecutiveText=repeated?'<p class="personal-consecutive"><strong>Repetição em concursos consecutivos!</strong> '+g.consecutive.slice(-3).map(([a,b])=>record(a)+" e "+record(b)).join("; ")+(repeated>3?" · e outros "+fmt(repeated-3)+" pares":"")+'.</p>':"";
-    return '<article class="personal-alert-group"><div class="personal-alert-group-top">'+balls(g.values,g.values)+'<strong>'+occurrence(g.count)+'</strong></div><p class="personal-alert-dates">'+datesOf(g.rows)+'</p>'+consecutiveText+'<button type="button" data-personal-group="'+g.values.join(",")+'">Ver todos os concursos deste '+(g.values.length===5?"quinteto":"quarteto")+'</button></article>';
-  }).join("");
-  el("personal-alerts").innerHTML='<section class="personal-alert-box'+(m.complete||groups.length?" has-match":"")+'"><h4>Alertas históricos da sua seleção</h4><div class="personal-exact">'+exactText+closeText+'</div><h5>Quartetos e quintetos encontrados</h5>'+(groups.length?groupHTML:note("Nenhum subconjunto de quatro ou cinco dezenas foi encontrado neste recorte."))+note("Os grupos são contados separadamente: um concurso pode conter mais de um deles. As coincidências são documentais, não um sinal de maior chance futura.")+'</section>';
+    const consecutiveText=repeated?'<small class="personal-consecutive"><strong>Repetição em concursos consecutivos!</strong> '+g.consecutive.slice(-2).map(([a,b])=>record(a)+" e "+record(b)).join("; ")+'.</small>':"";
+    return [balls(g.values,g.values),fmt(g.count),datesOf(g.rows)+consecutiveText,'<button type="button" data-personal-group="'+g.values.join(",")+'">Consultar</button>'];
+  });
+  const groupTable=groups=>table(["Dezenas em comum","Ocorrências","Concursos",""],groupRows(groups));
+  el("personal-alerts").innerHTML=exactText||primary.length||redundant.length?'<section class="personal-alert-box has-match"><h4>Coincidências históricas relevantes</h4>'+exactText+(primary.length?groupTable(primary):"")+(redundant.length?'<details class="lab-method"><summary>Ver '+fmt(redundant.length)+' subconjuntos já abrangidos por grupos maiores</summary>'+groupTable(redundant)+note("Esses subconjuntos ocorreram exatamente nos mesmos concursos que um grupo maior; não foram excluídos dos dados.")+'</details>':"")+'</section>':"";
   const shape=m.structure;
   const metrics=[
     ["twins",shape.twins.length,"Mesmos cinco intervalos, na mesma ordem, com números diferentes."],
-    ["sameSum",shape.sameSum.length,"Mesmo total exato de "+fmt(shape.total)+" (inclui jogos idênticos)."],
-    ["sameProfile",shape.sameProfile.length,"Mesmas distâncias 1–3 presentes entre pares e mesma faixa de soma (inclui jogos idênticos)."]
+    ["sameSum",shape.sameSum.length,"Mesmo total exato de "+fmt(shape.total)+"."],
+    ["sameProfile",shape.sameProfile.length,"Mesmas distâncias 1–3 presentes entre pares e mesma faixa de soma."]
   ];
-  const similarity=metrics.map(([key,n,desc])=>'<article class="personal-structure-stat"><strong>'+structureLabels[key]+'</strong><b>'+fmt(n)+'</b><p class="note">'+desc+'</p><button type="button" data-personal-structure="'+key+'"'+(n?"":" disabled")+'>Consultar concursos</button></article>').join("");
-  const closest=shape.nearest[0];
-  el("personal-structure").innerHTML='<section class="personal-shape"><h4>DNA numérico da combinação</h4><div class="personal-shape-points"><div><small>Soma das seis dezenas</small><strong>'+fmt(shape.total)+'</strong></div><div><small>Diferenças entre as dezenas ordenadas</small><strong>'+shape.gaps.join(" · ")+'</strong></div></div>'+note(shape.profileLabel)+'<div class="personal-structure-grid">'+similarity+'</div>'+(closest?'<div class="personal-structure-nearest"><h5>Configuração mais próxima pelos intervalos</h5><div class="personal-alert-group-top">'+balls(closest.row.slice(2,8),closest.common)+'<strong>'+record(closest.row)+'</strong></div><p>Intervalos: '+closest.gaps.join(" · ")+' · soma '+fmt(closest.sum)+' · diferença total dos intervalos '+fmt(closest.gapDistance)+' · diferença da soma '+fmt(closest.sumDistance)+'.</p><button type="button" data-personal-structure="nearest">Ver até 10 configurações semelhantes</button></div>':"")+note("Método: ordenamos as seis dezenas e somamos as diferenças absolutas entre os cinco intervalos correspondentes. Menor valor significa maior semelhança geométrica. Empates são ordenados pela diferença absoluta das somas e depois pelo concurso mais recente. Não é uma medida de probabilidade.")+'</section>';
+  const similarity=metrics.map(([key,n,desc])=>'<article class="personal-structure-stat"><strong>'+structureLabels[key]+'</strong><b>'+fmt(n)+'</b><p class="note">'+desc+'</p><button type="button" data-personal-structure="'+key+'"'+(n?"":" disabled")+'>Consultar</button></article>').join("");
+  el("personal-structure").innerHTML='<details class="lab-method personal-shape"><summary>Semelhanças estruturais · DNA numérico</summary><div class="personal-shape-points"><div><small>Soma das seis dezenas</small><strong>'+fmt(shape.total)+'</strong></div><div><small>Diferenças entre as dezenas ordenadas</small><strong>'+shape.gaps.join(" · ")+'</strong></div></div>'+note(shape.profileLabel)+'<div class="personal-structure-grid">'+similarity+'</div>'+(shape.nearest.length?'<button type="button" data-personal-structure="nearest">Consultar até 10 jogos semelhantes pelos intervalos</button>':"")+note("A semelhança é a soma das diferenças absolutas entre os cinco intervalos; empates são resolvidos pela diferença entre as somas e pela data. Os resultados são exibidos na mesma tabela de concursos, abaixo.")+'</details>';
 }
 function drawMatches(){
   const m=state.model;if(!m)return;
@@ -96,6 +95,7 @@ function renderResult(){
   state.model=null;
   el("personal-details").innerHTML="";el("personal-matches").innerHTML="";el("personal-alerts").innerHTML="";el("personal-structure").innerHTML="";
   el("personal-transfer").disabled=Boolean(parsed.error)||!parsed.numbers.length;
+  el("personal-sky-transfer").disabled=Boolean(parsed.error)||!parsed.numbers.length;
   if(parsed.error){updateGrid([]);el("personal-summary").innerHTML="";return;}
   state.selected=parsed.numbers;
   updateGrid(state.selected);
@@ -104,8 +104,7 @@ function renderResult(){
   if(!m.n){el("personal-summary").innerHTML=note("Nenhum concurso no recorte selecionado.");return;}
   const exact=m.numbers.length===6?"Combinações idênticas":"Concursos com todas as selecionadas";
   el("personal-summary").innerHTML='<div class="pattern-metrics">'+metric("Concursos consultados",fmt(m.n))+metric("Maior coincidência",m.best+" / "+m.numbers.length)+metric(exact,fmt(m.complete))+'</div>'+
-    '<div class="personal-overlap-grid">'+m.dist.map((n,i)=>'<button type="button" data-personal-overlap="'+i+'"><strong>'+i+' em comum</strong><span>'+fmt(n)+' · '+pct(n,m.n)+'</span></button>').join("")+'</div>'+
-    note("Clique numa quantidade de coincidências para consultar os concursos correspondentes.");
+    '<details class="lab-method"><summary>Distribuição de coincidências (0 a '+m.numbers.length+' dezenas)</summary><div class="personal-overlap-grid">'+m.dist.map((n,i)=>'<button type="button" data-personal-overlap="'+i+'"><strong>'+i+' em comum</strong><span>'+fmt(n)+' · '+pct(n,m.n)+'</span></button>').join("")+'</div></details>';
   reportAlerts(m);
   el("personal-details").innerHTML=detailHTML(m);
   drawMatches();
@@ -141,6 +140,7 @@ export function renderPersonalHistory(root,rows,scope){
         if(state.selected.length&&setScenarioFixed(state.selected))return;
         el("personal-error").textContent="Abra a calculadora de padrões para explorar a seleção.";return;
       }
+      if(e.target.closest("#personal-sky-transfer")){if(!setSkySelection(state.selected))el("personal-error").textContent="O observatório ainda não está disponível.";return;}
       const overlap=e.target.closest("[data-personal-overlap]");
       if(overlap){state.overlap=overlap.dataset.personalOverlap;state.group=null;state.structure=null;state.page=0;drawMatches();el("personal-matches").scrollIntoView?.({block:"start",behavior:"smooth"});return;}
       const group=e.target.closest("[data-personal-group]");

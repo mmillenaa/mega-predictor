@@ -117,3 +117,47 @@ export function analyzeCondition(entries,weather,key){
   return {condition:c,N,eligible,excluded:entries.length-eligible,matched:matched.slice().sort((a,b)=>b.row[0]-a.row[0]),
     ranks:counts.slice(1).map((n,i)=>({number:i+1,count:n,rate:N?n/N:null,other:rest?other[i+1]/rest:null})).sort((a,b)=>b.count-a.count||a.number-b.number)};
 }
+
+// Comparação conjunta: mesmo referencial topocêntrico e mesma hora de
+// referência para todas as datas. O vetor usa Sol, Lua e os sete planetas.
+// Estrelas são contexto do mapa, não votos adicionais para a rotação do céu.
+export function skyDistance(a,b){
+  const deltas=BODIES.map(([id,name])=>{
+    const x=a.bodies.find(p=>p.id===id),y=b.bodies.find(p=>p.id===id);
+    return {id,name,angle:separation(x,y)};
+  });
+  return {distance:Math.sqrt(deltas.reduce((s,d)=>s+d.angle**2,0)/deltas.length),deltas};
+}
+export function eclipticChart(A,date,hour){
+  const t=referenceInstant(date,hour);
+  const signs=["Áries","Touro","Gêmeos","Câncer","Leão","Virgem","Libra","Escorpião","Sagitário","Capricórnio","Aquário","Peixes"];
+  return BODIES.map(([id,name,color])=>{
+    const e=A.Ecliptic(A.GeoVector(id,t,true)),lon=((e.elon%360)+360)%360;
+    return {id,name,color,lon,lat:e.elat,sign:signs[Math.floor(lon/30)],within:lon%30};
+  });
+}
+export const SKY_SAMPLE_SIZES=[25,50,100,200];
+export function compareSkies(entries,target,size=50,selection=[]){
+  const n=entries.filter(e=>e.sky).length;
+  const all=entries.filter(e=>e.sky).map(e=>{
+    const d=skyDistance(target,e.sky),common=selection.filter(x=>e.row.slice(2,8).includes(x));
+    return {...e,...d,common};
+  }).sort((a,b)=>a.distance-b.distance||b.row[0]-a.row[0]);
+  const K=Math.min(n,SKY_SAMPLE_SIZES.includes(Number(size))?Number(size):50),nearest=all.slice(0,K);
+  const near=Array(61).fill(0),other=Array(61).fill(0),overlap=Array(selection.length+1).fill(0);
+  const historical=Array(61).fill(0);
+  all.forEach((e,i)=>{
+    for(const x of e.row.slice(2,8)){(i<K?near:other)[x]++;historical[x]++;}
+    if(i<K)overlap[e.common.length]++;
+  });
+  const ranks=near.slice(1).map((count,i)=>({number:i+1,count,rate:K?count/K:null,other:n>K?other[i+1]/(n-K):null,overall:n?historical[i+1]/n:null})).sort((a,b)=>b.count-a.count||a.number-b.number);
+  return {n,K,nearest,ranks,overlap,selection:selection.slice(),selected:ranks.filter(r=>selection.includes(r.number)).sort((a,b)=>a.number-b.number)};
+}
+export function targetWeatherRequest(date,hour,now=Date.now()){
+  const key=utcHourKey(date,hour),day=key.slice(0,10);
+  if(day<=weatherCutoff(now))return {url:weatherUrl(day,day,"hourly"),key,kind:"archive"};
+  const today=iso(now),max=iso(now+15*86400000);
+  if(day>max)return {url:null,key,kind:"unavailable"};
+  const q=new URLSearchParams({latitude:String(SITE.lat),longitude:String(SITE.lon),start_date:day,end_date:day,hourly:HOURLY_FIELDS.join(","),timezone:"GMT",temperature_unit:"celsius",wind_speed_unit:"kmh",precipitation_unit:"mm"});
+  return {url:"https://api.open-meteo.com/v1/forecast?"+q.toString(),key,kind:day<today?"recent":"forecast"};
+}

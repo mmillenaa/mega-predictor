@@ -4,7 +4,7 @@ import {parseSelection,selectedHistory,filterMatches} from "../src/selected-numb
 import {SCENARIOS,scenarioProfile,sampleWithFixed,simulateScenario} from "../src/scenario-model.mjs";
 import {makeRng} from "../src/pattern-calculator-model.mjs";
 import {renderScenarioLab,setScenarioFixed} from "../src/scenario-lab.mjs?v=forecaster-v2";
-import {renderPersonalHistory} from "../src/personal-lab.mjs?v=personal-v3";
+import {renderPersonalHistory} from "../src/personal-lab.mjs?v=holistic-v1";
 
 const row=(i,d,a)=>[i,d,...a,0,0,0];
 const dates=(start,n)=>Array.from({length:n},(_,i)=>new Date(Date.parse(start+"T00:00:00Z")+i*86400000).toISOString().slice(0,10));
@@ -178,7 +178,8 @@ test("interface sinaliza datas e quartetos repetidos, oferece consulta estrutura
   ];
   renderPersonalHistory(p.root,a,"all");
   const alert=p.nodes.get("personal-alerts").innerHTML;
-  assert.match(alert,/Nenhum resultado idêntico/);
+  assert.doesNotMatch(alert,/Nenhum resultado idêntico/);
+  assert.match(p.nodes.get("personal-summary").innerHTML,/Combinações idênticas/);
   assert.match(alert,/Repetição em concursos consecutivos/);
   assert.match(alert,/23\/10\/2010/);
   assert.match(alert,/27\/10\/2010/);

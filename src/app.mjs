@@ -5,8 +5,9 @@ import {edition,count,byYear} from "./data.mjs";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
 import {renderPatternLab} from "./pattern-lab.mjs?v=monte-carlo-v2";
 import {renderPatternCalculator} from "./pattern-calculator.mjs?v=forecaster-v2";
-import {renderCelestial} from "./celestial-lab.mjs?v=sky-v1";
-import {renderPersonalHistory} from "./personal-lab.mjs?v=personal-v3";
+import {renderMagnetism} from "./magnetism.mjs?v=holistic-v1";
+import {renderCelestial} from "./celestial-lab.mjs?v=holistic-v1";
+import {renderPersonalHistory} from "./personal-lab.mjs?v=holistic-v1";
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
 let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null;
@@ -101,6 +102,8 @@ function refreshPatternLab(){
   if(calculator?.dataset?.patternCalculator&&!$("conspiracao").hidden)renderPatternCalculator(calculator,activeRows,$("coincidence-scope").value);
   const personal=$("p-personal");
   if(personal?.dataset?.numbersHistory&&!$("conspiracao").hidden)renderPersonalHistory(personal,activeRows,$("coincidence-scope").value);
+  const magnet=$("p-magnet");
+  if(magnet?.dataset?.magnetism&&!$("conspiracao").hidden)renderMagnetism(magnet,activeRows,$("coincidence-scope").value);
   const sky=$("p-sky");
   if(sky?.dataset?.celestial&&!$("conspiracao").hidden)renderCelestial(sky,activeRows,$("coincidence-scope").value);
 }
