@@ -1,5 +1,6 @@
 import {fetchResilient} from "./source-mobile.mjs";
-import {outcomeTitle,printPoolReport} from "./bolao-report.mjs?v=relatorio-bolao-v1";
+import {outcomeTitle,printPoolReport} from "./bolao-report.mjs?v=resultado-v2";
+import {createPoolResultEffects} from "./bolao-result-effects.mjs?v=resultado-v2";
 import {parsePool,parseTarget,lookupContest,summarizePool,waitingMessage,formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs";
 
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -34,7 +35,9 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
   if(!root||!pane)return null;
   const el=id=>doc.getElementById(id);
   const input=el("pool-input"),contest=el("pool-contest"),date=el("pool-date"),modeContest=el("pool-mode-contest"),modeDate=el("pool-mode-date"),check=el("pool-check"),status=el("pool-status"),result=el("pool-result"),refreshWrap=el("pool-refresh-wrap");
-  let archive=[],request=0,busy=false,pending=false,task=null,summary=null,page=0,filter="",lastCheck=0,reportName="",reportMode="full";
+  let archive=[],request=0,busy=false,pending=false,task=null,summary=null,page=0,filter="",lastCheck=0,reportName="",reportMode="full",animatedResult="";
+  const active=()=>!pane.hidden&&!pane.classList?.contains("registry-focus-mode")&&doc.visibilityState!=="hidden";
+  const effects=createPoolResultEffects({doc,win,active});
   function setStatus(message,error=false){status.className="note"+(error?" pool-error":"");status.textContent=message;}
   function save(){
     try{globalThis.sessionStorage?.setItem(KEY,JSON.stringify({raw:input.value,mode:modeDate.checked?"date":"contest",contest:contest.value,date:date.value}));}catch{}
@@ -48,6 +51,7 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
   }catch{}
   showMode();
   function clearResult(message="Escolha um concurso e cole seus jogos para começar."){
+    effects.stop();animatedResult="";
     request++;pending=false;task=null;summary=null;busy=false;check.disabled=false;el("pool-refresh").disabled=false;
     result.hidden=true;result.innerHTML="";refreshWrap.hidden=true;setStatus(message);
   }
@@ -73,13 +77,15 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
     name.addEventListener("input",()=>{reportName=name.value;});
     mode.addEventListener("change",()=>{reportMode=mode.value;});
     el("pool-print").addEventListener("click",()=>{
+      effects.stop();
       try{
         if(!printReport(summary,res,{title:name.value,mode:mode.value,duplicates:parsed.duplicates,checkedAt},{doc,win}))setStatus("A impressão não está disponível neste navegador.",true);
       }catch{setStatus("Não foi possível abrir a impressão. Tente novamente.",true);}
     });
     renderPage();
+    const resultKey=res.contest+":"+res.nums.join(",");
+    if(resultKey!==animatedResult){animatedResult=resultKey;effects.start(summary.won>0);}
   }
-  const active=()=>!pane.hidden&&!pane.classList?.contains("registry-focus-mode")&&doc.visibilityState!=="hidden";
   async function getFreshArchive(){
     let source;
     const rows=await fetchResilient({minContest:archive.at(-1)?.[0]||0,timeoutMs:4500,
@@ -101,11 +107,11 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
         pending=false;renderResult(out.result,current.parsed);
         setStatus((out.offline?"Resultado localizado no acervo; consulta direta indisponível.":"Resultado localizado na CAIXA.")+" Consulta às "+time+".");
       }else if(out.state==="waiting"){
-        pending=true;result.hidden=false;
+        effects.stop();pending=true;result.hidden=false;
         result.innerHTML='<div class="pool-alert wait"><strong>Aguardando resultado</strong><p>'+esc(waitingMessage(out.schedule))+'</p>'+(out.schedule?.source?'<p class="pool-note-small"><a href="'+esc(out.schedule.source)+'" target="_blank" rel="noopener noreferrer">Ver cronograma da CAIXA</a></p>':"")+'</div><p class="pool-note-small">'+int(current.parsed.games.length)+' jogos prontos para conferência. A página tenta novamente a cada minuto enquanto esta aba estiver visível.</p>';
         setStatus((out.offline?"CAIXA direta indisponível; consultado o acervo reserva. ":"")+"Última tentativa às "+time+".");
       }else{
-        pending=false;result.hidden=true;result.innerHTML="";
+        effects.stop();pending=false;result.hidden=true;result.innerHTML="";
         setStatus(out.state==="ambiguous"?"Há mais de um concurso nesta data ("+out.contests.join(", ")+"). Selecione o número do concurso.":out.state==="conflict"?"O resultado da CAIXA diverge do acervo. Consulte o portal oficial antes de conferir.":"Nenhum concurso localizado nesta data ou número. Confira a seleção.",true);
       }
     }catch(err){
@@ -143,6 +149,6 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
   doc.addEventListener("visibilitychange",tick);
   return {
     updateArchive(rows){if(rows?.length>=archive.length)archive=rows;},
-    dispose(){clearInterval(timer);doc.removeEventListener("visibilitychange",tick);clearResult();}
+    dispose(){effects.dispose();clearInterval(timer);doc.removeEventListener("visibilitychange",tick);clearResult();}
   };
 }

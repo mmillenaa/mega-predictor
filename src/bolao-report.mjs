@@ -76,7 +76,7 @@ export function printPoolReport(summary,result,options,{doc=document,win=window}
     win.removeEventListener("afterprint",clean);
   };
   target.innerHTML=reportMarkup(summary,result,options);
-  doc.title="Mega Predictor - "+reportTitle(options?.title)+" - "+result.contest;
+  doc.title="RESULTADO - Mega Predictor - Concurso "+result.contest;
   doc.body.classList.add("pool-report-print");
   win.addEventListener("afterprint",clean,{once:true});
   try{win.print();}catch(err){clean();throw err;}

@@ -39,7 +39,7 @@ test("impressão isolada e restauração do título e do modo depois de imprimir
   const doc={title:"Mega Predictor",body:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},getElementById:id=>id==="pool-print-report"?report:null};
   const win={addEventListener:(event,fn)=>handlers.set(event,fn),removeEventListener:event=>handlers.delete(event),print(){assert.ok(classes.has("pool-report-print"));assert.match(report.innerHTML,/Concurso <strong>3099/);}};
   assert.equal(printPoolReport(summary,result,{title:"Bolão teste"},{doc,win}),true);
-  assert.equal(doc.title,"Mega Predictor - Bolão teste - 3099");handlers.get("afterprint")();
+  assert.equal(doc.title,"RESULTADO - Mega Predictor - Concurso 3099");handlers.get("afterprint")();
   assert.equal(doc.title,"Mega Predictor");assert.equal(report.innerHTML,"");assert.equal(classes.size,0);
   const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
   assert.ok(html.indexOf("</main>")<html.indexOf('id="pool-print-report"'));
