@@ -79,3 +79,10 @@
     display: none !important;
   }
 }
+
+@media print {
+  body.pool-report-print .masthead .pdf-mascot {
+    width: 54mm;
+    height: auto;
+  }
+}
