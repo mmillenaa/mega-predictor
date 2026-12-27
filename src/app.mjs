@@ -1,6 +1,7 @@
 import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2";
 import {renderHistoryViews} from "./rankings.mjs?v=ranking-anual-v1";
 import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
+import {setupPoolChecker} from "./bolao-checker.mjs?v=conferencia-v1";
 import {setupGameRegistry} from "./registry.mjs?v=registro-foco-v6";
 import {edition,count,byYear} from "./data.mjs";
 import {matchesCalendarDate,initTemporalFilter} from "./calendar-filter.mjs";
@@ -16,7 +17,7 @@ import {renderPersonalHistory} from "./personal-lab.mjs?v=persistencia-alinhamen
 import {yearsInArchive,filterHistoricalPeriod,compareEras,HISTORICAL_ERAS,PERIOD_LABELS,eraRangeLabel,periodLabel,timelineMarkup} from "./periods.mjs?v=fases-20261225";
 const $=id=>document.getElementById(id);
 let rows=[],activeRows=[],filtered=[],page=0,loading=false,lastSuccess=null,orders=new Map(),orderStatus="Consultando a base de ordem…";
-let resultCalendar,gameRegistry;
+let resultCalendar,gameRegistry,poolChecker;
 const fmt=n=>n===null?"—":Number(n).toLocaleString("pt-BR");
 const date=s=>s.split("-").reverse().join("/");
 const pad=n=>String(n).padStart(2,"0");
@@ -126,6 +127,7 @@ function render(){
   $("period-summary").textContent=rows.length?periodLabel(settings)+" · "+fmt(activeRows.length)+" de "+fmt(rows.length)+" concursos"+(activeRows.length?" · "+spanText(activeRows):" · Nenhum concurso nesta seleção."):"Aguardando dados.";
   resultCalendar?.syncYears(yearsInArchive(activeRows).reverse());
   gameRegistry?.updateArchive(rows);
+  poolChecker?.updateArchive(rows);
   renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();refreshPatternLab();
 }
 function changePeriod(changed){
@@ -206,6 +208,7 @@ $("export-virada").addEventListener("click",()=>csv(viradaRows(),"mega_da_virada
 
 setupBolao();
 gameRegistry=setupGameRegistry($("game-registry"),$("registry-focus"),$("bolao"));
+poolChecker=setupPoolChecker($("pool-checker"),$("bolao"));
 render();
 if($("pattern-lab")?.dataset?.patternLab||$("p-order")?.dataset?.drawOrder)$("coincidence-scope").addEventListener("change",()=>{refreshPatternLab();renderLunar(activeRows);});
 refresh();

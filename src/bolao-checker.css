@@ -1,0 +1,61 @@
+/* Conferência pós-sorteio, independente do modo de registro. */
+#pool-checker{scroll-margin-top:12px}
+#bolao .pool-jumps{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pool-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.pool-entry,.pool-output{min-width:0}
+#pool-checker .pool-formats{border:1px solid var(--line);border-radius:5px;background:var(--cream);padding:9px 12px;margin:8px 0 10px}
+.pool-formats summary{color:var(--green);font-weight:700;cursor:pointer}
+.pool-formats pre{font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:6px 0}
+#pool-input{display:block;width:100%;min-height:135px;max-height:55vh;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white);font:14px/1.6 ui-monospace,Consolas,monospace}
+#pool-checker .pool-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#pool-checker button{width:auto;min-height:34px;padding:6px 10px;line-height:1.3;font-size:13px}
+#pool-checker .pool-primary{background:var(--green);color:var(--white);border-color:var(--green);font-weight:700}
+#pool-checker .pool-target{border:1px solid var(--line);border-radius:5px;padding:10px;margin:12px 0 6px;min-width:0}
+.pool-target legend{font-weight:700;padding:0 4px}
+.pool-modes{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:0 0 8px}
+.pool-modes label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.pool-modes input{accent-color:var(--green);width:auto}
+.pool-target-fields{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.pool-target-fields .field{flex:1;min-width:125px;margin:0}
+.pool-target-fields input{width:100%}
+#pool-checker [hidden]{display:none!important}
+#pool-status{margin:8px 0 12px}
+#pool-status.pool-error{color:#952d22}
+.pool-official-link{display:inline-block;margin:8px 0;font-size:12px;color:var(--green)}
+.pool-draw{margin:8px 0;line-height:1.5}
+.pool-draw .balls{margin-top:6px}
+.pool-note-small{font-size:12px;color:var(--muted);margin:5px 0}
+.pool-alert{padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--cream);margin:8px 0}
+.pool-alert strong{font-size:17px}
+.pool-alert p{margin:4px 0;font-size:13px}
+.pool-alert.win{background:#dff3e4;border-color:#91c8a1;color:#185c39}
+.pool-alert.loss{background:#f5e7e2;border-color:#dab7aa;color:#843d29}
+.pool-alert.wait{background:#f8ecd1;border-color:#d4bd8b;color:#78541c}
+.pool-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.pool-stat{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px}
+.pool-stat strong{display:block;font-size:18px;color:var(--green);font-variant-numeric:tabular-nums}
+.pool-dist{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:10px 0}
+.pool-dist div{text-align:center;border:1px solid var(--line);border-radius:3px;padding:4px 2px;font-size:11px}
+.pool-dist div strong{display:block;font-size:15px}
+.pool-dist div.prize{background:#e6f2e7;color:#205d3a}
+.pool-rateio{margin:12px 0;border:1px solid var(--line);border-radius:5px;padding:8px}
+.pool-rateio summary,.pool-all summary{cursor:pointer;color:var(--green);font-weight:700;font-size:13px}
+.pool-rateio table{margin-top:8px;font-size:12px;width:100%}
+.pool-rateio th,.pool-rateio td{padding:5px;text-align:left}
+.pool-row{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pool-row.winner{background:#e5f3e8;border-radius:4px;padding:7px 6px;margin:4px 0;border:1px solid #a4d5af}
+.pool-row-label{font-weight:700;overflow-wrap:anywhere;max-width:100%}
+.pool-row-nums{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.pool-num{font-variant-numeric:tabular-nums;font-weight:700;padding:2px 4px;border-radius:3px;text-align:center}
+.pool-num.hit{background:#246548;color:#fff}
+.pool-hit-count{font-weight:700;font-size:12px;color:var(--green);white-space:nowrap}
+.pool-all{margin-top:13px}
+.pool-all h4,.pool-output h4{margin:12px 0 6px;font-size:16px}
+.pool-page{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;margin:8px 0}
+.pool-page span{flex:1;min-width:82px}
+.pool-errors{margin:6px 0;padding-left:18px;color:#952d22;font-size:13px}
+@media(max-width:720px){
+  #bolao .pool-jumps{justify-content:flex-start}
+  .pool-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .pool-output{border-top:1px solid var(--line);padding-top:8px}
+}
