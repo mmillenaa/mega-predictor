@@ -1,4 +1,5 @@
 import {fetchResilient} from "./source-mobile.mjs";
+import {outcomeTitle,printPoolReport} from "./bolao-report.mjs?v=relatorio-bolao-v1";
 import {parsePool,parseTarget,lookupContest,summarizePool,waitingMessage,formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs";
 
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -13,7 +14,7 @@ export function gameMarkup(game){
 }
 export function resultMarkup(summary,result,duplicates){
   const {distribution:d,max,won,best,average}=summary;
-  const title=max===6?"Você ganhou! Sena!":max===5?"Você ganhou! Quina!":max===4?"Você ganhou! Quadra!":"Você perdeu! Nenhum jogo premiado.";
+  const title=outcomeTitle(max);
   const msg=won?int(won)+" jogo(s) com 4 ou mais acertos. Confira os bilhetes registrados e o rateio oficial.":"Melhor resultado: "+max+" acerto"+(max===1?"":"s")+". "+int(best.length)+" jogo(s) nessa faixa.";
   const first='<div class="pool-draw"><strong>Concurso '+result.contest+' · '+formatDate(result.date)+'</strong><div class="balls">'+result.nums.map(n=>'<span class="ball">'+pad(n)+'</span>').join("")+'</div><p class="pool-note-small">Fonte: '+esc(result.source)+'</p></div>';
   const alert='<div class="pool-alert '+(won?"win":"loss")+'" role="status"><strong>'+title+'</strong><p>'+msg+'</p></div>';
@@ -25,14 +26,15 @@ export function resultMarkup(summary,result,duplicates){
   const featured=won?summary.ranked.filter(g=>g.hits>=4):best;
   const preview=featured.slice(0,8);
   const feature='<h4>'+(won?"Jogos premiados":"Jogos com mais acertos")+'</h4>'+preview.map(gameMarkup).join("")+(featured.length>preview.length?'<p class="pool-note-small">Mais '+int(featured.length-preview.length)+' jogo(s) nesta seleção. Abra a lista completa abaixo.</p>':"");
-  return first+alert+stats+dist+warning+rates+feature+'<details class="pool-all"><summary>Ver todos os '+int(summary.ranked.length)+' jogos (ranking de acertos)</summary><div class="pool-page"><label for="pool-hits-filter">Faixa</label><select id="pool-hits-filter"><option value="">Todos</option>'+[6,5,4,3,2,1,0].map(h=>'<option value="'+h+'">'+h+' acertos ('+int(d[h])+')</option>').join("")+'</select></div><div id="pool-ranked"></div><div class="pool-page"><span id="pool-page-label"></span><button id="pool-prev" type="button">Anterior</button><button id="pool-next" type="button">Próxima</button></div></details>';
+  const pdf='<div class="pool-pdf-actions"><button type="button" id="pool-print" class="pool-primary">Gerar PDF</button><details class="pool-pdf-options"><summary>Personalizar PDF</summary><div class="field"><label for="pool-report-title">Título do bolão (opcional)</label><input id="pool-report-title" type="text" maxlength="100" placeholder="Resultado do bolão"></div><div class="field"><label for="pool-report-mode">Conteúdo</label><select id="pool-report-mode"><option value="full">Completo · todos os jogos</option><option value="summary">Resumo · gráficos e melhores jogos</option></select></div></details></div>';
+  return first+alert+stats+dist+pdf+warning+rates+feature+'<details class="pool-all"><summary>Ver todos os '+int(summary.ranked.length)+' jogos (ranking de acertos)</summary><div class="pool-page"><label for="pool-hits-filter">Faixa</label><select id="pool-hits-filter"><option value="">Todos</option>'+[6,5,4,3,2,1,0].map(h=>'<option value="'+h+'">'+h+' acertos ('+int(d[h])+')</option>').join("")+'</select></div><div id="pool-ranked"></div><div class="pool-page"><span id="pool-page-label"></span><button id="pool-prev" type="button">Anterior</button><button id="pool-next" type="button">Próxima</button></div></details>';
 }
 
-export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,intervalMs=60000}={}){
+export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,intervalMs=60000,win=globalThis.window,printReport=printPoolReport}={}){
   if(!root||!pane)return null;
   const el=id=>doc.getElementById(id);
   const input=el("pool-input"),contest=el("pool-contest"),date=el("pool-date"),modeContest=el("pool-mode-contest"),modeDate=el("pool-mode-date"),check=el("pool-check"),status=el("pool-status"),result=el("pool-result"),refreshWrap=el("pool-refresh-wrap");
-  let archive=[],request=0,busy=false,pending=false,task=null,summary=null,page=0,filter="",lastCheck=0;
+  let archive=[],request=0,busy=false,pending=false,task=null,summary=null,page=0,filter="",lastCheck=0,reportName="",reportMode="full";
   function setStatus(message,error=false){status.className="note"+(error?" pool-error":"");status.textContent=message;}
   function save(){
     try{globalThis.sessionStorage?.setItem(KEY,JSON.stringify({raw:input.value,mode:modeDate.checked?"date":"contest",contest:contest.value,date:date.value}));}catch{}
@@ -59,13 +61,22 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
     el("pool-page-label").textContent=list.length?int(start+1)+"–"+int(end)+" de "+int(list.length):"0 jogos";
     el("pool-prev").disabled=page===0;el("pool-next").disabled=page>=max;
   }
-  function renderResult(res,parsed){
+  function renderResult(res,parsed,checkedAt=new Date()){
     summary=summarizePool(parsed.games,res);
     result.innerHTML=resultMarkup(summary,res,parsed.duplicates);
     result.hidden=false;page=0;filter="";
     el("pool-hits-filter").addEventListener("change",e=>{filter=e.target.value;page=0;renderPage();});
     el("pool-prev").addEventListener("click",()=>{page--;renderPage();});
     el("pool-next").addEventListener("click",()=>{page++;renderPage();});
+    const name=el("pool-report-title"),mode=el("pool-report-mode");
+    name.value=reportName;mode.value=reportMode;
+    name.addEventListener("input",()=>{reportName=name.value;});
+    mode.addEventListener("change",()=>{reportMode=mode.value;});
+    el("pool-print").addEventListener("click",()=>{
+      try{
+        if(!printReport(summary,res,{title:name.value,mode:mode.value,duplicates:parsed.duplicates,checkedAt},{doc,win}))setStatus("A impressão não está disponível neste navegador.",true);
+      }catch{setStatus("Não foi possível abrir a impressão. Tente novamente.",true);}
+    });
     renderPage();
   }
   const active=()=>!pane.hidden&&!pane.classList?.contains("registry-focus-mode")&&doc.visibilityState!=="hidden";

@@ -29,7 +29,7 @@
 .pool-alert strong{font-size:17px}
 .pool-alert p{margin:4px 0;font-size:13px}
 .pool-alert.win{background:#dff3e4;border-color:#91c8a1;color:#185c39}
-.pool-alert.loss{background:#f5e7e2;border-color:#dab7aa;color:#843d29}
+.pool-alert.loss{background:#f6f4eb;border-color:#d9d6c5;color:#535c48}
 .pool-alert.wait{background:#f8ecd1;border-color:#d4bd8b;color:#78541c}
 .pool-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 .pool-stat{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px}
@@ -58,4 +58,76 @@
   #bolao .pool-jumps{justify-content:flex-start}
   .pool-layout{grid-template-columns:minmax(0,1fr);gap:8px}
   .pool-output{border-top:1px solid var(--line);padding-top:8px}
+}
+
+
+/* Exportação de conferência — não altera a impressão das outras abas. */
+.pool-pdf-actions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pool-pdf-options{font-size:12px;flex:1;min-width:160px}
+.pool-pdf-options summary{cursor:pointer;color:var(--green);font-weight:700;padding:7px 2px}
+.pool-pdf-options[open]{border:1px solid var(--line);border-radius:4px;padding:0 8px 8px}
+.pool-pdf-options .field{margin-top:6px}
+.pool-pdf-options input,.pool-pdf-options select{width:100%;font-size:12px;padding:6px}
+#pool-print-report{display:none}
+@media print {
+  body.pool-report-print{background:#fff!important;color:#203d2e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.pool-report-print main.wrap,body.pool-report-print footer.site-footer{display:none!important}
+  body.pool-report-print .masthead .source-status,body.pool-report-print .masthead .status,body.pool-report-print .masthead .fatos{display:none!important}
+  body.pool-report-print .masthead{margin-bottom:8pt;padding-bottom:6pt}
+  body.pool-report-print #pool-print-report{display:block!important;font-size:10pt;line-height:1.35;width:auto;max-width:none}
+  #pool-print-report h2,#pool-print-report h3{color:#214d37;line-height:1.15}
+  #pool-print-report h2{font-size:25pt;margin:0 0 3pt;overflow-wrap:anywhere}
+  #pool-print-report h3,#pool-print-report figcaption{font-size:13pt;font-weight:700;margin:9pt 0 4pt;break-after:avoid}
+  #pool-print-report p{margin:3pt 0 5pt}
+  .pool-report-heading{break-inside:avoid}
+  .pool-report-drawn{display:flex;gap:6pt;margin:7pt 0}
+  .pool-report-drawn span{display:grid;place-items:center;flex:none;width:25pt;height:25pt;border-radius:50%;border:1pt solid #a8bfa4;background:#edf3e7;color:#214d37;font-size:13pt;font-weight:700}
+  .pool-report-notification{display:flex;flex-wrap:wrap;align-items:baseline;gap:3pt 9pt;padding:6pt 9pt;border:0.8pt solid #d9d6c5;border-radius:4pt;background:#f6f4eb;color:#535c48;break-inside:avoid}
+  .pool-report-notification.win{background:#e1f2e4;border-color:#a4d5af;color:#185c39}
+  .pool-report-notification strong{font-size:12pt}
+  .pool-report-notification span{font-size:9pt}
+  .pool-report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5pt;margin:8pt 0;break-inside:avoid}
+  .pool-report-metrics div{border:0.8pt solid #cbd7c7;border-radius:3pt;padding:5pt 6pt}
+  .pool-report-metrics strong{display:block;font-size:16pt;line-height:1.2;color:#246548;font-variant-numeric:tabular-nums}
+  .pool-report-metrics span{font-size:8pt;color:#556552}
+  .pool-report-overview{display:grid;grid-template-columns:1fr 1fr;gap:10pt;align-items:start;margin:2pt 0;break-inside:avoid}
+  .pool-report-figure{margin:0;min-width:0;break-inside:avoid}
+  .pool-report-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3pt;padding:4pt 0 2pt}
+  .pool-report-chart-col{display:flex;flex-direction:column;align-items:center;gap:2pt;min-width:0;text-align:center}
+  .pool-report-chart-col strong{font-size:10pt;font-variant-numeric:tabular-nums}
+  .pool-report-chart-col span{font-size:8pt;white-space:nowrap}
+  .pool-report-chart-col small{font-size:6.5pt;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pool-report-chart-track{display:flex;flex-direction:column;justify-content:flex-end;width:70%;height:53pt;border-bottom:.5pt solid #c3d4bd}
+  .pool-report-chart-bar{background:#9db29a;border:0 solid #557653;width:100%;min-height:0}
+  .pool-report-chart-col.prize .pool-report-chart-bar{background:#246548}
+  #pool-print-report table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:9pt;margin:0 0 4pt;overflow:visible;color:#203d2e}
+  #pool-print-report :is(th,td){padding:3pt 4pt;border-bottom:.5pt solid #cfd9ca;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+  #pool-print-report th{background:#edf2e8;font-weight:700;text-align:left}
+  #pool-print-report thead{display:table-header-group}
+  #pool-print-report tr{break-inside:avoid}
+  .pool-report-participants th:first-child{width:26%}
+  .pool-report-participants :is(th,td):not(:first-child){text-align:center!important}
+  .pool-report-prize-count{background:#e1f2e4;font-weight:700;color:#195b37}
+  .pool-report-rateio th:first-child{width:26%}
+  .pool-report-rateio th:last-child{width:40%}
+  .pool-report-rateio :is(th,td):last-child{text-align:right}
+  .pool-report-rateio :is(th,td):nth-child(2){text-align:center}
+  .pool-report-rateio td{font-variant-numeric:tabular-nums}
+  .pool-report-note{font-size:8pt;color:#52624f}
+  .pool-report-legend{display:flex;align-items:center;gap:4pt;break-after:avoid}
+  .pool-report-game-table th:nth-child(1){width:10%}
+  .pool-report-game-table th:nth-child(2){width:25%}
+  .pool-report-game-table th:nth-child(3){width:37%}
+  .pool-report-game-table th:nth-child(4){width:13%}
+  .pool-report-game-table th:nth-child(5){width:15%}
+  .pool-report-game-table.no-groups th:nth-child(1){width:12%}
+  .pool-report-game-table.no-groups th:nth-child(2){width:56%}
+  .pool-report-game-table.no-groups th:nth-child(3){width:14%}
+  .pool-report-game-table.no-groups th:nth-child(4){width:18%}
+  .pool-report-game-numbers{display:inline-flex;align-items:center;gap:2pt;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:9.5pt}
+  .pool-report-game-numbers span,.pool-report-hit{display:inline-block;padding:1pt 3pt;border-radius:2pt;text-align:center;font-weight:700}
+  .pool-report-hit{background:#246548!important;color:white!important}
+  .pool-report-game-table .pool-report-winner{background:#e1f2e4;font-weight:700}
+  .pool-report-footer{border-top:1px solid #b6c7af;padding-top:6pt;margin-top:8pt;font-size:8pt;color:#51674f;break-inside:avoid}
+  .pool-report-footer a{color:#246548;overflow-wrap:anywhere}
 }

@@ -32,7 +32,7 @@ test("concurso 3099 real: distingue sena, quina, quadra e zero a três acertos",
   assert.match(gameMarkup(s.ranked[0]),/MILLENA · Jogo 040/);
   assert.match(resultMarkup(summarizePool([parsed.games[1]],drawn),drawn,0),/Você ganhou! Quina!/);
   assert.match(resultMarkup(summarizePool([parsed.games[2]],drawn),drawn,0),/Você ganhou! Quadra!/);
-  assert.match(resultMarkup(summarizePool([parsed.games[3]],drawn),drawn,0),/Você perdeu!/);
+  assert.match(resultMarkup(summarizePool([parsed.games[3]],drawn),drawn,0),/Infelizmente não foi dessa vez!/);
   assert.throws(()=>summarizePool(parsePool("01 01 02 03 04 05").games,drawn));
 });
 test("CAIXA: valida concurso, datas, dezenas e rateio; 0 não é ausência",async()=>{
@@ -93,8 +93,8 @@ test("interação do conferidor: aproveita registro, consulta passado e não des
   const pane=node("bolao");pane.classList={contains:()=>false};
   node("pool-mode-contest").checked=true;
   node("registry-input").value=sample;
-  let target;
-  const api=setupPoolChecker(node("pool-checker"),pane,{doc,lookup:async t=>{target=t;return {state:"result",result:drawn,offline:false};}});
+  let target,printed;
+  const api=setupPoolChecker(node("pool-checker"),pane,{doc,printReport:(summary,result,options)=>{printed={summary,result,options};return true;},lookup:async t=>{target=t;return {state:"result",result:drawn,offline:false};}});
   try{
     node("pool-use-registry").dispatch("click");assert.equal(node("pool-input").value,sample);
     node("pool-mode-date").checked=true;node("pool-mode-contest").checked=false;node("pool-mode-date").dispatch("change");
@@ -105,6 +105,10 @@ test("interação do conferidor: aproveita registro, consulta passado e não des
     assert.match(node("pool-result").innerHTML,/Você ganhou! Sena!/);
     assert.match(node("pool-ranked").innerHTML,/Jogo 040/);
     node("pool-hits-filter").value="5";node("pool-hits-filter").dispatch("change");assert.match(node("pool-ranked").innerHTML,/Jogo 002/);assert.doesNotMatch(node("pool-ranked").innerHTML,/Jogo 040/);
+    node("pool-report-title").value="Bolão da família";node("pool-report-mode").value="summary";
+    node("pool-print").dispatch("click");
+    assert.equal(printed.summary.ranked.length,7); // exporta todos, não só a página/faixa selecionada
+    assert.equal(printed.result.contest,3099);assert.equal(printed.options.title,"Bolão da família");assert.equal(printed.options.mode,"summary");
     node("pool-clear").dispatch("click");assert.equal(node("pool-input").value,"");assert.equal(node("registry-input").value,sample);assert.equal(node("pool-result").hidden,true);
   }finally{api.dispose();}
 });
