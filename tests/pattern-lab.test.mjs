@@ -108,6 +108,10 @@ test("participação histórica por concurso: categorias exatas independentes e 
   assert.deepEqual(model.overlapContestCounts,Array.from({length:7},(_,k)=>exact.filter(c=>c[k]>0).length));
   assert.deepEqual(model.overlapCounts,Array.from({length:7},(_,k)=>exact.reduce((s,c)=>s+c[k],0)/2));
   assert.equal(model.isolatedContestCount,exact.filter(c=>!c.slice(1).some(n=>n>0)).length);
+  const maximum=Array(7).fill(0);
+  for(const c of exact){const k=c.findLastIndex(n=>n>0);if(k>=0)maximum[k]++;}
+  assert.deepEqual(model.maxOverlapCounts,maximum);
+  assert.equal(model.maxOverlapCounts.reduce((a,b)=>a+b,0),selected.length>=2?selected.length:0);
  };
  const model=buildPatternLab(sample);
  check(model);
@@ -135,10 +139,44 @@ test("nota de concursos distintos: texto após os detalhes e percentuais sobre o
  assert.match(summary(),/percentuais não somam 100%/);
  assert.match(section(),/As barras e detalhes mostram pares de concursos/);
  assert.ok(section().indexOf('data-p-action="almost-page"')<section().indexOf('id="p-almost-small-note"'));
- assert.doesNotMatch(section(),/<table|data-p-action="almost-size" data-p-value="[123]"/);
+ assert.doesNotMatch(section().split('<details class="lab-method" id="p-almost-max-detail">')[0],/<table/);
+ assert.doesNotMatch(section(),/data-p-action="almost-size" data-p-value="[123]"/);
  renderPatternLab(root,sample.slice(0,2),"all");
  assert.match(summary(),/3 dezenas: 2 concursos \(100,00%\)/);
  renderPatternLab(root,[],"all");
  assert.match(summary(),/pelo menos dois concursos/);
  assert.doesNotMatch(summary(),/NaN|Infinity|100%/);
+});
+
+test("distribuição exclusiva da maior coincidência: tabela expansível, 100% e pares preservados",()=>{
+ const sample=[
+  r(1,"1996-03-11",[1,2,3,4,5,6]),
+  r(2,"1996-03-18",[1,2,3,4,5,7]),
+  r(3,"1996-03-25",[1,2,3,8,9,10]),
+  r(4,"1996-04-01",[21,22,23,24,25,26]),
+  r(5,"1996-04-08",[21,22,23,24,27,28]),
+  r(6,"1996-04-15",[40,41,42,43,44,45])
+ ];
+ const m=buildPatternLab(sample);
+ assert.deepEqual(m.maxOverlapCounts,[1,0,0,1,2,2,0]);
+ assert.equal(m.overlapCounts[3],2);
+ assert.equal(m.overlapContestCounts[3],3);
+ assert.equal(m.overlapCounts[4],1);
+ assert.equal(m.overlapCounts[5],1);
+ const root={dataset:{patternLab:"true"},innerHTML:""};
+ renderPatternLab(root,sample);
+ const details=()=>root.innerHTML.split('<details class="lab-method" id="p-almost-max-detail">')[1].split("</details>")[0];
+ assert.match(details(),/<summary>Maior coincidência por concurso/);
+ assert.match(details(),/<th scope="row">5 dezenas<\/th><td class="num">2<\/td>/);
+ assert.match(details(),/<th scope="row">3 dezenas<\/th><td class="num">1<\/td>/);
+ assert.match(details(),/<th scope="row">Total<\/th><td class="num">6<\/td><td class="num">100%/);
+ const percents=[...details().split("<tfoot>")[0].matchAll(/<td class="num">(\d+,\d+)%<\/td>/g)];
+ assert.equal(percents.length,7);
+ assert.equal(percents.reduce((sum,m)=>sum+Math.round(Number(m[1].replace(",", "."))*10000),0),1000000);
+ assert.match(root.innerHTML,/id="p-almost-small-note"/);
+ assert.match(root.innerHTML,/data-p-action="almost-size" data-p-value="4"/);
+ assert.doesNotMatch(root.innerHTML,/<details[^>]*id="p-almost-max-detail"[^>]* open/);
+ renderPatternLab(root,sample.slice(0,1));
+ assert.match(details(),/pelo menos dois concursos/);
+ assert.doesNotMatch(details(),/100%|<table/);
 });

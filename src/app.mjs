@@ -9,7 +9,7 @@ import {matchesCalendarDate,initTemporalFilter} from "./calendar-filter.mjs";
 import {fetchOrderArchive} from "./order-data.mjs";
 import {renderDrawOrder} from "./extraction-order.mjs?v=ranking-v4-icon";
 import {fetchResilient} from "./source-mobile.mjs?v=mobile-v1";
-import {renderPatternLab} from "./pattern-lab.mjs?v=coincidencias-concursos-v5";
+import {renderPatternLab} from "./pattern-lab.mjs?v=coincidencias-maior-v6";
 import {renderPatternCalculator} from "./pattern-calculator.mjs?v=forecaster-v2";
 import {renderMagnetism} from "./magnetism.mjs?v=holistic-v1";
 import {renderCelestial} from "./celestial-lab.mjs?v=persistencia-alinhamento-v1";
