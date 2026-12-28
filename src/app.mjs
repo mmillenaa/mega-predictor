@@ -1,4 +1,4 @@
-import {renderRelationsLab} from "./relations-lab.mjs?v=lab-relacoes-v1";
+import {renderRelationsLab} from "./relations-lab.mjs?v=matematica-v2";
 import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2";
 import {renderHistoryViews} from "./rankings.mjs?v=ranking-anual-v1";
 import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
@@ -116,10 +116,12 @@ function refreshPatternLab(){
   if(magnet?.dataset?.magnetism&&!$("conspiracao").hidden)renderMagnetism(magnet,activeRows,$("coincidence-scope").value);
   const persistence=$("p-persistence");
   if(persistence?.dataset?.persistence&&!$("conspiracao").hidden)renderPersistence(persistence,activeRows,$("coincidence-scope").value);
-  const relations=$("relations-lab");
-  if(relations?.dataset?.relationsLab&&!$("conspiracao").hidden)renderRelationsLab(relations,activeRows,$("coincidence-scope").value,rows);
   const sky=$("p-sky");
   if(sky?.dataset?.celestial&&!$("conspiracao").hidden)renderCelestial(sky,activeRows,$("coincidence-scope").value);
+}
+function refreshMathLab(){
+  const relations=$("relations-lab"),scope=$("math-scope"),pane=$("matematica");
+  if(relations?.dataset?.relationsLab&&scope&&pane&&!pane.hidden)renderRelationsLab(relations,activeRows,scope.value,rows);
 }
 function render(){
   syncPeriodYears();
@@ -131,7 +133,7 @@ function render(){
   resultCalendar?.syncYears(yearsInArchive(activeRows).reverse());
   gameRegistry?.updateArchive(rows);
   poolChecker?.updateArchive(rows);
-  renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();refreshPatternLab();
+  renderResults();renderVirada();renderHistory();renderConspiracy(activeRows);renderEraComparison();refreshPatternLab();refreshMathLab();
 }
 function changePeriod(changed){
   const start=$("period-start"),end=$("period-end");
@@ -180,6 +182,7 @@ function show(id){
   document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==id);
   $("period-panel").hidden=id==="bolao";
   if(id==="conspiracao")refreshPatternLab();
+  if(id==="matematica")refreshMathLab();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function saveCsv(text,name){
@@ -214,6 +217,7 @@ gameRegistry=setupGameRegistry($("game-registry"),$("registry-focus"),$("bolao")
 poolChecker=setupPoolChecker($("pool-checker"),$("bolao"));
 render();
 if($("pattern-lab")?.dataset?.patternLab||$("p-order")?.dataset?.drawOrder)$("coincidence-scope").addEventListener("change",()=>{refreshPatternLab();renderLunar(activeRows);});
+$("math-scope")?.addEventListener("change",refreshMathLab);
 refresh();
 const period=15*60*1000;
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},period);

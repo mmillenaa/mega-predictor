@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 // DOM simulado: testa a orquestração real do app, sem rede ou navegador externo.
 test("clique na linha do tempo altera resultados, Virada, ranking, coincidências e Lua",async()=>{
- const values={"period-era":"all","period-mode":"only",year:"all",kind:"all","page-size":"20","history-scope":"all","history-mode":"count","coincidence-scope":"all","coincidence-repeat-size":"all","coincidence-gap":"all","moon-phase":"0"};
+ const values={"period-era":"all","period-mode":"only",year:"all",kind:"all","page-size":"20","history-scope":"all","history-mode":"count","coincidence-scope":"all","math-scope":"all","coincidence-repeat-size":"all","coincidence-gap":"all","moon-phase":"0"};
  const nodes=new Map();
  const make=(id,value="")=>({
    id,value,textContent:"",innerHTML:"",hidden:false,disabled:false,handlers:{},dataset:{},options:[{}],
@@ -11,8 +11,8 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    addEventListener(name,fn){this.handlers[name]=fn;},querySelector(){return make("stub");},querySelectorAll(){return [];},
    scrollIntoView(){},closest(){return {open:false};}
  });
- const el=id=>{if(id==="bolao-budget")return null;if(!nodes.has(id)){const n=make(id,values[id]??"");if(id==="pattern-lab")n.dataset.patternLab="true";nodes.set(id,n);}return nodes.get(id);};
- const tabs=["results","virada","history","bolao","conspiracao"].map(id=>{const n=make(id);n.dataset.tab=id;return n;});
+ const el=id=>{if(id==="bolao-budget")return null;if(!nodes.has(id)){const n=make(id,values[id]??"");if(id==="pattern-lab")n.dataset.patternLab="true";if(id==="relations-lab"){n.dataset.relationsLab="true";n.querySelector=selector=>el(selector.slice(1));}if(id==="matematica")n.hidden=true;nodes.set(id,n);}return nodes.get(id);};
+ const tabs=["results","virada","history","bolao","conspiracao","matematica"].map(id=>{const n=make(id);n.dataset.tab=id;return n;});
  const rank=make("rank");rank.dataset.historyView="ranking";
  const line=make("line");line.dataset.historyView="lines";
  const source=[
@@ -75,6 +75,19 @@ test("clique na linha do tempo altera resultados, Virada, ranking, coincidência
    assert.ok(!bodyClasses.has("bolao-active"));
    assert.match(el("period-summary").textContent,/4 de 8 concursos/);
    assert.match(el("pattern-lab").innerHTML,/4 concursos no recorte atual/);
+   tabs.find(t=>t.id==="matematica").handlers.click();
+   assert.equal(el("conspiracao").hidden,true);
+   assert.equal(el("matematica").hidden,false);
+   assert.match(el("rel-scope").textContent,/4 concursos/);
+   el("math-scope").value="regular";el("math-scope").handlers.change();
+   assert.match(el("rel-scope").textContent,/3 concursos/);
+   assert.equal(el("coincidence-scope").value,"all");
+   el("math-scope").value="virada";el("math-scope").handlers.change();
+   assert.match(el("rel-scope").textContent,/1 concursos/);
+   tabs.find(t=>t.id==="conspiracao").handlers.click();
+   assert.equal(el("matematica").hidden,true);
+   assert.match(el("pattern-lab").innerHTML,/4 concursos no recorte atual/);
+
    el("period-reset").handlers.click();
    assert.match(el("period-summary").textContent,/8 de 8 concursos/);
    el("result-mode-day-month").handlers.click();
