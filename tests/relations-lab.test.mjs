@@ -57,9 +57,9 @@ test("dez modelos: probabilidades marginais coerentes, referência e ausência d
  assert.equal(evaluateRecord({contest:9999,p:first},history),null);
  assert.equal(Object.keys(evaluateRecord({contest:history[112][0],p:first},history)).length,10);
 });
-test("Matemática fica em aba independente e Teorias da conspiração preserva Lua, céu e ordem",()=>{
+test("Extras fica em aba independente e Teorias da conspiração preserva Lua, céu e ordem",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
- assert.match(html,/data-tab="conspiracao"[^>]*>Teorias da conspiração/);assert.match(html,/data-tab="matematica"[^>]*>Matemática/);assert.ok(html.indexOf('id="p-order"')<html.indexOf('id="p-lunar"'));assert.ok(html.indexOf('id="p-lunar"')<html.indexOf('id="p-sky"'));assert.ok(html.indexOf('id="matematica"')<html.indexOf('id="relations-lab"'));assert.ok(html.indexOf('id="p-sky"')<html.indexOf('id="matematica"'));assert.equal((html.match(/id="relations-lab"/g)||[]).length,1);assert.match(html,/id="math-scope"/);
+ assert.match(html,/data-tab="conspiracao"[^>]*>Teorias da conspiração/);assert.match(html,/data-tab="matematica"[^>]*>Extras/);assert.ok(html.indexOf('id="p-order"')<html.indexOf('id="p-lunar"'));assert.ok(html.indexOf('id="p-lunar"')<html.indexOf('id="p-sky"'));assert.ok(html.indexOf('id="matematica"')<html.indexOf('id="relations-lab"'));assert.ok(html.indexOf('id="p-sky"')<html.indexOf('id="matematica"'));assert.equal((html.match(/id="relations-lab"/g)||[]).length,1);assert.match(html,/id="math-scope"/);
  assert.match(app,/renderRelationsLab\(relations,activeRows,scope.value,rows\)/);assert.match(app,/if\(id==="matematica"\)refreshMathLab\(\)/);assert.match(app,/\$\("math-scope"\)\?\.addEventListener\("change",refreshMathLab\)/);
 });
 function fakeUI(context=null){

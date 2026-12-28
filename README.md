@@ -29,7 +29,7 @@ Mega Predictor é um projeto independente, documental e recreativo dedicado à s
 | Série histórica | Gráfico de linhas e ranking completo das 60 dezenas. Escolha todos os concursos ou somente a Mega da Virada, consulte contagens e frequências observadas e destaque linhas com o cursor. |
 | Nosso jacaré | Jacaré animado com números vermelhos e uma pequena explosão ao clicar. Seis números são escolhidos ao acaso, apenas como brincadeira — sem relacioná-los a previsões. |
 | Teorias da conspiração | Rankings de pares e sequências consecutivas, dezenas e grupos exatos repetidos, com consulta aos concursos correspondentes e recortes regular/Virada; fases lunares aproximadas. Não são recomendações de apostas. |
-| Matemática | Redes circulares, hipergrafos, geometria de Johnson, diagnósticos do acaso e auditoria de dez modelos com gráficos e tabelas suplementares. |
+| Extras | Redes circulares, hipergrafos, geometria de Johnson, diagnósticos do acaso e auditoria de dez modelos com gráficos e tabelas suplementares. |
 | Bolão Organizer | Simulação de orçamento em tempo real para 6 a 20 dezenas, estimativa de volantes, preço e sobra; composição manual com controle de saldo. Não registra apostas. |
 | Exportação | Dados das consultas de resultados e da Mega da Virada em CSV. |
 
@@ -212,7 +212,7 @@ A data do próximo concurso é lida quando informada pela CAIXA; o horário só 
 
 ### Laboratório matemático: relações, geometria e modelos
 
-A aba independente Matemática reúne quatro painéis expansíveis, com gráficos na leitura inicial e tabelas suplementares. Respeita o recorte histórico global e tem seletor independente de modalidade. O hipergrafo circular usa regiões coloridas para representar grupos completos; selecione um grupo para os destacar. A rede de 60 dezenas compara contagens, resíduos padronizados e frequências entre metades; transições respeitam concursos adjacentes, fases documentadas e edições da Virada. O hipergrafo exibe grupos de 3 a 6 dezenas, e comunidades por propagação de rótulos, centralidades, triângulos e pontes são exploratórios. Simulações uniformes com semente fixa comparam máximos de pares e trios e o autovalor dominante da covariância, com correção Monte Carlo por estatística. O grafo de Johnson J(60,6) calcula vizinhanças sem materializar 50 milhões de combinações.
+A aba independente Extras reúne quatro painéis expansíveis, com gráficos na leitura inicial e tabelas suplementares. Respeita o recorte histórico global e tem seletor independente de modalidade. O hipergrafo circular usa regiões coloridas para representar grupos completos; selecione um grupo para os destacar. A rede de 60 dezenas compara contagens, resíduos padronizados e frequências entre metades; transições respeitam concursos adjacentes, fases documentadas e edições da Virada. O hipergrafo exibe grupos de 3 a 6 dezenas, e comunidades por propagação de rótulos, centralidades, triângulos e pontes são exploratórios. Simulações uniformes com semente fixa comparam máximos de pares e trios e o autovalor dominante da covariância, com correção Monte Carlo por estatística. O grafo de Johnson J(60,6) calcula vizinhanças sem materializar 50 milhões de combinações.
 
 O painel de estrutura contém entropia marginal e perda de codificação binária em treino/teste, informação mútua temporal, autocorrelação e periodograma no maior trecho contíguo, covariância/autovalor e pontos de mudança candidatos, e risco empírico e sobrevivência por idade. São diagnósticos descritivos; não confundem varreduras exploratórias com testes confirmatórios.
 
