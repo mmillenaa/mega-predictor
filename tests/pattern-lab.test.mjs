@@ -95,25 +95,50 @@ test("coincidências exatas 0–6: totais exclusivos, atualização e recorte",(
  assert.deepEqual(buildPatternLab([]).overlapCounts,Array(7).fill(0));
 });
 
-test("distribuição completa: nota textual após os detalhes, 100% e atualização",()=>{
+test("participação histórica por concurso: categorias exatas independentes e contagem única",()=>{
+ const sample=[r(1,"1996-03-11",[1,2,3,4,5,6]),r(2,"1996-03-18",[1,2,3,7,8,9]),r(3,"1996-03-25",[1,4,10,11,12,13]),r(4,"1996-04-01",[21,22,23,24,25,26]),r(5,"1996-04-08",[1,2,3,7,14,15])];
+ const check=(model)=>{
+  const selected=model.rows;
+  const exact=selected.map((a,i)=>{
+   const counts=Array(7).fill(0);
+   for(let j=0;j<selected.length;j++)if(i!==j)counts[a.slice(2,8).filter(n=>selected[j].slice(2,8).includes(n)).length]++;
+   return counts;
+  });
+  assert.deepEqual(model.overlapPartnersByContest,exact);
+  assert.deepEqual(model.overlapContestCounts,Array.from({length:7},(_,k)=>exact.filter(c=>c[k]>0).length));
+  assert.deepEqual(model.overlapCounts,Array.from({length:7},(_,k)=>exact.reduce((s,c)=>s+c[k],0)/2));
+  assert.equal(model.isolatedContestCount,exact.filter(c=>!c.slice(1).some(n=>n>0)).length);
+ };
+ const model=buildPatternLab(sample);
+ check(model);
+ check(buildPatternLab(sample.slice(0,4)));
+ check(buildPatternLab(sample.slice(0,1)));
+ check(buildPatternLab([]));
+ const twins=[...sample,r(6,"1996-04-15",[1,2,3,4,5,6]),r(7,"1996-04-22",[1,2,3,4,5,60]),r(1140,"2009-12-31",[1,2,3,4,56,58])];
+ for(const scope of ["all","regular","virada"])check(buildPatternLab(twins,scope));
+ assert.equal(model.overlapPartnersByContest[0][3],2);
+ assert.equal(model.overlapContestCounts[3],3);
+ assert.equal(model.isolatedContestCount,1);
+});
+
+test("nota de concursos distintos: texto após os detalhes e percentuais sobre o recorte",()=>{
  const sample=[r(1,"1996-03-11",[1,2,3,4,5,6]),r(2,"1996-03-18",[1,2,3,7,8,9]),r(3,"1996-03-25",[1,4,10,11,12,13]),r(4,"1996-04-01",[21,22,23,24,25,26])];
  const root={dataset:{patternLab:"true"},innerHTML:""};
  renderPatternLab(root,sample,"all");
  const summary=()=>root.innerHTML.split('id="p-almost-small-note">')[1].split("</p>")[0];
  const section=()=>root.innerHTML.split('id="p-almost"')[1].split("</section>")[0];
- assert.match(summary(),/3 dezenas: 1 par \(16,6667%\)/);
- assert.match(summary(),/2 dezenas: 1 par \(16,6667%\)/);
- assert.match(summary(),/1 dezena: 1 par \(16,6666%\)/);
- assert.match(summary(),/0 dezenas: 3 pares \(50,00%\)/);
- for(const k of [4,5,6])assert.match(summary(),new RegExp(k+" dezenas: 0 pares \\(0,00%\\)"));
- assert.equal([...summary().matchAll(/\((\d+,\d+)%\)/g)].reduce((sum,m)=>sum+Math.round(Number(m[1].replace(",", "."))*10000),0),1000000);
- assert.match(summary(),/Total: 100%/);
- assert.match(section(),/Total: 6 comparações entre pares de concursos/);
+ assert.match(summary(),/3 dezenas: 2 concursos \(50,00%\)/);
+ assert.match(summary(),/2 dezenas: 2 concursos \(50,00%\)/);
+ assert.match(summary(),/1 dezena: 2 concursos \(50,00%\)/);
+ assert.match(summary(),/Sem nenhuma dezena em comum com qualquer outro concurso do recorte: 1 concurso \(25,00%\)/);
+ for(const k of [4,5,6])assert.match(summary(),new RegExp(k+" dezenas: 0 concursos \\(0,00%\\)"));
+ assert.match(summary(),/percentuais não somam 100%/);
+ assert.match(section(),/As barras e detalhes mostram pares de concursos/);
  assert.ok(section().indexOf('data-p-action="almost-page"')<section().indexOf('id="p-almost-small-note"'));
  assert.doesNotMatch(section(),/<table|data-p-action="almost-size" data-p-value="[123]"/);
  renderPatternLab(root,sample.slice(0,2),"all");
- assert.match(summary(),/3 dezenas: 1 par \(100,00%\)/);
+ assert.match(summary(),/3 dezenas: 2 concursos \(100,00%\)/);
  renderPatternLab(root,[],"all");
- assert.match(summary(),/3 dezenas: 0 pares \(—\)/);
- assert.doesNotMatch(summary(),/Total: 100%/);
+ assert.match(summary(),/pelo menos dois concursos/);
+ assert.doesNotMatch(summary(),/NaN|Infinity|100%/);
 });
