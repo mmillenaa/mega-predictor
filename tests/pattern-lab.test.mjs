@@ -69,3 +69,44 @@ test("gêmeos de quatro: categorias exclusivas e consulta pela barra",()=>{
  assert.equal((body.innerHTML.match(/<h4>4 dezenas em comum/g)||[]).length,3);
  assert.doesNotMatch(body.innerHTML,/<h4>[56] dezenas em comum/);
 });
+
+test("coincidências exatas 0–6: totais exclusivos, atualização e recorte",()=>{
+ const sample=[r(1,"2009-12-20",[1,2,3,4,5,6])];
+ // Um concurso com cada tamanho de interseção com o primeiro, inclusive 0 e 6.
+ for(let k=0;k<=6;k++)sample.push(r(k+2,k===3?"2009-12-31":k>3?"2010-01-02":"2009-12-21",[
+  ...Array.from({length:k},(_,n)=>n+1),...Array.from({length:6-k},(_,n)=>10+n+k*6)
+ ].sort((a,b)=>a-b)));
+ const brute=selected=>{
+  const counts=Array(7).fill(0);
+  for(let i=0;i<selected.length;i++)for(let j=0;j<i;j++){
+   const shared=selected[i].slice(2,8).filter(n=>selected[j].slice(2,8).includes(n)).length;
+   counts[shared]++;
+  }
+  return counts;
+ };
+ const model=buildPatternLab(sample);
+ assert.deepEqual(model.overlapCounts,brute(sample));
+ assert.ok(model.overlapCounts.every(n=>n>0));
+ assert.equal(model.overlapCounts.reduce((a,b)=>a+b,0),28);
+ assert.equal(model.almost.length,model.overlapCounts.slice(4).reduce((a,b)=>a+b,0));
+ assert.deepEqual(buildPatternLab(sample.slice(0,4)).overlapCounts,brute(sample.slice(0,4)));
+ assert.deepEqual(buildPatternLab(sample,"regular").overlapCounts,brute(sample.filter(row=>row[0]!==5)));
+ assert.deepEqual(buildPatternLab(sample,"virada").overlapCounts,Array(7).fill(0));
+ assert.deepEqual(buildPatternLab([]).overlapCounts,Array(7).fill(0));
+});
+
+test("totais numéricos de 3, 2 e 1: proporção de todos os pares, sem novas listas",()=>{
+ const sample=[r(1,"1996-03-11",[1,2,3,4,5,6]),r(2,"1996-03-18",[1,2,3,7,8,9]),r(3,"1996-03-25",[1,4,10,11,12,13]),r(4,"1996-04-01",[21,22,23,24,25,26])];
+ const root={dataset:{patternLab:"true"},innerHTML:""};
+ renderPatternLab(root,sample,"all");
+ const summary=()=>root.innerHTML.split('aria-label="Totais de coincidências exatas de uma a três dezenas"')[1].split("</table>")[0];
+ assert.match(summary(),/<th scope="row">3<\/th><td class="num">1<\/td><td class="num">16,67%/);
+ assert.match(summary(),/<th scope="row">2<\/th><td class="num">1<\/td><td class="num">16,67%/);
+ assert.match(summary(),/<th scope="row">1<\/th><td class="num">1<\/td><td class="num">16,67%/);
+ assert.match(root.innerHTML,/Total de 6 pares de concursos/);
+ assert.doesNotMatch(root.innerHTML,/data-p-action="almost-size" data-p-value="[123]"/);
+ renderPatternLab(root,sample.slice(0,2),"all");
+ assert.match(summary(),/<th scope="row">3<\/th><td class="num">1<\/td><td class="num">100,00%/);
+ renderPatternLab(root,[],"all");
+ assert.match(summary(),/<th scope="row">3<\/th><td class="num">0<\/td><td class="num">—/);
+});

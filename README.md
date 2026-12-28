@@ -138,7 +138,7 @@ O ranking reúne todos os 174 pares não ordenados com diferença 1, 2 ou 3. Con
 
 ### Observatório de coincidências
 
-A aba Teorias da conspiração oferece auditoria exploratória da uniformidade, pares e trios de quaisquer distâncias, progressões aritméticas, concursos quase idênticos, espelhos com soma 61, distribuição das somas, maiores ausências completas e simulação interativa de Monte Carlo. As análises são recalculadas ao abrir a aba ou alterar o recorte histórico e o tipo de concurso. Os gráficos e rankings permitem consultar as dezenas originais de cada concurso. Os valores-p são aproximados, exploratórios e não demonstram causalidade mecânica ou capacidade de previsão.
+A aba Teorias da conspiração oferece auditoria exploratória da uniformidade, pares e trios de quaisquer distâncias, progressões aritméticas, concursos quase idênticos, espelhos com soma 61, distribuição das somas, maiores ausências completas e simulação interativa de Monte Carlo. As análises são recalculadas ao abrir a aba ou alterar o recorte histórico e o tipo de concurso. Os gráficos e rankings permitem consultar as dezenas originais de cada concurso. Em Concursos quase idênticos, os totais e proporções de pares com exatamente uma, duas ou três dezenas comuns são calculados a partir das frequências dos subconjuntos e das categorias superiores; as listas detalhadas de quatro a seis continuam disponíveis. O denominador é o número de todos os pares de concursos do recorte, inclusive os sem dezenas comuns. Os valores-p são aproximados, exploratórios e não demonstram causalidade mecânica ou capacidade de previsão.
 
 ### Composições de bolões para diferentes orçamentos
 
