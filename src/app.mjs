@@ -1,3 +1,4 @@
+import {renderRelationsLab} from "./relations-lab.mjs?v=lab-relacoes-v1";
 import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2";
 import {renderHistoryViews} from "./rankings.mjs?v=ranking-anual-v1";
 import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
@@ -115,6 +116,8 @@ function refreshPatternLab(){
   if(magnet?.dataset?.magnetism&&!$("conspiracao").hidden)renderMagnetism(magnet,activeRows,$("coincidence-scope").value);
   const persistence=$("p-persistence");
   if(persistence?.dataset?.persistence&&!$("conspiracao").hidden)renderPersistence(persistence,activeRows,$("coincidence-scope").value);
+  const relations=$("relations-lab");
+  if(relations?.dataset?.relationsLab&&!$("conspiracao").hidden)renderRelationsLab(relations,activeRows,$("coincidence-scope").value,rows);
   const sky=$("p-sky");
   if(sky?.dataset?.celestial&&!$("conspiracao").hidden)renderCelestial(sky,activeRows,$("coincidence-scope").value);
 }
