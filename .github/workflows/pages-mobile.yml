@@ -41,17 +41,130 @@ jobs:
             fi
           fi
       - uses: actions/configure-pages@v5
+      - name: Recuperar e validar o histórico sem depender de uma única fonte
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile,rename} from "node:fs/promises";
+          import {parseArchive,SOURCE} from "./src/data.mjs";
+          import {parseOrderArchive,sameNumbers,validDate,validNumbers} from "./src/order-data.mjs";
+          import {splitCsv,SECONDARY_URL} from "./scripts/sync-draw-orders.mjs";
+          const path="dados/draws.jsonl";
+          const orders=parseOrderArchive(await readFile("dados/draw-orders.jsonl","utf8"));
+          const archive=new Map();
+          let conflicts=0;
+          const warn=msg=>console.log("::warning::"+msg);
+          const clean=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+          const tiers=["sena","quina","quadra"];
+          const normalize=(o)=>({...o,numbers:o.numbers.slice().sort((a,b)=>a-b)});
+          function merge(o,label){
+            const n=o.contestNumber,before=archive.get(n),order=orders.get(n);
+            // Retain the validated prior record. Reject conflicts instead of silently replacing it.
+            if(before&&(before.drawDate!==o.drawDate||!sameNumbers(before.numbers,o.numbers))){
+              conflicts++;if(conflicts<=8)warn(label+": divergência no concurso "+n+"; mantido o registro anterior.");return;
+            }
+            if(!before&&order&&!sameNumbers(order.drawOrder,o.numbers)){
+              conflicts++;if(conflicts<=8)warn(label+": dezenas divergentes da ordem no concurso "+n+"; registro não incorporado.");return;
+            }
+            if(!before){archive.set(n,normalize(o));return;}
+            // Preserve all non-missing historical prize fields; fill missing fields only.
+            for(const tier of tiers){
+              if(clean(before[tier]?.winners)===null&&clean(o[tier]?.winners)!==null)
+                before[tier]={...o[tier],...before[tier],winners:o[tier].winners};
+            }
+          }
+          function ingest(text,label){
+            const rows=parseArchive(text);
+            const objs=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>JSON.parse(l));
+            for(const o of objs)merge(o,label);
+            console.log(label+": "+rows.length+" concursos validados.");
+          }
+          async function fetchText(url){
+            const r=await fetch(url,{signal:AbortSignal.timeout(18000),headers:{Accept:"*/*"},cache:"no-store"});
+            if(!r.ok)throw Error("HTTP "+r.status);
+            return r.text();
+          }
+          // The durable repository snapshot has priority. Bootstrap from the exact prior deployment.
+          try{ingest(await readFile(path,"utf8"),"Acervo versionado");}catch(e){warn("Acervo versionado ainda indisponível: "+e.message);}
+          const remote=[
+            ["Última publicação","https://mmillenaa.github.io/mega-predictor/dados/draws.jsonl"],
+            ["Fonte histórica original",SOURCE],
+            ["Espelho CDN","https://cdn.jsdelivr.net/gh/mneves75/megasena-analyser-webapp@main/data/draws.jsonl"]
+          ];
+          for(const [label,url] of remote){
+            try{ingest(await fetchText(url),label);}catch(e){warn(label+" indisponível: "+e.message);}
+          }
+          // Secondary CSV is already used and checked by the order synchronizer.
+          // Read prize counts only when an explicitly named column is present; blanks stay unknown.
+          try{
+            const [head,...lines]=splitCsv(await fetchText(SECONDARY_URL));
+            if(!head||!["concurso","data_sorteio","dezenas"].every(k=>head.includes(k))||new Set(head).size!==head.length)
+              throw Error("Cabeçalho CSV inesperado");
+            const names={
+              sena:["ganhadores_sena","ganhadores_faixa_1","qtd_ganhadores_sena"],
+              quina:["ganhadores_quina","ganhadores_faixa_2","qtd_ganhadores_quina"],
+              quadra:["ganhadores_quadra","ganhadores_faixa_3","qtd_ganhadores_quadra"]
+            };
+            const columns=Object.fromEntries(tiers.map(t=>[t,names[t].find(k=>head.includes(k))]));
+            const seen=new Set(),candidate=[];
+            for(const line of lines){
+              if(line.length!==head.length)throw Error("Linha CSV inválida");
+              const o=Object.fromEntries(head.map((k,i)=>[k,line[i]])),n=Number(o.concurso);
+              if(!/^\d+$/.test(o.concurso)||!Number.isSafeInteger(n)||n<1||seen.has(n))throw Error("Concurso inválido ou duplicado");
+              seen.add(n);
+              if(o.provisorio==="1")continue;
+              const numbers=String(o.dezenas||"").trim().split(/\s+/).map(Number);
+              if(!validDate(o.data_sorteio)||!validNumbers(numbers))continue;
+              const existing=archive.get(n),order=orders.get(n);
+              // Do not introduce unaudited future results via the CSV alone.
+              if(!existing&&!order)continue;
+              const record={contestNumber:n,drawDate:o.data_sorteio,numbers};
+              for(const t of tiers){
+                const raw=columns[t]?String(o[columns[t]]||"").trim():"";
+                record[t]={winners:/^\d+$/.test(raw)?clean(Number(raw)):null};
+              }
+              candidate.push(record);
+            }
+            for(const rec of candidate)merge(rec,"CSV secundário");
+            console.log("CSV secundário: "+candidate.length+" concursos elegíveis; colunas de premiação: "+JSON.stringify(columns));
+          }catch(e){warn("CSV secundário indisponível ou inválido: "+e.message);}
+          // The complete validated order archive is an independent last resort for numbers/dates.
+          // It does not document winner counts, so never fabricate them.
+          for(const o of orders.values()){
+            if(!archive.has(o.contestNumber))
+              merge({contestNumber:o.contestNumber,drawDate:o.drawDate,numbers:o.drawOrder,
+                sena:{winners:null},quina:{winners:null},quadra:{winners:null}},"Acervo de extração");
+          }
+          const objects=[...archive.values()].sort((a,b)=>a.contestNumber-b.contestNumber);
+          const result=objects.map(o=>JSON.stringify(o)).join("\n")+"\n";
+          const validated=parseArchive(result);
+          const required=Math.max(3099,...orders.keys());
+          if(validated.at(-1)[0]<required)throw Error("Histórico incompleto: publicação interrompida para proteger o acervo.");
+          const missing=validated.filter(r=>r.slice(8).some(x=>x===null)).length;
+          if(missing)warn(missing+" concursos possuem alguma contagem de premiados indisponível (não convertida em zero).");
+          console.log("Acervo consolidado: "+validated.length+" concursos; último "+validated.at(-1)[0]+"; conflitos preservados: "+conflicts);
+          await writeFile(path+".tmp",result,"utf8");
+          await rename(path+".tmp",path);
+          NODE
+          if ! git diff --quiet -- dados/draws.jsonl || [ -n "$(git ls-files --others --exclude-standard -- dados/draws.jsonl)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dados/draws.jsonl
+            if ! git diff --cached --quiet; then
+              git commit -m "Preservar e atualizar o histórico validado da Mega-Sena"
+              if ! git push origin HEAD:main; then
+                echo "::warning::Não foi possível persistir o histórico; a versão validada será publicada e a próxima execução tentará novamente."
+              fi
+            fi
+          fi
       - name: Preparar site e validar a base de contingência
         run: |
           mkdir -p _site/dados
           cp index.html _site/
           cp -R src assets _site/
-          cp dados/draw-orders.jsonl _site/dados/
-          node --input-type=module -e 'import {parseOrderArchive} from "./src/order-data.mjs"; import {readFileSync} from "node:fs"; console.log("Ordens:",parseOrderArchive(readFileSync("_site/dados/draw-orders.jsonl","utf8")).size)'
-          curl -fL --retry 3 --connect-timeout 15 --max-time 90 \
-            https://raw.githubusercontent.com/mneves75/megasena-analyser-webapp/main/data/draws.jsonl \
-            -o _site/dados/draws.jsonl
-          node --input-type=module -e 'import {parseArchive} from "./src/data.mjs"; import {readFileSync} from "node:fs"; console.log("Concursos:",parseArchive(readFileSync("_site/dados/draws.jsonl","utf8")).length)'
+          cp dados/draw-orders.jsonl dados/draws.jsonl _site/dados/
+          node --input-type=module -e 'import {parseArchive} from "./src/data.mjs"; import {parseOrderArchive} from "./src/order-data.mjs"; import {readFileSync} from "node:fs"; console.log("Concursos:",parseArchive(readFileSync("_site/dados/draws.jsonl","utf8")).length,"Ordens:",parseOrderArchive(readFileSync("_site/dados/draw-orders.jsonl","utf8")).size)'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
