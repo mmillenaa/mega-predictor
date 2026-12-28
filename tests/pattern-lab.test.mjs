@@ -95,18 +95,20 @@ test("coincidências exatas 0–6: totais exclusivos, atualização e recorte",(
  assert.deepEqual(buildPatternLab([]).overlapCounts,Array(7).fill(0));
 });
 
-test("totais numéricos de 3, 2 e 1: proporção de todos os pares, sem novas listas",()=>{
+test("coincidências menores: nota textual após os detalhes, proporção e atualização",()=>{
  const sample=[r(1,"1996-03-11",[1,2,3,4,5,6]),r(2,"1996-03-18",[1,2,3,7,8,9]),r(3,"1996-03-25",[1,4,10,11,12,13]),r(4,"1996-04-01",[21,22,23,24,25,26])];
  const root={dataset:{patternLab:"true"},innerHTML:""};
  renderPatternLab(root,sample,"all");
- const summary=()=>root.innerHTML.split('aria-label="Totais de coincidências exatas de uma a três dezenas"')[1].split("</table>")[0];
- assert.match(summary(),/<th scope="row">3<\/th><td class="num">1<\/td><td class="num">16,67%/);
- assert.match(summary(),/<th scope="row">2<\/th><td class="num">1<\/td><td class="num">16,67%/);
- assert.match(summary(),/<th scope="row">1<\/th><td class="num">1<\/td><td class="num">16,67%/);
- assert.match(root.innerHTML,/Total de 6 pares de concursos/);
- assert.doesNotMatch(root.innerHTML,/data-p-action="almost-size" data-p-value="[123]"/);
+ const summary=()=>root.innerHTML.split('id="p-almost-small-note">')[1].split("</p>")[0];
+ const section=()=>root.innerHTML.split('id="p-almost"')[1].split("</section>")[0];
+ assert.match(summary(),/3 dezenas: 1 par \(16,67%\)/);
+ assert.match(summary(),/2 dezenas: 1 par \(16,67%\)/);
+ assert.match(summary(),/1 dezena: 1 par \(16,67%\)/);
+ assert.match(section(),/Total: 6 comparações entre pares de concursos/);
+ assert.ok(section().indexOf('data-p-action="almost-page"')<section().indexOf('id="p-almost-small-note"'));
+ assert.doesNotMatch(section(),/<table|data-p-action="almost-size" data-p-value="[123]"/);
  renderPatternLab(root,sample.slice(0,2),"all");
- assert.match(summary(),/<th scope="row">3<\/th><td class="num">1<\/td><td class="num">100,00%/);
+ assert.match(summary(),/3 dezenas: 1 par \(100,00%\)/);
  renderPatternLab(root,[],"all");
- assert.match(summary(),/<th scope="row">3<\/th><td class="num">0<\/td><td class="num">—/);
+ assert.match(summary(),/3 dezenas: 0 pares \(—\)/);
 });

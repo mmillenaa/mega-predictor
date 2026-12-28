@@ -148,12 +148,13 @@ function rankMarkup(kind){
 }
 function smallOverlapMarkup(m,total){
   const percent=n=>total?(100*n/total).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%":"—";
-  return '<h4>Coincidências de 1 a 3 dezenas</h4><div class="table-scroll"><table class="pattern-ranking" aria-label="Totais de coincidências exatas de uma a três dezenas"><thead><tr><th scope="col">Dezenas em comum</th><th scope="col">Pares de concursos</th><th scope="col">Proporção</th></tr></thead><tbody>'+[3,2,1].map(k=>'<tr><th scope="row">'+k+'</th><td class="num">'+fmt(m.overlapCounts[k])+'</td><td class="num">'+percent(m.overlapCounts[k])+'</td></tr>').join("")+'</tbody></table></div>'+note("Total de "+fmt(total)+" pares de concursos no recorte (incluindo os sem coincidências). Categorias exatas, sem dupla contagem.");
+  const items=[3,2,1].map(k=>k+(k===1?" dezena: ":" dezenas: ")+fmt(m.overlapCounts[k])+(m.overlapCounts[k]===1?" par (":" pares (")+percent(m.overlapCounts[k])+")");
+  return '<p class="note" id="p-almost-small-note">Coincidências menores (exatas): '+items.join("; ")+'. Ao comparar com o histórico inteiro, encontrar coincidências menores é comum. As maiores são mais raras por par de concursos; nenhuma coincidência altera a chance de uma combinação em um sorteio independente.</p>';
 }
 function almostMarkup(){
   const m=state.model,u=state.ui,total=choose(m.N,2),values=[4,5,6].map(id=>({id,label:id+" em comum",count:m.overlapCounts[id],expected:total*choose(6,id)*choose(54,6-id)/TOTAL_COMBINATIONS}));
   const list=m.almost.filter(x=>x.size===u.almostSize);u.almostPage=clampPage(u.almostPage,list.length,5);
-  return barRows(values.map(v=>({...v,active:v.id===u.almostSize})),"almost-size")+refs+note("Compara todos os pares de concursos do recorte, não apenas os imediatamente consecutivos; cada par de concursos é contado uma vez, na categoria exata de dezenas em comum.")+smallOverlapMarkup(m,total)+(list.length?list.slice(u.almostPage*5,u.almostPage*5+5).map(x=>'<div class="pattern-detail"><h4>'+x.size+' dezenas em comum '+balls(x.common)+'</h4>'+draw(m.rows[x.a],x.common)+draw(m.rows[x.b],x.common)+'</div>').join(""):empty())+pagebar("almost-page",u.almostPage,list.length,5);
+  return barRows(values.map(v=>({...v,active:v.id===u.almostSize})),"almost-size")+refs+note("Compara todos os pares de concursos do recorte, não apenas os imediatamente consecutivos; cada par de concursos é contado uma vez, na categoria exata de dezenas em comum. Total: "+fmt(total)+" comparações entre pares de concursos, inclusive aqueles sem dezenas em comum.")+(list.length?list.slice(u.almostPage*5,u.almostPage*5+5).map(x=>'<div class="pattern-detail"><h4>'+x.size+' dezenas em comum '+balls(x.common)+'</h4>'+draw(m.rows[x.a],x.common)+draw(m.rows[x.b],x.common)+'</div>').join(""):empty())+pagebar("almost-page",u.almostPage,list.length,5)+smallOverlapMarkup(m,total);
 }
 function mirrorMarkup(){
   const m=state.model,u=state.ui,list=m.mirrorGroups[u.mirror];u.mirrorPage=clampPage(u.mirrorPage,list.length,8);
@@ -185,7 +186,7 @@ export function renderPatternLab(root,input,scope="all"){
     sec("p-pairs","Pares recorrentes — todas as distâncias","A associação entre duas dezenas é contada mesmo quando estão longe no volante.",sectionBody("p-pairs-body",rankMarkup("pairs")))+
     sec("p-triples","Trios recorrentes","Todos os grupos possíveis de três dezenas, inclusive aqueles que nunca apareceram.",sectionBody("p-triples-body",rankMarkup("triples")),true)+
     sec("p-arith","Progressões aritméticas","Três dezenas igualmente espaçadas: por exemplo, 09–25–41. Um concurso pode conter mais de uma progressão.",sectionBody("p-arith-body",rankMarkup("progressions")))+
-    sec("p-almost","Concursos quase idênticos","Quantas dezenas os sorteios de quaisquer datas compartilham? Consulte os detalhes de quatro, cinco ou seis dezenas e os totais de uma a três.",sectionBody("p-almost-body",almostMarkup()),true)+
+    sec("p-almost","Concursos quase idênticos","Quais sorteios de quaisquer datas compartilham quatro, cinco ou seis dezenas?",sectionBody("p-almost-body",almostMarkup()),true)+
     sec("p-mirror","Dezenas espelhadas","Dezenas complementares cuja soma é 61, como 03 e 58. Até três pares podem aparecer no mesmo sorteio.",sectionBody("p-mirror-body",mirrorMarkup()))+
     sec("p-sum","Soma das seis dezenas","Compare a curva histórica das somas com as probabilidades combinatórias exatas e descubra os concursos extremos.",sectionBody("p-sum-body",sumMarkup()),true)+
     sec("p-gap","Recordes de ausência","As maiores distâncias entre aparições da mesma dezena. A ausência passada não altera a chance futura.",sectionBody("p-gap-body",gapMarkup()))+
