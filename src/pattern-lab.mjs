@@ -146,15 +146,27 @@ function rankMarkup(kind){
   const table='<div class="table-scroll"><table class="pattern-ranking"><thead><tr><th>Dezenas</th><th>Aparições</th><th>Concursos</th></tr></thead><tbody>'+filtered.slice(u.page*12,u.page*12+12).map(d=>'<tr><th>'+balls(d.numbers)+'</th><td>'+fmt(d.count)+'</td><td>'+btn("Consultar","rank-"+kind,d.id)+'</td></tr>').join("")+'</tbody></table></div>';
   return '<div class="pattern-metrics">'+metric("Grupos possíveis",fmt(list.length))+metric("Espera por grupo",fmt(expected))+(kind==="progressions"?metric("Concursos com progressão",fmt(m.apDraws))+metric("Trios encontrados",fmt(m.apCount)):"")+'</div><div class="field pattern-field"><label for="p-search-'+kind+'">Buscar dezenas do grupo</label><input id="p-search-'+kind+'" autocomplete="off" placeholder="Ex.: 05 27" value="'+u.query.replace(/[^\d ,;-]/g,"")+'"></div><div id="p-rank-body-'+kind+'">'+graph+refs+(filtered.length?table:empty())+pagebar("rank-page-"+kind,u.page,filtered.length,12)+(selected?'<div class="pattern-detail"><h4>Concursos: '+balls(selected.numbers)+' · '+fmt(selected.count)+' ocorrências</h4>'+entryList(selected.hits.slice(page*8,page*8+8),()=>selected.numbers)+pagebar("match-page-"+kind,page,selected.count,8)+'</div>':note("Toque em uma barra ou em Consultar para ver as seis dezenas sorteadas."))+'</div>';
 }
-function smallOverlapMarkup(m,total){
-  const percent=n=>total?(100*n/total).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%":"—";
-  const items=[3,2,1].map(k=>k+(k===1?" dezena: ":" dezenas: ")+fmt(m.overlapCounts[k])+(m.overlapCounts[k]===1?" par (":" pares (")+percent(m.overlapCounts[k])+")");
-  return '<p class="note" id="p-almost-small-note">Coincidências menores (exatas): '+items.join("; ")+'. Ao comparar com o histórico inteiro, encontrar coincidências menores é comum. As maiores são mais raras por par de concursos; nenhuma coincidência altera a chance de uma combinação em um sorteio independente.</p>';
+function overlapSummaryMarkup(m,total){
+  // Cada unidade representa 0,0001 ponto percentual. Distribuir as
+  // sobras do arredondamento pelos maiores restos preserva o total de 100%.
+  const scale=1000000;
+  const rates=m.overlapCounts.map((n,k)=>{
+    const raw=total?n*scale/total:0,units=Math.floor(raw);
+    return {k,units,remainder:raw-units};
+  });
+  if(total){
+    const remaining=scale-rates.reduce((sum,r)=>sum+r.units,0);
+    const order=rates.slice().sort((a,b)=>b.remainder-a.remainder||b.k-a.k);
+    for(let i=0;i<remaining;i++)order[i].units++;
+  }
+  const percent=k=>total?(rates[k].units/10000).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4})+"%":"—";
+  const items=[6,5,4,3,2,1,0].map(k=>k+(k===1?" dezena: ":" dezenas: ")+fmt(m.overlapCounts[k])+(m.overlapCounts[k]===1?" par (":" pares (")+percent(k)+")");
+  return '<p class="note" id="p-almost-small-note">Distribuição de todas as coincidências exatas: '+items.join("; ")+'. '+(total?'Total: 100% (percentuais arredondados). ':'')+'Ao comparar com o histórico inteiro, encontrar coincidências menores é comum. As maiores são mais raras por par de concursos; nenhuma coincidência altera a chance de uma combinação em um sorteio independente.</p>';
 }
 function almostMarkup(){
   const m=state.model,u=state.ui,total=choose(m.N,2),values=[4,5,6].map(id=>({id,label:id+" em comum",count:m.overlapCounts[id],expected:total*choose(6,id)*choose(54,6-id)/TOTAL_COMBINATIONS}));
   const list=m.almost.filter(x=>x.size===u.almostSize);u.almostPage=clampPage(u.almostPage,list.length,5);
-  return barRows(values.map(v=>({...v,active:v.id===u.almostSize})),"almost-size")+refs+note("Compara todos os pares de concursos do recorte, não apenas os imediatamente consecutivos; cada par de concursos é contado uma vez, na categoria exata de dezenas em comum. Total: "+fmt(total)+" comparações entre pares de concursos, inclusive aqueles sem dezenas em comum.")+(list.length?list.slice(u.almostPage*5,u.almostPage*5+5).map(x=>'<div class="pattern-detail"><h4>'+x.size+' dezenas em comum '+balls(x.common)+'</h4>'+draw(m.rows[x.a],x.common)+draw(m.rows[x.b],x.common)+'</div>').join(""):empty())+pagebar("almost-page",u.almostPage,list.length,5)+smallOverlapMarkup(m,total);
+  return barRows(values.map(v=>({...v,active:v.id===u.almostSize})),"almost-size")+refs+note("Compara todos os pares de concursos do recorte, não apenas os imediatamente consecutivos; cada par de concursos é contado uma vez, na categoria exata de dezenas em comum. Total: "+fmt(total)+" comparações entre pares de concursos, inclusive aqueles sem dezenas em comum.")+(list.length?list.slice(u.almostPage*5,u.almostPage*5+5).map(x=>'<div class="pattern-detail"><h4>'+x.size+' dezenas em comum '+balls(x.common)+'</h4>'+draw(m.rows[x.a],x.common)+draw(m.rows[x.b],x.common)+'</div>').join(""):empty())+pagebar("almost-page",u.almostPage,list.length,5)+overlapSummaryMarkup(m,total);
 }
 function mirrorMarkup(){
   const m=state.model,u=state.ui,list=m.mirrorGroups[u.mirror];u.mirrorPage=clampPage(u.mirrorPage,list.length,8);

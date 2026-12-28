@@ -95,15 +95,19 @@ test("coincidências exatas 0–6: totais exclusivos, atualização e recorte",(
  assert.deepEqual(buildPatternLab([]).overlapCounts,Array(7).fill(0));
 });
 
-test("coincidências menores: nota textual após os detalhes, proporção e atualização",()=>{
+test("distribuição completa: nota textual após os detalhes, 100% e atualização",()=>{
  const sample=[r(1,"1996-03-11",[1,2,3,4,5,6]),r(2,"1996-03-18",[1,2,3,7,8,9]),r(3,"1996-03-25",[1,4,10,11,12,13]),r(4,"1996-04-01",[21,22,23,24,25,26])];
  const root={dataset:{patternLab:"true"},innerHTML:""};
  renderPatternLab(root,sample,"all");
  const summary=()=>root.innerHTML.split('id="p-almost-small-note">')[1].split("</p>")[0];
  const section=()=>root.innerHTML.split('id="p-almost"')[1].split("</section>")[0];
- assert.match(summary(),/3 dezenas: 1 par \(16,67%\)/);
- assert.match(summary(),/2 dezenas: 1 par \(16,67%\)/);
- assert.match(summary(),/1 dezena: 1 par \(16,67%\)/);
+ assert.match(summary(),/3 dezenas: 1 par \(16,6667%\)/);
+ assert.match(summary(),/2 dezenas: 1 par \(16,6667%\)/);
+ assert.match(summary(),/1 dezena: 1 par \(16,6666%\)/);
+ assert.match(summary(),/0 dezenas: 3 pares \(50,00%\)/);
+ for(const k of [4,5,6])assert.match(summary(),new RegExp(k+" dezenas: 0 pares \\(0,00%\\)"));
+ assert.equal([...summary().matchAll(/\((\d+,\d+)%\)/g)].reduce((sum,m)=>sum+Math.round(Number(m[1].replace(",", "."))*10000),0),1000000);
+ assert.match(summary(),/Total: 100%/);
  assert.match(section(),/Total: 6 comparações entre pares de concursos/);
  assert.ok(section().indexOf('data-p-action="almost-page"')<section().indexOf('id="p-almost-small-note"'));
  assert.doesNotMatch(section(),/<table|data-p-action="almost-size" data-p-value="[123]"/);
@@ -111,4 +115,5 @@ test("coincidências menores: nota textual após os detalhes, proporção e atua
  assert.match(summary(),/3 dezenas: 1 par \(100,00%\)/);
  renderPatternLab(root,[],"all");
  assert.match(summary(),/3 dezenas: 0 pares \(—\)/);
+ assert.doesNotMatch(summary(),/Total: 100%/);
 });
