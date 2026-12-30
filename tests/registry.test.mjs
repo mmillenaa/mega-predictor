@@ -49,7 +49,8 @@ test("distingue combinação duplicada, numeração repetida, lacuna e coincidê
  assert.match(auditMarkup(a),/Concurso 3 · 25\/03\/1996<\/span><strong class="registry-history-numbers">05 10 27 33 37 53<\/strong>/);
  assert.match(auditMarkup(a),/Concurso 1 · 11\/03\/1996<\/span><strong class="registry-history-numbers">05 10 27 33 37 53<\/strong>/);
  assert.match(auditMarkup(a),/class="registry-audit-numbers">53 37 33 27 10 05<\/span>/);
- assert.doesNotMatch(auditMarkup(a),/registry-warning|Numeração ausente|Duplicado de|Intervalos entre dezenas|Diferenças entre dezenas/);
+ assert.doesNotMatch(auditMarkup(a),/registry-warning|Numeração ausente|Intervalos entre dezenas|Diferenças entre dezenas/);
+ assert.match(auditMarkup(a),/Duplicado do Jogo 01 \(entrada 1\)/);
 });
 test("auditoria sem acervo não afirma ineditismo e lacunas muito grandes são compactadas",()=>{
  const a=auditRegistry(parseRegistryText("999999: 01 02 03 04 05 06"),null);
@@ -129,7 +130,8 @@ test("auditoria histórica não exige confirmação de lacunas/duplicados locais
  const {get,mount,click}=fixture();const panel=mount();panel.updateArchive(historical);
  get("registry-input").value="01: 05 10 27 33 37 53\n03: 53 37 33 27 10 05";
  get("registry-input").handlers.input();click("registry-verify");assert.equal(get("registry-start").disabled,false);
- assert.doesNotMatch(get("registry-audit").innerHTML,/Numeração ausente|Duplicado de|Intervalos entre dezenas/);
+ assert.doesNotMatch(get("registry-audit").innerHTML,/Numeração ausente|Intervalos entre dezenas/);
+ assert.match(get("registry-audit").innerHTML,/Duplicado do Jogo 01/);
  click("registry-start");click("registry-focus-mark");click("registry-exit");
  get("registry-input").value="01: 01 01 02 03 04 05";get("registry-input").handlers.input();click("registry-verify");
  assert.equal(get("registry-start").disabled,true);
@@ -173,4 +175,28 @@ test("registro em foco exibe todas as dezenas da aposta múltipla",()=>{
  assert.equal(get("registry-focus-grid")["data-extended"],"true");
  assert.equal(get("registry-focus-grid")["aria-label"],"20 dezenas do jogo");
  assert.equal((get("registry-focus-grid").innerHTML.match(/<span>/g)||[]).length,20);
+});
+
+test("duplicidade na lista é sinalizada sem ocultar o histórico, inclusive em apostas múltiplas ou noutra página",()=>{
+ const a=auditRegistry(parseRegistryText("01: 05 10 27 33 37 53\n02: 53 37 33 27 10 05\n03: 01 02 03 04 05 06 07\n04: 07 06 05 04 03 02 01\n05: 01 02 03 04 05 06"),buildHistoryIndex(historical));
+ const html=auditMarkup(a);
+ assert.equal(a.duplicates,2);
+ assert.match(html,/2 entradas duplicadas mantidas/);
+ assert.match(html,/Repetição integral<\/span><span class="registry-audit-status duplicate"[^>]*>Duplicado do Jogo 01 \(entrada 1\)/);
+ assert.match(html,/Nenhuma combinação de seis no acervo<\/span><span class="registry-audit-status duplicate"[^>]*>Duplicado do Jogo 03 \(entrada 3\)/);
+ assert.equal((html.match(/class="registry-audit-status duplicate"/g)||[]).length,2);
+ assert.equal(a.games[4].duplicateOf,null);
+ const entries=["60 5 10 27 33 37 53",...Array.from({length:11},(_,i)=>"01 02 03 04 05 "+(i+6)),"53 37 33 27 10 05 60"];
+ const later=auditRegistry(parseRegistryText(entries.join("\n")),null);
+ assert.match(auditMarkup(later,[],1),/Histórico indisponível<\/span><span class="registry-audit-status duplicate"[^>]*>Duplicado do Jogo 01 \(entrada 1\)/);
+});
+test("registro mantém duas entradas iguais, sem confirmação ou bloqueio",()=>{
+ const {get,mount,click,flush}=fixture();const panel=mount();panel.updateArchive(historical);
+ get("registry-input").value="01: 05 10 27 33 37 53\n02: 53 37 33 27 10 05";
+ get("registry-input").handlers.input();click("registry-verify");
+ assert.equal(get("registry-start").disabled,false);
+ assert.match(get("registry-audit").innerHTML,/1 entrada duplicada mantida/);
+ click("registry-start");click("registry-focus-mark");flush();click("registry-focus-mark");flush();
+ assert.equal(get("registry-focus-progress").value,2);
+ assert.equal(get("registry-focus-complete").hidden,false);
 });

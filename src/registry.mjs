@@ -29,6 +29,13 @@ function historyStatus(game){
   if(!game.matches.length)return '<span class="registry-audit-status good">Jogo inédito no acervo</span>';
   return '<span class="registry-audit-status exact">Repetição integral</span>';
 }
+// Duplicidade da lista é independente da correspondência com o acervo.
+function duplicateStatus(game,games){
+  if(game.duplicateOf===null)return "";
+  const first=games[game.duplicateOf];
+  if(!first)return "";
+  return '<span class="registry-audit-status duplicate" title="Jogo mantido na lista. Primeira ocorrência: entrada '+(first.index+1)+'.">Duplicado do '+esc(gameName(first))+' (entrada '+fmt(first.index+1)+')</span>';
+}
 function historyDetail(game){
   if(!game.key)return '<div class="registry-bad">Linha '+game.line+' · '+game.errors.map(esc).join(" ")+'</div>';
   if(!game.matches?.length)return "";
@@ -40,11 +47,11 @@ export function auditMarkup(audit,done=[],page=0){
   const max=Math.max(0,Math.ceil(audit.games.length/PER_PAGE)-1);
   const p=Math.max(0,Math.min(max,page)),from=p*PER_PAGE,to=Math.min(from+PER_PAGE,audit.games.length);
   const extended=audit.games.some(g=>g.key&&g.nums.length>6);
-  const summary=fmt(audit.games.length)+' jogos · '+(audit.historyReady?fmt(audit.novel)+(extended?' sem combinação de seis no acervo · ':' inéditos · ')+fmt(audit.historical)+(extended?' com combinação histórica de seis':' com repetição integral'):"Histórico indisponível")+(audit.invalid?' · '+fmt(audit.invalid)+' entradas inválidas':"");
+  const summary=fmt(audit.games.length)+' jogos · '+(audit.historyReady?fmt(audit.novel)+(extended?' sem combinação de seis no acervo · ':' inéditos · ')+fmt(audit.historical)+(extended?' com combinação histórica de seis':' com repetição integral'):"Histórico indisponível")+(audit.invalid?' · '+fmt(audit.invalid)+' entradas inválidas':"")+(audit.duplicates?' · '+fmt(audit.duplicates)+(audit.duplicates===1?' entrada duplicada mantida':' entradas duplicadas mantidas'):"");
   const list=audit.games.slice(from,to).map(g=>{
     const title=gameName(g)+(done.includes(g.index)?" ✓":"");
     const nums=g.key?g.nums.map(pad).join(" "):esc(g.raw||"(sem dezenas)");
-    return '<article class="registry-audit-row"><div class="registry-audit-line"><strong class="registry-audit-label">'+esc(title)+'</strong><span class="registry-audit-numbers">'+nums+'</span>'+historyStatus(g)+'</div>'+historyDetail(g)+'</article>';
+    return '<article class="registry-audit-row"><div class="registry-audit-line"><strong class="registry-audit-label">'+esc(title)+'</strong><span class="registry-audit-numbers">'+nums+'</span>'+historyStatus(g)+duplicateStatus(g,audit.games)+'</div>'+historyDetail(g)+'</article>';
   }).join("");
   return '<h4>Conferência dos jogos</h4><p class="registry-summary">'+summary+'</p><div class="registry-audit-list">'+list+'</div>'+
     (max?'<div class="registry-pagination"><span>'+fmt(from+1)+'–'+fmt(to)+' de '+fmt(audit.games.length)+'</span><div><button type="button" data-reg-page="-1" '+(p===0?"disabled":"")+'>Anterior</button> <button type="button" data-reg-page="1" '+(p===max?"disabled":"")+'>Próxima</button></div></div>':"");
