@@ -33,6 +33,9 @@
 .personal-slip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:#fff9e4;border-radius:5px;padding:9px;gap:3px;margin:8px 0 12px}
 #p-personal .personal-slip button{padding:6px 1px;font-family:inherit;font-size:clamp(13px,2vw,17px);font-weight:700;color:#a33e40;background:transparent;border:1px solid transparent;border-radius:3px}
 #p-personal .personal-slip button[aria-pressed=true]{background:#e7efdf;color:#246847;border-color:#92b393}
+#p-personal .personal-slip button[aria-pressed=true][data-personal-tier=orange]{background:#fde4c6;color:#894307;border-color:#d89c5f}
+#p-personal .personal-slip button[aria-pressed=true][data-personal-tier=blue]{background:#dfebfb;color:#214c86;border-color:#89abd8}
+#p-personal .personal-slip button[aria-pressed=true][data-personal-tier=purple]{background:#eee0f8;color:#66388a;border-color:#b99ad3}
 #p-personal .personal-slip button:focus-visible{outline:2px solid var(--green);outline-offset:0}
 .personal-overlap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:8px 0}
 #p-personal .personal-overlap-grid button{background:#f3f6ed;text-align:left;padding:8px 10px;font-variant-numeric:tabular-nums}

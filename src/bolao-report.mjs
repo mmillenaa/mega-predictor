@@ -1,5 +1,5 @@
 /* Relatório documental de conferência; não inclui valores de cotas nem presume bilhetes registrados. */
-import {formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs";
+import {formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs?v=apostas-multiplas-v1";
 
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -60,6 +60,7 @@ export function reportMarkup(summary,result,{title="",mode="full",duplicates=0,c
     '<div class="pool-report-overview">'+distributionChart(distribution)+rateio(result)+'</div>'+
     participantTable(ranked)+
     (duplicates?'<p class="pool-report-note">'+int(duplicates)+' ocorrência(s) de combinações repetidas; cada linha conta separadamente.</p>':"")+
+    (ranked.some(g=>g.nums.length>6)?'<p class="pool-report-note">Apostas múltiplas: a faixa é a maior atingida por jogo; não são calculados os prêmios das combinações internas.</p>':"")+
     '<p class="pool-report-note pool-report-legend"><span class="pool-report-hit">00</span> Acerto destacado em verde. Jogos ordenados pela quantidade de acertos.</p>'+
     gamesTable(visible,heading,hasGroups)+
     (!full&&!won&&best.length>visible.length?'<p class="pool-report-note">Resumo: exibidos '+int(visible.length)+' de '+int(best.length)+' jogos empatados na melhor faixa. Escolha o relatório completo para todos.</p>':"")+

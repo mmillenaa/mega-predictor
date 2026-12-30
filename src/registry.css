@@ -101,6 +101,8 @@
   }
 }
 
+.registry-focus-grid[data-extended=true]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.registry-focus-grid[data-extended=true]>span{min-height:clamp(49px,11vw,100px);font-size:clamp(28px,8vw,60px)}
 .registry-focus-grid{position:relative}
 .registry-focus-grid.is-registered::after{
   content:"✓";position:absolute;top:5px;right:5px;width:34px;height:34px;

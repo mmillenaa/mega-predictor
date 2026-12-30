@@ -124,7 +124,7 @@
   .pool-report-game-table.no-groups th:nth-child(2){width:56%}
   .pool-report-game-table.no-groups th:nth-child(3){width:14%}
   .pool-report-game-table.no-groups th:nth-child(4){width:18%}
-  .pool-report-game-numbers{display:inline-flex;align-items:center;gap:2pt;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:9.5pt}
+  .pool-report-game-numbers{display:inline-flex;align-items:center;gap:2pt;flex-wrap:wrap;white-space:normal;font-variant-numeric:tabular-nums;font-size:9.5pt}
   .pool-report-game-numbers span,.pool-report-hit{display:inline-block;padding:1pt 3pt;border-radius:2pt;text-align:center;font-weight:700}
   .pool-report-hit{background:#246548!important;color:white!important}
   .pool-report-game-table .pool-report-winner{background:#e1f2e4;font-weight:700}

@@ -21,13 +21,13 @@ test("importa os cinco formatos reais, números sem rótulo e vários jogos na m
  assert.deepEqual(o.games.map(g=>g.id),[1,2]);
 });
 test("validação não descarta entradas, acusa número repetido, ausente, fora da faixa e texto inválido",()=>{
- const raw="01: 01 - 01 - 02 - 03 - 04 - 05\n02: ....\n04: 00 02 03 04 05 61\n05: 01 02 03 04 05 06 07\n06: 01 02 03 04 05 O6\n07: 01 - -02 - 03 - 04 - 05 - 06\n08: 01 02 03 04 05 06";
+ const raw="01: 01 - 01 - 02 - 03 - 04 - 05\n02: ....\n04: 00 02 03 04 05 61\n05: 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21\n06: 01 02 03 04 05 O6\n07: 01 - -02 - 03 - 04 - 05 - 06\n08: 01 02 03 04 05 06";
  const a=auditRegistry(parseRegistryText(raw),null);
  assert.equal(a.games.length,7);assert.equal(a.invalid,6);
  assert.deepEqual(a.games[0].repeated,[1]);
  assert.match(a.games[1].errors.join(" "),/encontradas 0/);
  assert.match(a.games[2].errors.join(" "),/fora de 01/);
- assert.match(a.games[3].errors.join(" "),/encontradas 7/);
+ assert.match(a.games[3].errors.join(" "),/encontradas 21/);
  assert.match(a.games[4].errors.join(" "),/Use apenas/);
  assert.match(a.games[5].errors.join(" "),/ausente/);
  assert.deepEqual(a.gaps,[{from:3,to:3}]);assert.equal(a.gapCount,1);
@@ -147,4 +147,30 @@ test("seção e modo de foco estão dentro do Bolão; não há substituição do
  const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
  assert.match(app,/gameRegistry\?\.updateArchive\(rows\)/);
  assert.doesNotMatch(app,/gameRegistry\?\.updateArchive\(activeRows\)/);
+});
+
+test("aposta múltipla confere todo o conjunto, sem confundir subconjunto com duplicata",()=>{
+ const extended="60 5 10 27 33 37 53";
+ const both="2 5 8 9 10 12 27 33 37 44 53 60 1 3 4 6 7 11 13 14";
+ const no="1 2 3 4 5 6 7 8 9";
+ const a=auditRegistry(parseRegistryText([extended,both,no,"53 37 33 27 10 5 60","5 10 27 33 37 53"].join("\n")),buildHistoryIndex(historical));
+ assert.equal(a.invalid,0);
+ assert.deepEqual(a.games.map(g=>g.matches.map(m=>m.contest)),[[3,1],[3,2,1],[],[3,1],[3,1]]);
+ assert.equal(a.games[1].nums.length,20);
+ assert.equal(a.duplicates,1);
+ assert.equal(a.games[4].duplicateOf,null);
+ assert.equal(a.historical,4);assert.equal(a.novel,1);
+ assert.match(auditMarkup(a),/Contém combinação histórica de seis/);
+ assert.match(auditMarkup(a),/Nenhuma combinação de seis no acervo/);
+ assert.equal(auditRegistry(parseRegistryText(extended),null).games[0].matches,null);
+ assert.equal(parseRegistryText(both+" 15").games[0].key,null);
+ assert.equal(parseRegistryText(extended+" 53").games[0].key,null);
+});
+test("registro em foco exibe todas as dezenas da aposta múltipla",()=>{
+ const {get,mount,click}=fixture();const panel=mount();panel.updateArchive(historical);
+ get("registry-input").value=Array.from({length:20},(_,i)=>i+1).join(" ");
+ get("registry-input").handlers.input();click("registry-verify");click("registry-start");
+ assert.equal(get("registry-focus-grid")["data-extended"],"true");
+ assert.equal(get("registry-focus-grid")["aria-label"],"20 dezenas do jogo");
+ assert.equal((get("registry-focus-grid").innerHTML.match(/<span>/g)||[]).length,20);
 });

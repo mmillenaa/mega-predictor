@@ -1,7 +1,7 @@
 import {fetchResilient} from "./source-mobile.mjs";
-import {outcomeTitle,printPoolReport} from "./bolao-report.mjs?v=resultado-v2";
+import {outcomeTitle,printPoolReport} from "./bolao-report.mjs?v=apostas-multiplas-v1";
 import {createPoolResultEffects} from "./bolao-result-effects.mjs?v=resultado-v2";
-import {parsePool,parseTarget,lookupContest,summarizePool,waitingMessage,formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs";
+import {parsePool,parseTarget,lookupContest,summarizePool,waitingMessage,formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs?v=apostas-multiplas-v1";
 
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -28,7 +28,8 @@ export function resultMarkup(summary,result,duplicates){
   const preview=featured.slice(0,8);
   const feature='<h4>'+(won?"Jogos premiados":"Jogos com mais acertos")+'</h4>'+preview.map(gameMarkup).join("")+(featured.length>preview.length?'<p class="pool-note-small">Mais '+int(featured.length-preview.length)+' jogo(s) nesta seleção. Abra a lista completa abaixo.</p>':"");
   const pdf='<div class="pool-pdf-actions"><button type="button" id="pool-print" class="pool-primary">Gerar PDF</button><details class="pool-pdf-options"><summary>Personalizar PDF</summary><div class="field"><label for="pool-report-title">Título do bolão (opcional)</label><input id="pool-report-title" type="text" maxlength="100" placeholder="Resultado do bolão"></div><div class="field"><label for="pool-report-mode">Conteúdo</label><select id="pool-report-mode"><option value="full">Completo · todos os jogos</option><option value="summary">Resumo · gráficos e melhores jogos</option></select></div></details></div>';
-  return first+alert+stats+dist+pdf+warning+rates+feature+'<details class="pool-all"><summary>Ver todos os '+int(summary.ranked.length)+' jogos (ranking de acertos)</summary><div class="pool-page"><label for="pool-hits-filter">Faixa</label><select id="pool-hits-filter"><option value="">Todos</option>'+[6,5,4,3,2,1,0].map(h=>'<option value="'+h+'">'+h+' acertos ('+int(d[h])+')</option>').join("")+'</select></div><div id="pool-ranked"></div><div class="pool-page"><span id="pool-page-label"></span><button id="pool-prev" type="button">Anterior</button><button id="pool-next" type="button">Próxima</button></div></details>';
+  const multipleNote=summary.ranked.some(g=>g.nums.length>6)?'<p class="pool-note-small">Apostas múltiplas: acertos contados entre as seis dezenas sorteadas; a classificação mostra a maior faixa atingida por jogo, sem calcular a quantidade ou o valor total de prêmios das combinações internas.</p>':"";
+  return first+alert+stats+dist+pdf+warning+multipleNote+rates+feature+'<details class="pool-all"><summary>Ver todos os '+int(summary.ranked.length)+' jogos (ranking de acertos)</summary><div class="pool-page"><label for="pool-hits-filter">Faixa</label><select id="pool-hits-filter"><option value="">Todos</option>'+[6,5,4,3,2,1,0].map(h=>'<option value="'+h+'">'+h+' acertos ('+int(d[h])+')</option>').join("")+'</select></div><div id="pool-ranked"></div><div class="pool-page"><span id="pool-page-label"></span><button id="pool-prev" type="button">Anterior</button><button id="pool-next" type="button">Próxima</button></div></details>';
 }
 
 export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,intervalMs=60000,win=globalThis.window,printReport=printPoolReport}={}){
@@ -123,7 +124,7 @@ export function setupPoolChecker(root,pane,{doc=document,lookup=lookupContest,in
   function submit(){
     clearResult();const parsed=parsePool(input.value);
     if(parsed.fatal){setStatus(parsed.fatal,true);return;}
-    if(!parsed.games.length){setStatus("Cole pelo menos um jogo de seis dezenas.",true);return;}
+    if(!parsed.games.length){setStatus("Cole pelo menos um jogo de 6 a 20 dezenas.",true);return;}
     const bad=parsed.games.filter(g=>!g.key);
     if(bad.length){
       setStatus(int(bad.length)+" jogo(s) inválido(s). Corrija antes de conferir.",true);

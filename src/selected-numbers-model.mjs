@@ -1,15 +1,15 @@
 // Consulta documental: a seleção não modifica as probabilidades de sorteio.
 import {signature,profileLabel} from "./pattern-calculator-model.mjs?v=lab-v1";
-export function parseSelection(input,{min=0,max=6}={}){
+export function parseSelection(input,{min=0,max=6,preserveOrder=false}={}){
   const text=String(input??"").trim();
-  if(text.length>100)return {numbers:[],error:"Selecione no máximo seis dezenas."};
+  if(text.length>100)return {numbers:[],error:"Selecione no máximo "+max+" dezenas."};
   if(!text)return min?{numbers:[],error:"Informe pelo menos "+min+" dezena."}:{numbers:[],error:null};
   if(!/^\d{1,2}(?:[\s,;/-]+\d{1,2})*$/.test(text))return {numbers:[],error:"Use dezenas inteiras de 01 a 60, separadas por espaços ou vírgulas."};
   const values=text.split(/[\s,;/-]+/).map(Number);
   if(values.some(n=>n<1||n>60))return {numbers:[],error:"Todas as dezenas devem estar entre 01 e 60."};
   if(new Set(values).size!==values.length)return {numbers:[],error:"Não repita dezenas."};
   if(values.length<min||values.length>max)return {numbers:[],error:"Selecione "+(min===max?String(max):"de "+min+" a "+max)+" dezenas."};
-  return {numbers:values.sort((a,b)=>a-b),error:null};
+  return {numbers:preserveOrder?values:values.sort((a,b)=>a-b),error:null};
 }
 function combinations(a,k){
   const out=[],part=[];

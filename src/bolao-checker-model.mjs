@@ -1,4 +1,4 @@
-import {parseRegistryText, MAX_REGISTRY_TEXT, MAX_REGISTRY_GAMES} from "./registry-model.mjs";
+import {parseRegistryText, MAX_REGISTRY_TEXT, MAX_REGISTRY_GAMES} from "./registry-model.mjs?v=apostas-multiplas-v1";
 import {valid} from "./data.mjs";
 
 export const CAIXA_URL="https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena";
@@ -23,7 +23,7 @@ export function parseTarget(mode,value){
   if(mode==="date"&&validDate(s))return {date:s};
   return null;
 }
-// Reaproveita o analisador de seis dezenas. Cabeçalhos alfabéticos identificam participantes.
+// Reaproveita o analisador de apostas de seis a vinte dezenas. Cabeçalhos alfabéticos identificam participantes.
 export function parsePool(raw){
   raw=String(raw??"");
   if(raw.length>MAX_REGISTRY_TEXT)return {games:[],fatal:"Texto muito extenso. Divida em lotes menores."};

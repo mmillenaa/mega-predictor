@@ -1,4 +1,4 @@
-import {parseRegistryText,buildHistoryIndex,auditRegistry,MAX_REGISTRY_TEXT} from "./registry-model.mjs?v=auditoria-v2";
+import {parseRegistryText,buildHistoryIndex,auditRegistry,MAX_REGISTRY_TEXT} from "./registry-model.mjs?v=apostas-multiplas-v1";
 const fmt=n=>Number(n).toLocaleString("pt-BR");
 const pad=n=>String(n).padStart(2,"0");
 const date=s=>String(s).split("-").reverse().join("/");
@@ -22,6 +22,10 @@ function gameName(game){
 function historyStatus(game){
   if(!game.key)return '<span class="registry-audit-status invalid">Entrada inválida</span>';
   if(game.matches===null)return '<span class="registry-audit-status neutral">Histórico indisponível</span>';
+  if(game.nums.length>6){
+    if(!game.matches.length)return '<span class="registry-audit-status good">Nenhuma combinação de seis no acervo</span>';
+    return '<span class="registry-audit-status exact">Contém combinação histórica de seis · '+fmt(game.matches.length)+' concurso(s)</span>';
+  }
   if(!game.matches.length)return '<span class="registry-audit-status good">Jogo inédito no acervo</span>';
   return '<span class="registry-audit-status exact">Repetição integral</span>';
 }
@@ -35,7 +39,8 @@ export function auditMarkup(audit,done=[],page=0){
   if(!audit.games.length)return '<p class="empty">Cole pelo menos um jogo para verificar.</p>';
   const max=Math.max(0,Math.ceil(audit.games.length/PER_PAGE)-1);
   const p=Math.max(0,Math.min(max,page)),from=p*PER_PAGE,to=Math.min(from+PER_PAGE,audit.games.length);
-  const summary=fmt(audit.games.length)+' jogos · '+(audit.historyReady?fmt(audit.novel)+' inéditos · '+fmt(audit.historical)+' com repetição integral':"Histórico indisponível")+(audit.invalid?' · '+fmt(audit.invalid)+' entradas inválidas':"");
+  const extended=audit.games.some(g=>g.key&&g.nums.length>6);
+  const summary=fmt(audit.games.length)+' jogos · '+(audit.historyReady?fmt(audit.novel)+(extended?' sem combinação de seis no acervo · ':' inéditos · ')+fmt(audit.historical)+(extended?' com combinação histórica de seis':' com repetição integral'):"Histórico indisponível")+(audit.invalid?' · '+fmt(audit.invalid)+' entradas inválidas':"");
   const list=audit.games.slice(from,to).map(g=>{
     const title=gameName(g)+(done.includes(g.index)?" ✓":"");
     const nums=g.key?g.nums.map(pad).join(" "):esc(g.raw||"(sem dezenas)");
@@ -61,7 +66,7 @@ export function setupGameRegistry(root,focus,bolao,{get=id=>document.getElementB
     const n=audit?.games.length||0;
     state.index=Math.max(0,Math.min(Math.max(0,n-1),state.index));
     state.done=state.done.filter(i=>i<n&&audit.games[i].key);
-    state.review=Object.fromEntries(Object.entries(state.review).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<n&&Array.isArray(v)).map(([k,v])=>[k,[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<6))]]));
+    state.review=Object.fromEntries(Object.entries(state.review).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<n&&Array.isArray(v)).map(([k,v])=>[k,[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<audit.games[Number(k)].nums.length))]]));
   }
   function recalc(){
     if(state.verifiedText===null||state.draft!==state.verifiedText){dirty=true;audit=null;return;}
@@ -105,6 +110,8 @@ export function setupGameRegistry(root,focus,bolao,{get=id=>document.getElementB
     get("registry-focus-label").textContent=g.id!==null&&g.id!==state.index+1?"Nº colado: "+pad(g.id):"";
     get("registry-focus-grid").innerHTML=g.nums.map(n=>'<span>'+pad(n)+'</span>').join("");
     const confirming=nextIndex!==null,grid=get("registry-focus-grid"),mark=get("registry-focus-mark");
+    grid.setAttribute("data-extended",String(g.nums.length>6));
+    grid.setAttribute("aria-label",g.nums.length+" dezenas do jogo");
     grid.classList.toggle("is-registered",registered);
     grid.classList.toggle("is-confirming",confirming);
     mark.textContent=registered&&!confirming?"Desmarcar":"Registrado";

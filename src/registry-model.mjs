@@ -1,6 +1,6 @@
-// Importação estrita: uma combinação tem exatamente seis dezenas distintas.
+// Importação estrita: uma aposta tem de seis a vinte dezenas distintas.
 // Rótulos explícitos (inclusive "O1=") nunca entram no jogo.
-export const MAX_REGISTRY_TEXT=240000,MAX_REGISTRY_GAMES=5000;
+export const MAX_REGISTRY_TEXT=240000,MAX_REGISTRY_GAMES=5000,MAX_GAME_NUMBERS=20;
 const pad=n=>String(n).padStart(2,"0");
 export function combinationKey(nums){return [...nums].sort((a,b)=>a-b).map(pad).join("-");}
 function readSegment(text,label,line,index){
@@ -16,7 +16,7 @@ function readSegment(text,label,line,index){
   const nums=plain?tokens.map(Number):[];
   if(!plain)errors.push("Use apenas dezenas e separadores: espaço, vírgula ou hífen.");
   if(/^[,;\-–—]|[,;\-–—]$|,\s*,|[\-–—]\s*[\-–—]/.test(body))errors.push("Separador incompleto ou dezena ausente.");
-  if(tokens.length!==6)errors.push("Esperadas 6 dezenas; encontradas "+tokens.length+".");
+  if(tokens.length<6||tokens.length>MAX_GAME_NUMBERS)errors.push("Esperadas de 6 a "+MAX_GAME_NUMBERS+" dezenas; encontradas "+tokens.length+".");
   if(plain&&nums.some(n=>n<1||n>60))errors.push("Dezena fora de 01–60.");
   const repeated=plain?[...new Set(nums.filter((n,i)=>nums.indexOf(n)!==i))]:[];
   if(repeated.length)errors.push("Dezena(s) repetida(s): "+repeated.map(pad).join(", ")+".");
@@ -55,15 +55,36 @@ export function buildHistoryIndex(rows){
   for(const matches of index.values())matches.sort((a,b)=>b.contest-a.contest);
   return index;
 }
+// Dois blocos de 30 bits: cada resultado continua sendo um conjunto de seis.
+// Para apostas múltiplas, percorremos os sorteios, sem gerar C(k,6) combinações.
+function masks(nums){
+  let low=0,high=0;
+  for(const n of nums){if(n<=30)low|=1<<(n-1);else high|=1<<(n-31);}
+  return [low,high];
+}
 export function auditRegistry(parsed,historyIndex=null){
-  const keys=new Map(),ids=new Map(),explicit=new Set();
+  const keys=new Map(),ids=new Map(),explicit=new Set(),cache=new Map();
+  let maskedHistory=null;
+  function findMatches(game){
+    if(!game.key||historyIndex===null)return null;
+    if(game.nums.length===6)return historyIndex.get(game.key)||[];
+    if(cache.has(game.key))return cache.get(game.key);
+    maskedHistory??=Array.from(historyIndex.values(),matches=>({mask:masks(matches[0].nums),matches}));
+    const [low,high]=masks(game.nums),found=[];
+    for(const {mask:[a,b],matches} of maskedHistory){
+      if((low&a)===a&&(high&b)===b)found.push(...matches);
+    }
+    found.sort((a,b)=>b.contest-a.contest);
+    cache.set(game.key,found);
+    return found;
+  }
   const games=parsed.games.map(game=>{
     const {key,id}=game;
     const duplicateOf=key&&keys.has(key)?keys.get(key):null;
     const duplicateIdOf=id!==null&&ids.has(id)?ids.get(id):null;
     if(key&&!keys.has(key))keys.set(key,game.index);
     if(id!==null){explicit.add(id);if(!ids.has(id))ids.set(id,game.index);}
-    const matches=key&&historyIndex!==null?historyIndex.get(key)||[]:null;
+    const matches=findMatches(game);
     const sorted=key?[...game.nums].sort((a,b)=>a-b):[];
     const differences=sorted.slice(1).map((n,i)=>n-sorted[i]);
     return {...game,duplicateOf,duplicateIdOf,matches,differences};

@@ -199,3 +199,36 @@ test("interface sinaliza datas e quartetos repetidos, oferece consulta estrutura
   assert.equal(p.nodes.get("personal-alerts").innerHTML,"");
   assert.equal(p.nodes.get("personal-structure").innerHTML,"");
 });
+
+test("seleção múltipla pessoal conserva ordem, diferencia excedentes e calcula só as primeiras seis",()=>{
+ const s=fakeRoot({"scenario-mode":"shape","scenario-window":"100"});
+ renderScenarioLab(s.root,fixture(100),"all");
+ const p=fakeRoot({"personal-numbers":"53 17 42 09 34 28"});
+ const cells=Array.from({length:60},(_,i)=>({dataset:{personalN:String(i+1)},setAttribute(k,v){this[k]=v;}}));
+ p.root.querySelectorAll=()=>cells;
+ const a=[row(1211,"2011-01-01",[9,17,28,34,42,53]),row(1212,"2011-01-03",[1,9,17,28,34,42])];
+ renderPersonalHistory(p.root,a,"all");
+ const matches=p.nodes.get("personal-matches").innerHTML;
+ const click=n=>p.root.onclick({target:{closest(sel){return sel==="[data-personal-n]"?cells[n-1]:null;}}});
+ for(const n of [1,2,3,4])click(n);
+ assert.equal(p.nodes.get("personal-numbers").value,"53 17 42 09 34 28 01 02 03 04");
+ assert.equal(p.nodes.get("personal-matches").innerHTML,matches);
+ for(const n of [53,17,42,9,34,28])assert.equal(cells[n-1]["data-personal-tier"],"primary");
+ assert.equal(cells[0]["data-personal-tier"],"orange");
+ assert.equal(cells[1]["data-personal-tier"],"blue");
+ assert.equal(cells[2]["data-personal-tier"],"purple");
+ assert.equal(cells[3]["data-personal-tier"],"orange");
+ p.root.onclick({target:{closest(sel){return sel==="#personal-transfer";}}});
+ assert.deepEqual(s.nodes.get("scenario-fixed").value.split(" ").map(Number).sort((a,b)=>a-b),[9,17,28,34,42,53]);
+ click(53);
+ assert.equal(cells[0]["data-personal-tier"],"primary");
+ assert.equal(cells[52]["aria-pressed"],"false");
+ assert.match(p.nodes.get("personal-matches").innerHTML,/1212/);
+ const twenty=Array.from({length:20},(_,i)=>60-i).join(" ");
+ assert.deepEqual(parseSelection(twenty,{max:20,preserveOrder:true}).numbers,Array.from({length:20},(_,i)=>60-i));
+ assert.ok(parseSelection(twenty+" 40",{max:20,preserveOrder:true}).error);
+ p.nodes.get("personal-numbers").value=twenty;p.root.oninput({target:{id:"personal-numbers"}});
+ click(40);
+ assert.match(p.nodes.get("personal-error").textContent,/20 dezenas/);
+ assert.equal(p.nodes.get("personal-numbers").value,twenty);
+});

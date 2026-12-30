@@ -112,3 +112,14 @@ test("interação do conferidor: aproveita registro, consulta passado e não des
     node("pool-clear").dispatch("click");assert.equal(node("pool-input").value,"");assert.equal(node("registry-input").value,sample);assert.equal(node("pool-result").hidden,true);
   }finally{api.dispose();}
 });
+
+test("apostas múltiplas contam apenas as seis sorteadas e informam a maior faixa",()=>{
+ const p=parsePool("01 28 30 33 43 51 57\n"+[28,30,33,43,51,...Array.from({length:15},(_,i)=>i+1)].join(" "));
+ assert.equal(p.games[1].nums.length,20);
+ assert.ok(p.games.every(g=>g.key));
+ const s=summarizePool(p.games,drawn);
+ assert.deepEqual(s.ranked.map(g=>g.hits),[6,5]);
+ assert.equal(s.won,2);
+ assert.match(resultMarkup(s,drawn,0),/Apostas múltiplas/);
+ assert.match(resultMarkup(s,drawn,0),/maior faixa/);
+});
