@@ -102,6 +102,29 @@ export function getSchedule(target,latest){
   if(latest?.next?.contest===SPECIAL_SCHEDULE.contest&&latest.next.date!==SPECIAL_SCHEDULE.date)return null;
   return matches(SPECIAL_SCHEDULE,target)?SPECIAL_SCHEDULE:null;
 }
+export const todayBrasilia=(now=new Date())=>new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+// Somente o concurso de hoje, ainda sem resultado localizado. Sem cronograma,
+// exige o número do próximo concurso conhecido (não adivinha uma data passada).
+export function manualCandidate(target,schedule,rows=[],now=new Date(),latest=null){
+  const today=todayBrasilia(now),last=rows.at(-1);
+  if(findArchive(rows,target).length||latest?.result&&matches(latest.result,target))return null;
+  if(target.date&&target.date!==today)return null;
+  if(schedule)return schedule.date===today&&matches(schedule,target)?{contest:schedule.contest,date:today}:null;
+  if(latest){
+    if(!latest.result&&latest.date===today&&matches(latest,target))return {contest:latest.contest,date:today};
+    if(latest.next)return null;
+  }
+  if(!target.contest||!last||last[1]>=today||target.contest!==Math.max(last[0],latest?.contest||0)+1)return null;
+  return {contest:target.contest,date:today};
+}
+export function manualResult(identity,text){
+  if(!identity||!Number.isSafeInteger(identity.contest)||identity.contest<1||!validDate(identity.date))return null;
+  const raw=String(text??"").trim();
+  if(!/^\d{1,2}(?:[\s,;\-]+\d{1,2}){5}$/.test(raw))return null;
+  const nums=raw.split(/[\s,;\-]+/).map(Number);
+  if(new Set(nums).size!==6||nums.some(n=>n<1||n>60))return null;
+  return {...identity,nums:nums.sort((a,b)=>a-b),rates:[],source:"Dezenas informadas manualmente · não confirmadas pela CAIXA",provisional:true};
+}
 export function summarizePool(games,result){
   if(!result||!Array.isArray(result.nums)||result.nums.length!==6||new Set(result.nums).size!==6||result.nums.some(n=>!Number.isInteger(n)||n<1||n>60))throw Error("Resultado incompleto.");
   if(!games.length||games.some(g=>!g.key))throw Error("Corrija os jogos inválidos antes de conferir.");
@@ -150,10 +173,10 @@ export async function lookupContest(target,rows,{fetchOfficial=fetchCaixaContest
   if(archived)return {state:"result",result:archived,offline:true};
   const schedule=getSchedule(target,latest);
   const last=archive.at(-1);
-  if(schedule)return {state:"waiting",schedule,offline};
+  if(schedule)return {state:"waiting",schedule,offline,latest};
   // Uma data interior ao acervo sem correspondência não representa um concurso.
   if(target.date&&last&&target.date<=last[1])return {state:"missing",offline};
   if(target.date&&latest?.next&&target.date<latest.next.date&&target.date>latest.date)return {state:"missing",offline};
   if(target.contest!==undefined&&last&&target.contest<=last[0])return {state:"missing",offline};
-  return {state:"waiting",schedule:null,offline};
+  return {state:"waiting",schedule:null,offline,latest};
 }

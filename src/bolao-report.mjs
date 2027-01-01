@@ -1,5 +1,5 @@
 /* Relatório documental de conferência; não inclui valores de cotas nem presume bilhetes registrados. */
-import {formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs?v=apostas-multiplas-v1";
+import {formatDate,PRIZE_NAMES} from "./bolao-checker-model.mjs?v=conferencia-ao-vivo-v1";
 
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -42,6 +42,7 @@ function gamesTable(games,heading,hasGroups){
 }
 function rateio(result){
   const rates=result.rates||[];
+  if(result.provisional)return '<section class="pool-report-keep"><h3>Rateio nacional</h3><p class="pool-report-note">Pendente de publicação oficial da CAIXA.</p></section>';
   if(!rates.length)return "";
   return '<section class="pool-report-keep"><h3>Rateio nacional oficial</h3><table class="pool-report-rateio"><thead><tr><th scope="col">Faixa</th><th scope="col">Ganhadores</th><th scope="col">Valor por aposta</th></tr></thead><tbody>'+rates.map(r=>'<tr><th scope="row">'+esc(PRIZE_NAMES[r.hits])+'</th><td>'+(r.winners===null||r.winners===undefined?"—":int(r.winners))+'</td><td>'+money(r.prize)+'</td></tr>').join("")+'</tbody></table><p class="pool-report-note">— = informação indisponível na fonte consultada. Não é uma divisão de cotas do bolão.</p></section>';
 }
@@ -52,11 +53,12 @@ export function reportMarkup(summary,result,{title="",mode="full",duplicates=0,c
   const selected=won?ranked.filter(g=>g.hits>=4):best.slice(0,8);
   // Mesmo o resumo preserva todos os jogos com premiação; nenhum ganhador é omitido.
   const visible=full?ranked:selected;
-  const heading=full?"Conferência detalhada de todos os jogos":won?"Jogos premiados":"Jogos com mais acertos";
+  const heading=full?"Conferência detalhada de todos os jogos":won?(result.provisional?"Jogos com acertos de premiação provisórios":"Jogos premiados"):"Jogos com mais acertos";
   const neutral=won?int(won)+" jogo(s) com pelo menos quatro acertos.":"Nenhum jogo atingiu quatro ou mais acertos.";
   return '<div class="pool-report-heading"><h2>'+esc(reportTitle(title))+'</h2><p>Concurso <strong>'+result.contest+'</strong> · '+formatDate(result.date)+'</p><div class="pool-report-drawn" aria-label="Dezenas sorteadas">'+result.nums.map(n=>'<span>'+pad(n)+'</span>').join("")+'</div></div>'+
-    '<div class="pool-report-notification '+(won?"win":"loss")+'"><strong>'+esc(outcomeTitle(max))+'</strong><span>'+neutral+'</span></div>'+
-    '<div class="pool-report-metrics">'+[[int(ranked.length),"Jogos conferidos"],[int(won),"Jogos premiados"],[max+"/6","Melhor resultado"],[decimal(average),"Média de acertos"]].map(([v,l])=>'<div><strong>'+v+'</strong><span>'+l+'</span></div>').join("")+'</div>'+
+    (result.provisional?'<p class="pool-provisional"><strong>RESULTADO PROVISÓRIO</strong> · Dezenas informadas manualmente, não confirmadas pela CAIXA. Confira o resultado oficial antes de considerar qualquer premiação.</p>':"")+
+    '<div class="pool-report-notification '+(won?"win":"loss")+'"><strong>'+esc(result.provisional?(won?"Acertos provisórios · "+PRIZE_NAMES[max]:"Resultado provisório · sem premiação nesta conferência"):outcomeTitle(max))+'</strong><span>'+neutral+'</span></div>'+
+    '<div class="pool-report-metrics">'+[[int(ranked.length),"Jogos conferidos"],[int(won),result.provisional?"Jogos com acertos de premiação":"Jogos premiados"],[max+"/6","Melhor resultado"],[decimal(average),"Média de acertos"]].map(([v,l])=>'<div><strong>'+v+'</strong><span>'+l+'</span></div>').join("")+'</div>'+
     '<div class="pool-report-overview">'+distributionChart(distribution)+rateio(result)+'</div>'+
     participantTable(ranked)+
     (duplicates?'<p class="pool-report-note">'+int(duplicates)+' ocorrência(s) de combinações repetidas; cada linha conta separadamente.</p>':"")+
@@ -77,7 +79,7 @@ export function printPoolReport(summary,result,options,{doc=document,win=window}
     win.removeEventListener("afterprint",clean);
   };
   target.innerHTML=reportMarkup(summary,result,options);
-  doc.title="RESULTADO - Mega Predictor - Concurso "+result.contest;
+  doc.title=(result.provisional?"RESULTADO PROVISÓRIO":"RESULTADO")+" - Mega Predictor - Concurso "+result.contest;
   doc.body.classList.add("pool-report-print");
   win.addEventListener("afterprint",clean,{once:true});
   try{win.print();}catch(err){clean();throw err;}

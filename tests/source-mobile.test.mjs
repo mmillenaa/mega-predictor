@@ -21,3 +21,12 @@ test("usa cópia validada salva, sem indicar atualização nova",async()=>{
   assert.equal(rows[0][0],1);assert.equal(source.cached,true);
   await assert.rejects(fetchResilient({storage,minContest:2,fetchImpl:async()=>ok}));
 });
+
+test("a busca pelo concurso não para em uma fonte válida, mas ainda desatualizada",async()=>{
+ const next=JSON.stringify({contestNumber:2,drawDate:"1996-03-18",numbers:[2,3,4,5,6,7]});
+ let calls=[],source;
+ const rows=await fetchResilient({preferRows:r=>r.at(-1)[0]>=2,fetchImpl:async url=>{calls.push(url);return {ok:true,text:async()=>url===SOURCES[0][0]?payload:payload+"\n"+next};},onSource:s=>source=s});
+ assert.equal(rows.at(-1)[0],2);assert.equal(calls.length,2);assert.equal(source.label,SOURCES[1][1]);
+ const stale=await fetchResilient({preferRows:r=>r.at(-1)[0]>=3,fetchImpl:async url=>({ok:true,text:async()=>url===SOURCES[0][0]?payload:payload+"\n"+next})});
+ assert.equal(stale.at(-1)[0],2);
+});

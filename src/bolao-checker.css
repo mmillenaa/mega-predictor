@@ -22,6 +22,14 @@
 #pool-status{margin:8px 0 12px}
 #pool-status.pool-error{color:#952d22}
 .pool-official-link{display:inline-block;margin:8px 0;font-size:12px;color:var(--green)}
+.pool-manual{border:1px solid var(--line);border-radius:5px;padding:9px 10px;margin:8px 0}
+.pool-manual>strong{color:var(--green);font-size:14px}
+#pool-manual-form{display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+#pool-manual-form .field{flex:1;min-width:145px;margin:0}
+#pool-manual-numbers{width:100%;font-variant-numeric:tabular-nums}
+#pool-manual-error{flex-basis:100%;color:#952d22;margin:0}
+#pool-manual-error:empty{display:none}
+.pool-provisional{background:#fff1cd;color:#76501e;border:1px solid #d4bd8b;border-radius:4px;padding:7px 9px;margin:6px 0;font-size:13px;font-weight:700}
 .pool-draw{margin:8px 0;line-height:1.5}
 .pool-draw .balls{margin-top:6px}
 .pool-note-small{font-size:12px;color:var(--muted);margin:5px 0}

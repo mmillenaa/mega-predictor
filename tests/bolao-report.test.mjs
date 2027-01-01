@@ -46,3 +46,15 @@ test("impressão isolada e restauração do título e do modo depois de imprimir
   const css=readFileSync(new URL("../src/bolao-checker.css",import.meta.url),"utf8");
   assert.match(css,/body\.pool-report-print main\.wrap/);
 });
+
+test("PDF provisório tem identificação destacada, não afirma vitória oficial nem inventa rateio",()=>{
+ const provisional={...result,provisional:true,source:"Dezenas informadas manualmente",rates:[]};
+ const markup=reportMarkup(summary,provisional);
+ assert.match(markup,/RESULTADO PROVISÓRIO/);
+ assert.match(markup,/não confirmadas pela CAIXA/);
+ assert.match(markup,/Pendente de publicação oficial/);
+ assert.doesNotMatch(markup,/Você ganhou!|15\.317\.036,35/);
+ const target={innerHTML:""},doc={title:"Mega Predictor",body:{classList:{add(){},remove(){}}},getElementById:()=>target};
+ const win={addEventListener(){},removeEventListener(){},print(){assert.match(doc.title,/RESULTADO PROVISÓRIO - Mega Predictor - Concurso 3099/);}};
+ assert.equal(printPoolReport(summary,provisional,{},{doc,win}),true);
+});

@@ -6,12 +6,12 @@
 <title>Mega Predictor</title>
 <link rel="icon" href="./assets/favicon-jacare.png" type="image/png">
 <link rel="stylesheet" href="./src/style.css?v=fatos-left-v1">
-<script type="module" src="./src/app.mjs?v=duplicidade-lista-v1"></script>
+<script type="module" src="./src/app.mjs?v=conferencia-ao-vivo-v1"></script>
 <link rel="stylesheet" href="./src/mascote.css">
 <link rel="stylesheet" href="./src/visualizacoes.css?v=volante-lunar-v1">
 <link rel="stylesheet" href="./src/organizer.css?v=pdf-global-v1">
 <link rel="stylesheet" href="./src/registry.css?v=duplicidade-lista-v1">
-<link rel="stylesheet" href="./src/bolao-checker.css?v=apostas-multiplas-v1">
+<link rel="stylesheet" href="./src/bolao-checker.css?v=conferencia-ao-vivo-v1">
 <link rel="stylesheet" href="./src/pattern-lab.css?v=observatorio-v2">
 <link rel="stylesheet" href="./src/relations-lab.css?v=matematica-v2">
 <script type="module" src="./src/mascote.mjs"></script>
@@ -205,6 +205,15 @@ JOÃO
     </div>
     <div class="pool-output">
       <p id="pool-status" class="note" role="status" aria-live="polite">Escolha um concurso e cole seus jogos para começar.</p>
+      <section id="pool-manual" class="pool-manual" hidden aria-label="Conferência manual">
+        <strong>Conferência manual · ao vivo</strong>
+        <p class="pool-note-small" id="pool-manual-status" aria-live="polite"></p>
+        <div id="pool-manual-form" hidden>
+          <div class="field"><label for="pool-manual-numbers">Seis dezenas sorteadas</label><input id="pool-manual-numbers" type="text" inputmode="text" maxlength="32" placeholder="Ex.: 01 12 24 37 45 59" autocomplete="off"></div>
+          <button id="pool-manual-submit" type="button">Conferir resultado provisório</button>
+          <p class="pool-note-small" id="pool-manual-error" role="status"></p>
+        </div>
+      </section>
       <div id="pool-result" hidden></div>
       <div class="pool-actions" id="pool-refresh-wrap" hidden><button type="button" id="pool-refresh">Atualizar conferência</button></div>
       <a class="pool-official-link" href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer">Consultar resultado e rateio oficial na CAIXA</a>

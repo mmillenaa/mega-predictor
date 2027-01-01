@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
   parsePool,parseTarget,parseCaixa,fetchCaixaContest,archiveResult,
-  lookupContest,summarizePool,waitingMessage,SPECIAL_SCHEDULE
+  lookupContest,summarizePool,waitingMessage,SPECIAL_SCHEDULE,manualCandidate,manualResult,todayBrasilia
 } from "../src/bolao-checker-model.mjs";
 import {gameMarkup,resultMarkup,setupPoolChecker} from "../src/bolao-checker.mjs";
 
@@ -122,4 +122,94 @@ test("apostas múltiplas contam apenas as seis sorteadas e informam a maior faix
  assert.equal(s.won,2);
  assert.match(resultMarkup(s,drawn,0),/Apostas múltiplas/);
  assert.match(resultMarkup(s,drawn,0),/maior faixa/);
+});
+
+test("modo manual só para o concurso pendente de hoje, e valida exatamente seis dezenas",()=>{
+ const now=new Date("2027-01-01T14:05:00Z"),target={contest:3100};
+ assert.equal(todayBrasilia(new Date("2027-01-02T02:00:00Z")),"2027-01-01");
+ const identity=manualCandidate(target,SPECIAL_SCHEDULE,[row],now);
+ assert.deepEqual(identity,{contest:3100,date:"2027-01-01"});
+ assert.deepEqual(manualCandidate({date:"2027-01-01"},SPECIAL_SCHEDULE,[row],now),identity);
+ assert.deepEqual(manualCandidate(target,null,[row],now),identity);
+ assert.equal(manualCandidate({contest:3101},null,[row],now),null);
+ assert.equal(manualCandidate(target,SPECIAL_SCHEDULE,[row],new Date("2027-01-02T14:05:00Z")),null);
+ assert.equal(manualCandidate({contest:3099},null,[row],now),null);
+ assert.equal(manualCandidate(target,SPECIAL_SCHEDULE,[row,[3100,"2027-01-01",1,2,3,4,5,6,0,0,0]],now),null);
+ for(const v of ["1 2 3 4 5","1 2 3 4 5 6 7","1 2 3 4 5 5","0 2 3 4 5 6","1 2 3 4 5 61","1 2 3 4 5 <6>"])assert.equal(manualResult(identity,v),null,v);
+ const manual=manualResult(identity,"57, 51, 43, 33, 30, 28");
+ assert.deepEqual(manual.nums,drawn.nums);assert.equal(manual.provisional,true);assert.deepEqual(manual.rates,[]);
+ assert.match(resultMarkup(summarizePool(parsePool(sample).games,manual),manual,0),/Resultado provisório informado manualmente/);
+ assert.doesNotMatch(resultMarkup(summarizePool(parsePool(sample).games,manual),manual,0),/Você ganhou!/);
+});
+function liveFixture({lookup,printReport,now=()=>new Date("2027-01-01T14:05:00Z"),intervalMs=60000}){
+ class Element {
+   constructor(){this.value="";this.checked=false;this.hidden=false;this.disabled=false;this.innerHTML="";this.textContent="";this.listeners={};}
+   addEventListener(name,fn){this.listeners[name]=fn;}
+   dispatch(name){this.listeners[name]?.({target:this});}
+ }
+ const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
+ const doc={getElementById:node,visibilityState:"visible",addEventListener(){},removeEventListener(){}};
+ const pane=node("bolao");pane.classList={contains:()=>false};
+ node("pool-mode-contest").checked=true;node("pool-contest").value="3100";node("pool-input").value=sample;
+ const api=setupPoolChecker(node("pool-checker"),pane,{doc,lookup,printReport,now,intervalMs});
+ api.updateArchive([row]);return {node,api};
+}
+test("conferência ao vivo preserva PDF durante espera, corrige divergência e bloqueia manual depois",async()=>{
+ const published={...drawn,contest:3100,date:"2027-01-01",nums:[1,2,3,4,5,6]};
+ let stage="waiting",printed;
+ const {node,api}=liveFixture({lookup:async()=>stage==="published"?{state:"result",result:published,offline:false}:{state:"waiting",schedule:SPECIAL_SCHEDULE,offline:true},printReport:(s,r)=>{printed={s,r};return true;}});
+ const flush=()=>new Promise(r=>setImmediate(r));
+ try{
+   node("pool-check").dispatch("click");await flush();
+   assert.equal(node("pool-manual").hidden,false);assert.equal(node("pool-manual-submit").disabled,false);
+   node("pool-manual-numbers").value="1 2 3 4 5 5";node("pool-manual-submit").dispatch("click");
+   assert.match(node("pool-manual-error").textContent,/seis dezenas distintas/);
+   node("pool-manual-numbers").value=drawn.nums.join(" ");node("pool-manual-submit").dispatch("click");
+   assert.match(node("pool-result").innerHTML,/Resultado provisório informado manualmente/);
+   node("pool-print").dispatch("click");assert.equal(printed.r.provisional,true);assert.equal(printed.s.max,6);
+   node("pool-refresh").dispatch("click");await flush();assert.match(node("pool-result").innerHTML,/Resultado provisório informado manualmente/);
+   stage="published";node("pool-refresh").dispatch("click");await flush();
+   assert.equal(node("pool-manual-submit").disabled,true);assert.equal(node("pool-manual-form").hidden,true);
+   assert.match(node("pool-manual-status").textContent,/bloqueada/);
+   assert.match(node("pool-status").textContent,/divergiam.*corrigida/);
+   assert.doesNotMatch(node("pool-result").innerHTML,/Resultado provisório informado manualmente/);
+   node("pool-print").dispatch("click");assert.equal(printed.r.provisional,undefined);assert.deepEqual(printed.r.nums,published.nums);
+   stage="waiting";node("pool-refresh").dispatch("click");await flush();assert.equal(node("pool-manual-submit").disabled,true);
+   node("pool-manual-submit").dispatch("click");assert.doesNotMatch(node("pool-result").innerHTML,/Resultado provisório informado manualmente/);
+   assert.equal(node("pool-input").value,sample);
+ }finally{api.dispose();}
+});
+test("resultado no acervo geral bloqueia o manual imediatamente apesar da indisponibilidade da CAIXA",async()=>{
+ const {node,api}=liveFixture({lookup:async()=>({state:"waiting",schedule:SPECIAL_SCHEDULE,offline:true})});
+ const flush=()=>new Promise(r=>setImmediate(r));
+ try{
+   node("pool-check").dispatch("click");await flush();
+   node("pool-manual-numbers").value=drawn.nums.join(" ");node("pool-manual-submit").dispatch("click");
+   api.updateArchive([row,[3100,"2027-01-01",...drawn.nums,0,null,null]]);
+   assert.equal(node("pool-manual-submit").disabled,true);await flush();
+   assert.match(node("pool-status").textContent,/coincidem com o acervo/);
+   assert.doesNotMatch(node("pool-result").innerHTML,/Resultado provisório informado manualmente/);
+ }finally{api.dispose();}
+});
+test("resultado já publicado bloqueia a entrada desde a primeira consulta",async()=>{
+ const {node,api}=liveFixture({lookup:async()=>({state:"result",result:{...drawn,contest:3100,date:"2027-01-01"},offline:false})});
+ try{
+   node("pool-check").dispatch("click");await new Promise(r=>setImmediate(r));
+   assert.equal(node("pool-manual-form").hidden,true);assert.equal(node("pool-manual-submit").disabled,true);assert.match(node("pool-manual-status").textContent,/bloqueada/);
+ }finally{api.dispose();}
+});
+
+test("consulta periódica bloqueia o manual sem precisar clicar em atualizar",async()=>{
+ let ready=false,calls=0;
+ const {node,api}=liveFixture({intervalMs:5,lookup:async()=>{calls++;return ready?{state:"result",result:{...drawn,contest:3100,date:"2027-01-01"},offline:false}:{state:"waiting",schedule:SPECIAL_SCHEDULE,offline:false};}});
+ try{
+   node("pool-check").dispatch("click");await new Promise(r=>setImmediate(r));
+   assert.equal(node("pool-manual-submit").disabled,false);
+   node("pool-manual-numbers").value=drawn.nums.join(" ");node("pool-manual-submit").dispatch("click");
+   ready=true;
+   const limit=Date.now()+1000;
+   while(!node("pool-manual-submit").disabled&&Date.now()<limit)await new Promise(r=>setTimeout(r,10));
+   assert.ok(calls>=2);assert.equal(node("pool-manual-submit").disabled,true);
+   assert.match(node("pool-status").textContent,/confirmado pela CAIXA/);
+ }finally{api.dispose();}
 });

@@ -2,7 +2,7 @@ import {renderRelationsLab} from "./relations-lab.mjs?v=matematica-v2";
 import {renderConspiracy,renderLunar} from "./conspiracao.mjs?v=observatorio-v2";
 import {renderHistoryViews} from "./rankings.mjs?v=ranking-anual-v1";
 import {setupBolao} from "./bolao.mjs?v=bolao-flex-v1";
-import {setupPoolChecker} from "./bolao-checker.mjs?v=apostas-multiplas-v1";
+import {setupPoolChecker} from "./bolao-checker.mjs?v=conferencia-ao-vivo-v1";
 import {setupGameRegistry} from "./registry.mjs?v=duplicidade-lista-v1";
 import {edition,count,byYear} from "./data.mjs";
 import {matchesCalendarDate,initTemporalFilter} from "./calendar-filter.mjs";
